@@ -63,6 +63,38 @@
     background:rgba(255,255,255,.1);color:#e2e8f0;font-size:13px;cursor:pointer}
   body.replaying #report,body.inMenu #report{display:none!important}
   body.touch.phone #report{font-size:12px;top:30%;max-height:66vh}
+  /* 圓環練習右側即時天梯（2026-12-03） */
+  #pracLadder{top:64px;right:16px;width:264px;box-sizing:border-box;padding:10px 10px 9px;border-radius:14px;background:rgba(7,10,26,.86);border:1px solid rgba(255,215,90,.45);color:#dbe5ff;pointer-events:none;z-index:12}
+  #pracLadder .plHead{display:flex;justify-content:space-between;align-items:baseline}
+  #pracLadder .plHead b{color:#ffd75a;font-size:15px;letter-spacing:2px} #plSrc{font-size:11px;color:#8fa2cc}
+  #pracLadder .plRank{font-size:12px;color:#9fb0d8;margin:2px 0 6px} #plRankNo{font-size:26px;color:#fff;margin:0 4px;display:inline-block}
+  #plRankNo.pop{animation:plPop .6s ease-out}
+  #plList{position:relative;overflow:hidden;transition:height .3s}
+  .plRow{position:absolute;left:0;right:0;height:30px;display:flex;align-items:center;gap:7px;padding:0 8px;box-sizing:border-box;border-radius:8px;background:rgba(120,150,255,.10);font-size:13px;transition:top .6s cubic-bezier(.2,.9,.25,1.15),opacity .4s}
+  .plRow .no{width:24px;text-align:center;color:#9fb0d8;font-weight:700;font-variant-numeric:tabular-nums}
+  .plRow .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .plRow .sc{font-weight:800;font-variant-numeric:tabular-nums}
+  .plRow.goal{background:transparent;border:1px dashed rgba(160,190,255,.4);color:#a9bce6}
+  .plRow.best{background:rgba(90,220,255,.10);border:1px dashed rgba(90,220,255,.6);color:#a8ecff}
+  .plRow.me{background:linear-gradient(90deg,#ffb800,#ffd75a);color:#1a1200;font-weight:900;box-shadow:0 0 16px rgba(255,200,40,.65);z-index:2}
+  .plRow.me .no{color:#1a1200}
+  .plRow.me.up{animation:plUp .8s ease-out}
+  .plRow.passed{animation:plPassed 1.5s ease-out}
+  .plRow.passed .sc::after{content:" ▼";color:#ff8a8a}
+  #plNext{margin-top:7px;font-size:12px;text-align:center;color:#ffe9a8;min-height:1.3em}
+  #plPass{right:294px;top:128px;min-width:220px;max-width:340px;padding:12px 22px;border-radius:14px;text-align:center;background:linear-gradient(135deg,rgba(255,122,0,.96),rgba(255,196,0,.96));color:#1a0d00;box-shadow:0 0 34px rgba(255,160,0,.75);pointer-events:none;opacity:0;visibility:hidden;z-index:13}
+  #plPass.show{visibility:visible;animation:plBanner 1.9s ease-out forwards}
+  #plPass .ppTop{font-size:19px;font-weight:900;letter-spacing:4px} #plPass .ppName{font-size:30px;font-weight:900;line-height:1.25;word-break:break-all} #plPass .ppSub{font-size:13px;font-weight:700}
+  @keyframes plBanner{0%{opacity:0;transform:translateX(120px) scale(.7)}14%{opacity:1;transform:translateX(0) scale(1.12)}24%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+  @keyframes plUp{0%{transform:scale(1)}30%{transform:scale(1.09)}100%{transform:scale(1)}}
+  @keyframes plPassed{0%,35%{background:rgba(255,70,70,.75);color:#fff}100%{background:rgba(120,150,255,.10)}}
+  @keyframes plPop{0%{transform:scale(1)}35%{transform:scale(1.7);color:#7dffa9}100%{transform:scale(1)}}
+  body.replaying #pracLadder,body.replaying #plPass,body.inMenu #pracLadder,body.inMenu #plPass{display:none!important}
+  body.touch.tablet #pracLadder{top:200px;right:10px;width:230px} body.touch.tablet #plPass{right:250px;top:230px}
+  body.touch.phone #pracLadder{top:58px;right:8px;width:168px;padding:6px 6px 5px}
+  body.touch.phone #pracLadder .plRank,body.touch.phone #plSrc{display:none}
+  body.touch.phone .plRow{font-size:11px;padding:0 5px;gap:4px} body.touch.phone #plNext{font-size:10px;margin-top:4px}
+  body.touch.phone #plPass{right:184px;top:70px;min-width:130px;padding:7px 12px} body.touch.phone #plPass .ppName{font-size:19px} body.touch.phone #plPass .ppTop{font-size:13px} body.touch.phone #plPass .ppSub{display:none}
   #telemetry{right:16px;bottom:16px;background:rgba(8,12,24,.7);border:1px solid rgba(120,160,255,.2);
     border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.7;font-variant-numeric:tabular-nums;min-width:170px}
   #telemetry b{color:#9fc1ff}
@@ -578,7 +610,7 @@
   #btnBackPage{left:10px;top:54px;pointer-events:auto;cursor:pointer;background:rgba(8,12,24,.78);border:1px solid rgba(120,160,255,.4);color:#e6eeff;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:700;letter-spacing:1px;z-index:41}
   #btnBackPage:hover{background:rgba(30,50,110,.9)}
   body.touch #btnBackPage{display:none!important}
-  #stickViz{left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:34px;pointer-events:none;z-index:11;opacity:.92}
+  #stickViz{left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:clamp(34px,26vw,340px);pointer-events:none;z-index:11;opacity:.92}
   #stickViz .svPad{position:relative;width:84px;height:84px;border-radius:50%;background:rgba(8,12,24,.55);border:2px solid rgba(160,190,255,.45)}
   #stickViz .svPad i{position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:rgba(160,190,255,.25);transform:translateX(-50%)}
   #stickViz .svPad::before{content:"";position:absolute;top:50%;left:6px;right:6px;height:1px;background:rgba(160,190,255,.25)}
@@ -797,9 +829,16 @@
   text-align:center;font-size:14px;color:#cdd8ee;letter-spacing:1px">
   圓環練習（由西往東 → 穿越）　<span id="pracTimeLbl">剩餘</span><b id="pracTimeEl" style="color:#ffd75a;font-size:22px;margin:0 14px 0 6px">2:00</b>穿環<b id="practiceCountEl" style="color:#7dffa9;font-size:22px;margin-left:8px">0</b>
 </div>
+<div class="hud" id="pracLadder" style="display:none">
+  <div class="plHead"><b>即時天梯</b><span id="plSrc"></span></div>
+  <div class="plRank">目前 <b id="plRankNo">-</b><span id="plRankOf"></span></div>
+  <div id="plList"></div>
+  <div id="plNext"></div>
+</div>
+<div class="hud" id="plPass"><div class="ppTop"></div><div class="ppName"></div><div class="ppSub"></div></div>
 <div class="hud" id="pracReturn" style="display:none;top:30%;left:50%;transform:translateX(-50%);padding:10px 28px;border-radius:14px;background:rgba(20,14,0,.85);border:2px solid #ffb800;color:#ffe066;font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:2px;pointer-events:none">回半場！退到黃線後方才能再穿環</div>
 <div class="hud" id="raceOff" style="display:none;top:24%;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:14px;background:rgba(40,8,0,.88);border:2px solid #ff6a3a;color:#ffd0bd;font-size:clamp(18px,2.8vw,28px);font-weight:900;letter-spacing:1px;pointer-events:none;text-align:center">偏離航線</div>
-<div id="pracResult"><div class="prBox"><h3>時間到！</h3><div id="prBig"></div><div id="prSub"></div><div id="prLadder" style="margin:6px 0 10px;font-size:14px;color:#ffd75a;min-height:1.2em"></div>
+<div id="pracResult"><div class="prBox"><h3>時間到！</h3><div id="prBig"></div><div id="prSub"></div><div id="prPassed" style="font-size:13px;color:#7dffa9;margin-top:4px;max-width:420px"></div><div id="prLadder" style="margin:6px 0 10px;font-size:14px;color:#ffd75a;min-height:1.2em"></div>
   <div class="prRow"><button class="modeBtn" id="prAgain">再來一次</button><button class="modeBtn" id="prLadderBtn">天梯排行</button><button class="modeBtn" id="prMenu">回選單</button></div></div></div>
 <div class="hud" id="campGoal" style="display:none"></div>
 <div class="hud" id="campBig" style="display:none"><div id="cbLbl"></div><div id="cbNum"></div></div>
@@ -887,7 +926,7 @@
   <b>A / D</b> 機頭左轉 / 右轉<br>
   <b>↑ / ↓</b> 前進 / 後退<br>
   <b>← / →</b> 左 / 右側飛<br>
-  <b>C</b> 視角（追視/機載/全場）<br>
+  <b>C</b> 視角（選手/追視/機載/全場/俯視）<br>
   <b>拖曳畫面</b> 轉視角・<b>滾輪</b> 遠近・<b>雙擊</b> 回預設<br>
   <b>P</b> 暫停&nbsp;<b>R</b> 重來&nbsp;<b>M</b> 模式選單<br>
   <b>搖桿</b> 左桿=油門/旋轉、右桿=前後/側飛<br>
@@ -3368,6 +3407,7 @@ function pracFinish(){
   document.getElementById('prBig').innerHTML = practiceCount + '<small>顆</small>';
   document.getElementById('prSub').textContent = '練習時間 ' + pracFmt(PRAC_TIME) + '　' + (rec && practiceCount > 0 ? '新紀錄！' : '最佳 ' + best + ' 顆');
   sfx.goal();
+  pladSummary();
   { const lt = document.getElementById('prLadder'); lt.textContent = '';
     if(PRAC_TIME > 0 && practiceCount > 0) ladderSubmitScore('practice', 'prac' + PRAC_TIME, 0, practiceCount, x=>{ lt.textContent = '圓環練習 ' + pracFmt(PRAC_TIME) + '　' + x; });
     else if(PRAC_TIME <= 0) lt.textContent = '不限時不計入天梯（選 30 秒～5 分鐘才會上榜）'; }
@@ -3393,6 +3433,7 @@ function checkPracticePass(dt){
     sfx.goal();
     ringPulse = {ring, t:0};
     updatePracticeHUD();
+    pladUpdate(practiceCount);
   });
 }
 function restartPractice(){
@@ -3404,6 +3445,7 @@ function restartPractice(){
   pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
   document.getElementById('pracResult').style.display = 'none';
   updatePracticeHUD();
+  pladReset();
   setState('play');
 }
 function startPractice(){
@@ -3416,7 +3458,7 @@ function startPractice(){
   document.getElementById('campMapPanel').style.display = 'none';
   document.getElementById('overlay').style.display = 'none';
   sfx.init();
-  camMode = 0;
+  camMode = camHome();
   document.querySelector('#telemetry b').textContent = '你的 Striker（練習）';
   document.getElementById('scoreboard').style.display = 'none';
   document.getElementById('practiceHUD').style.display = 'block';
@@ -4536,15 +4578,43 @@ function updateHUD(){
 }
 
 // ---------- 攝影機 ----------
-let camMode = 0;  // 0 追視 1 機載 2 全場 3 高空俯視（單人／網路；雙人分割畫面只有前三種）
-const CAM_NAMES = ['追視','機載','全場','高空俯視'];
+let camMode = 0;  // 0 追視 1 機載 2 全場 3 高空俯視（單人／網路；雙人分割畫面沒有） 4 選手視角（預設）
+const CAM_NAMES = ['追視','機載','全場','高空俯視','選手視角'];
+// 2026-12-03 業主：「視角希望優先以選手第一人稱視角為主」「中心點太高，像從競賽場由上往下看」
+//   → 新增「選手視角」＝站在自己那端選手區、用眼睛高度看自己的機（真實比賽的看法），並設為預設；追視、全場鏡頭同時壓低。
+//   飛行賽道場地很大、站定點看不清楚，所以賽道不用選手視角（預設追視）。
+const CAM_PILOT = 4, CAM_PREF_KEY = 'hsinchuDroneCamPrefV1';
+let camPref = CAM_PILOT; try{ const v = localStorage.getItem(CAM_PREF_KEY); if(v !== null && [0,1,2,3,4].includes(+v)) camPref = +v; }catch(e){}
+const camHome = () => (mode === 'race' && camPref === CAM_PILOT) ? 0 : camPref;
+function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2]) : (mode === 'race' ? [0,1,2,3] : [4,0,1,2,3]); }
+// 選手視角的眼睛位置與視線：x＝選手區（圓環練習＝起點後方），眼高 1.5m；視線盡量保持水平，只在需要時抬頭／低頭讓自己的機留在畫面裡。
+const VIEW_EYE = { y:1.5, matchX:4.25, pracX:5.8 };
+function pilotView(d, v){
+  const prac = mode === 'practice';
+  const side = prac ? -1 : (d.team === 'red' ? 1 : -1);           // 紅隊選手區在 +x 端、藍隊在 −x 端
+  const bx = Math.max(prac ? VIEW_EYE.pracX : VIEW_EYE.matchX, side*d.pos.x + 1.7);   // 飛機快飛到身後時，人跟著往後退
+  const eye = V3(side*bx, VIEW_EYE.y, clamp(d.pos.z*0.3, -0.5, 0.5));
+  const dx = d.pos.x - eye.x, dy = d.pos.y - eye.y, dz = d.pos.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
+  const dist = Math.hypot(flat, dy);
+  const fov = clamp(clamp(62 - (dist - 3.5)*4.5, 44, 62) * v.zoom, 24, 80);      // 飛遠了自動拉近一點（像眼睛盯著看）
+  const half = fov*Math.PI/360;
+  const dYaw = Math.atan2(dx, dz), dPitch = Math.atan2(dy, flat);
+  const fx = prac ? 0 : -side*2.0, fyaw = Math.atan2(fx - eye.x, -eye.z);          // 注視重心：練習＝圓環；比賽＝對方球門
+  const yaw = dYaw + clamp(angDiff(fyaw, dYaw)*0.35, -half*0.45, half*0.45);
+  const pitch = clamp(dPitch*0.3 + 0.04, dPitch - half*0.76, dPitch + half*0.76);       // 以平視為主，機快出畫面才跟著抬頭／低頭
+  const y2 = yaw + v.yaw, p2 = clamp(pitch - v.pitch, -1.2, 1.2);
+  return { pos: eye, look: eye.clone().add(V3(Math.sin(y2)*Math.cos(p2)*4, Math.sin(p2)*4, Math.cos(y2)*Math.cos(p2)*4)), fov };
+}
+function camFov(cam, f, k){ if(Math.abs(cam.fov - f) > 0.05){ cam.fov += (f - cam.fov)*k; cam.updateProjectionMatrix(); } }
 // 2026-11-16 業主：「連接進去馬上就看到 AI 對戰示範」→ 開頁就在主選單背後跑 AI 對戰（state 是 'play'、選單蓋在上面）。
 // bgDemo()＝正在跑這個背景示範；選單裡點任何東西就停掉（bgStop），之後流程跟以前完全一樣。
 const menuUp = () => document.getElementById('overlay').style.display !== 'none';
 const bgDemo = () => state === 'play' && menuUp();
 function bgStop(){ if(bgStop.skip || !bgDemo()) return; mode = 'player'; setState('menu'); }
 function camNext(){
-  camMode = (camMode + 1) % (DUO.on ? 3 : 4);
+  const order = camCycle();
+  camMode = order[(order.indexOf(camMode) + 1) % order.length];
+  if(mode !== 'demo' && !(mode === 'net' && NET.mySlot < 0)){ camPref = camMode; try{ localStorage.setItem(CAM_PREF_KEY, String(camPref)); }catch(e){} }
   try{ flashMsg('視角：' + CAM_NAMES[camMode], '#9fd0ff', 1); }catch(e){}
 }
 const camPos = V3(0,3.5,6.5), camLook = V3(0,1,0);
@@ -4557,7 +4627,7 @@ function camDrone(){
 // 滑鼠／手指拖曳調整觀看角度（2026-10-31，業主：「我也要能夠透過滑鼠調整觀看角度」）
 //   拖曳畫面＝轉動視角（追視：繞著飛機轉；全場：繞著場地轉；機載：左右上下看）、滾輪＝拉近拉遠、雙擊＝回到預設。
 //   每種視角各自記住自己的調整；搖桿、按鈕上的拖曳不受影響（只吃在 3D 畫面上的拖曳）。
-const CAMV = [{yaw:0, pitch:0, zoom:1}, {yaw:0, pitch:0, zoom:1}, {yaw:0, pitch:0, zoom:1}, {yaw:0, pitch:0, zoom:1}];
+const CAMV = [0,1,2,3,4].map(()=>({yaw:0, pitch:0, zoom:1}));
 (function(){
   const cv = renderer.domElement;
   let drag = null;
@@ -4572,7 +4642,7 @@ const CAMV = [{yaw:0, pitch:0, zoom:1}, {yaw:0, pitch:0, zoom:1}, {yaw:0, pitch:
     const v = CAMV[camMode] || CAMV[0];
     v.yaw   -= (e.clientX - drag.x)*0.006;
     v.pitch += (e.clientY - drag.y)*0.005;
-    const lim = camMode===1 ? [-0.8, 0.8] : camMode>=2 ? [-0.4, 1.0] : [-0.6, 0.9];
+    const lim = camMode===1 ? [-0.8, 0.8] : camMode===4 ? [-0.5, 0.5] : camMode>=2 ? [-0.4, 1.0] : [-0.35, 1.1];
     v.pitch = clamp(v.pitch, lim[0], lim[1]);
     drag.x = e.clientX; drag.y = e.clientY;
   });
@@ -4582,7 +4652,7 @@ const CAMV = [{yaw:0, pitch:0, zoom:1}, {yaw:0, pitch:0, zoom:1}, {yaw:0, pitch:
     if(!usable()) return;
     e.preventDefault();
     const v = CAMV[camMode] || CAMV[0];
-    v.zoom = clamp(v.zoom * (e.deltaY > 0 ? 1.1 : 0.9), camMode>=2 ? 0.4 : 0.5, camMode>=2 ? 1.8 : 3);
+    v.zoom = clamp(v.zoom * (e.deltaY > 0 ? 1.1 : 0.9), camMode===4 ? 0.6 : camMode>=2 ? 0.4 : 0.5, camMode===4 ? 1.35 : camMode>=2 ? 1.8 : 3);
   }, {passive:false});
   cv.addEventListener('dblclick', ()=>{ if(usable()) Object.assign(CAMV[camMode] || CAMV[0], {yaw:0, pitch:0, zoom:1}); });
 })();
@@ -4594,18 +4664,23 @@ function updateCamera(dt){
     dp = V3(Math.sin(a)*8.2, 3.3 + Math.sin(a*0.7)*0.6, Math.cos(a)*8.2); dl = V3(0, 1.0, 0);
     const k = Math.min(1, dt*1.5);
     camPos.lerp(dp, k); camLook.lerp(dl, k);
+    camFov(camera, 62, k);
     camera.position.copy(camPos); camera.lookAt(camLook);
     return;
   }
   const cd = camDrone();
+  let fov = 62;
   if(!cd){ camMode = 2; }
   const fwd = cd ? V3(Math.sin(cd.yaw),0,Math.cos(cd.yaw)) : V3(0,0,1);
   const cv = CAMV[camMode] || CAMV[0];
-  if(camMode===0){          // 第三人稱追視（預設＝機後 2.2m、上方 1m；拖曳可繞著飛機轉）
-    const by = (cd ? cd.yaw : 0) + cv.yaw, p = 0.4266 + cv.pitch, R = 2.417*cv.zoom;
+  if(camMode===CAM_PILOT && cd){   // 選手視角（預設）：站在選手區用眼睛高度看（拖曳＝轉頭、滾輪＝拉近拉遠）
+    const pv = pilotView(cd, cv); dp = pv.pos; dl = pv.look; fov = pv.fov;
+  }else if(camMode===0){    // 第三人稱追視（機後 2.3m、上方約 0.5m，接近平視；拖曳可繞著飛機轉）
+    const by = (cd ? cd.yaw : 0) + cv.yaw, p = 0.21 + cv.pitch, R = 2.4*cv.zoom;
     const hx = Math.sin(by), hz = Math.cos(by);
     dp = cd.pos.clone().add(V3(-hx*Math.cos(p)*R, Math.sin(p)*R, -hz*Math.cos(p)*R));
-    dl = cd.pos.clone().add(V3(hx*1.6, mode==='practice' ? 0.55 : 0, hz*1.6));   // 圓環練習：視線抬高，環落在畫面中央、不會頂到上方的計時列
+    dp.y = Math.max(0.25, dp.y);
+    dl = cd.pos.clone().add(V3(hx*1.6, mode==='practice' ? 0.35 : 0.18, hz*1.6));
   }else if(camMode===1){    // 機載 FPV（拖曳＝轉頭看）
     const by = cd.yaw + cv.yaw;
     const lx = Math.sin(by)*Math.cos(cv.pitch), lz = Math.cos(by)*Math.cos(cv.pitch), ly = -Math.sin(cv.pitch);
@@ -4616,12 +4691,13 @@ function updateCamera(dt){
     dl = V3(fx, 0.6, 0);
     dp = dl.clone().add(V3(Math.sin(by)*Math.cos(p)*R, Math.sin(p)*R, Math.cos(by)*Math.cos(p)*R));
   }else{                    // 全場轉播（預設＝(0,3.6,5.6) 看場中；拖曳可繞著場地轉）
-    const p = 0.4495 + cv.pitch, R = 6.217*cv.zoom, by = cv.yaw;
-    dl = V3(0, 0.9, 0);
+    const p = 0.27 + cv.pitch, R = 6.217*cv.zoom, by = cv.yaw;
+    dl = V3(0, 1.0, 0);
     dp = dl.clone().add(V3(Math.sin(by)*Math.cos(p)*R, Math.sin(p)*R, Math.cos(by)*Math.cos(p)*R));
   }
   const k = camMode===1 ? 1 : Math.min(1, dt*5.5);
   camPos.lerp(dp, k); camLook.lerp(dl, k);
+  camFov(camera, fov, Math.min(1, dt*4));
   camera.position.copy(camPos); camera.lookAt(camLook);
 }
 
@@ -4846,7 +4922,7 @@ function startGame(m){
   mode = m;
   document.getElementById('overlay').style.display='none';
   sfx.init();
-  camMode = m==='demo' ? 2 : 0;
+  camMode = m==='demo' ? 2 : camHome();
   document.querySelector('#telemetry b').textContent =
     m==='demo' ? '紅隊 Striker（AI ' + aiLabel(AI_DEMO.red) + '）' : '你的 Striker（紅）・AI ' + aiLabel();
   restart();
@@ -5161,20 +5237,23 @@ function duoMsg(v, text, color, dur){
   m.textContent = text; m.style.color = color; m.style.opacity = 1; DUO.msgT[v] = dur;
 }
 const duoRay = new THREE.Raycaster();
+const CAMV_DUO = {yaw:0, pitch:0, zoom:1};
 function duoFrame(dt){
   duoAssign();
   DUO.lisPos.set(0,0,0); DUO.lisLook.set(0,0,0);
   DUO.sides.forEach((s,v)=>{
     // ---- 鏡頭（與單人 updateCamera 相同的三種視角，C 鍵／△ 共用切換）----
     const d = s.d, fwd = V3(Math.sin(d.yaw),0,Math.cos(d.yaw));
-    let dp, dl;
-    if(camMode===0){ dp = d.pos.clone().addScaledVector(fwd,-2.2).add(V3(0,1.0,0)); dl = d.pos.clone().addScaledVector(fwd,1.6); }
+    let dp, dl, fov = 62;
+    if(camMode===CAM_PILOT && DUO.kind !== 'race'){ const pv = pilotView(d, CAMV_DUO); dp = pv.pos; dl = pv.look; fov = pv.fov; }
+    else if(camMode===0 || camMode===CAM_PILOT){ dp = d.pos.clone().addScaledVector(fwd,-2.3).add(V3(0,0.6,0)); dl = d.pos.clone().addScaledVector(fwd,1.6).add(V3(0,0.18,0)); }
     else if(camMode===1){ dp = d.pos.clone().add(V3(0,0.12,0)).addScaledVector(fwd,0.15); dl = d.pos.clone().addScaledVector(fwd,4).add(V3(0,0.3,0)); }
     else if(DUO.kind === 'race'){ dp = d.pos.clone().addScaledVector(fwd,-4.5).add(V3(0,2.6,0)); dl = d.pos.clone().addScaledVector(fwd,2); }   // 賽道：高位遠景追視
     else { dp = V3(-d.attackDir*5.0, 3.0, 0); dl = V3(d.attackDir*0.6, 0.9, 0); }   // 全場：站在自家球門後方看向對方
     const k = (camMode===1 || DUO.snap) ? 1 : Math.min(1, dt*5.5);
     DUO.camPos[v].lerp(dp, k); DUO.camLook[v].lerp(dl, k);
     const cam = DUO.cams[v];
+    camFov(cam, fov, Math.min(1, dt*4));
     cam.position.copy(DUO.camPos[v]); cam.lookAt(DUO.camLook[v]);
     DUO.lisPos.addScaledVector(cam.position, 0.5); DUO.lisLook.addScaledVector(DUO.camLook[v], 0.5);
     // ---- 遮擋半透明：各畫面各自計算（畫之前才套用到材質，見 duoRender）----
@@ -5524,7 +5603,7 @@ function localNetStart(){
   mode = 'net';
   document.getElementById('overlay').style.display = 'none';
   sfx.init();
-  camMode = NET.mySlot>=0 ? 0 : 2;
+  camMode = NET.mySlot>=0 ? camHome() : 2;
   document.querySelector('#telemetry b').textContent =
     NET.mySlot>=0 ? '你的機（' + SLOT_LABELS[NET.mySlot] + '）' : '觀戰模式';
   restart();
@@ -5537,7 +5616,7 @@ function localNetEnterLive(){
   mode = 'net';
   document.getElementById('overlay').style.display = 'none';
   sfx.init();
-  camMode = NET.mySlot>=0 ? 0 : 2;
+  camMode = NET.mySlot>=0 ? camHome() : 2;
   document.querySelector('#telemetry b').textContent =
     NET.mySlot>=0 ? '你的機（' + SLOT_LABELS[NET.mySlot] + '）' : '觀戰模式';
   flashMsg('已加入比賽中場！', '#7dffa9', 1.6);
@@ -6310,7 +6389,7 @@ function campStart(id){
   document.getElementById('campHUD').style.display = 'block';
   mode = 'campaign';
   sfx.init();
-  camMode = 0;
+  camMode = camHome();
   document.querySelector('#telemetry b').textContent = '你的 Striker（闖關）';
   campLevel = L;
   campBuildLevel();
@@ -7315,6 +7394,106 @@ function raceOffTrackTick(h){
 }
 const _roTmp = new THREE.Vector3();
 const raceTotalTime = () => raceTime + raceAdj(raceSoloR);
+// ---------- 圓環練習即時天梯（2026-12-03 業主：「練習時，右邊明顯會有天梯超過誰的效果」） ----------
+//   對手＝天梯排行榜（連得上時）或這台裝置的紀錄＋「我的最佳」＋固定的目標線（虛線框，標明是目標、不是真人，不算名次）。
+//   穿環顆數「超過」對方（同分不算）→ 我的列往上爬、被超過的列閃紅、左邊跳出大橫幅。
+const PLAD = { rows:[], els:new Map(), count:0, passed:[], seq:0, remote:false };
+const PL_GOALS = [['入門',1.5],['熟練',4],['高手',7],['大師',11]];   // 每分鐘穿環顆數（依練習時間換算；要依學生實飛調整改這裡）
+function pladBuildRows(list){
+  const T = PRAC_TIME, mine = ladderName;
+  let best = 0; try{ best = (JSON.parse(localStorage.getItem(PRAC_BEST_KEY) || '{}') || {})[String(T)] | 0; }catch(e){}
+  const rows = [], seen = new Set();
+  (list || []).forEach(e=>{
+    const c = e.c | 0; if(c <= 0) return;
+    if(mine && e.n === mine){ best = Math.max(best, c); return; }
+    const key = 'p:' + e.n + ':' + (seen.has(e.n) ? c + ':' + rows.length : ''); seen.add(e.n);
+    rows.push({id:key, n:e.n, c, kind:'player'});
+  });
+  if(best > 0) rows.push({id:'best', n:'我的最佳', c:best, kind:'best'});
+  const used = new Set();
+  PL_GOALS.forEach(([n, r])=>{ const c = Math.max(1, Math.round(r*(T || 120)/60)); if(!used.has(c)){ used.add(c); rows.push({id:'g:' + n, n:'目標・' + n, c, kind:'goal'}); } });
+  rows.sort((a,b)=> b.c - a.c || (a.kind==='player' ? -1 : 1));
+  return rows;
+}
+function pladReset(){
+  const my = ++PLAD.seq, T = PRAC_TIME;
+  PLAD.count = 0; PLAD.passed = []; PLAD.remote = false; PLAD.els.clear();
+  document.getElementById('plList').innerHTML = '';
+  document.getElementById('plPass').classList.remove('show');
+  document.getElementById('prPassed').textContent = '';
+  const local = T > 0 ? (ladder['practice|prac' + T] || []).slice() : [];
+  PLAD.rows = pladBuildRows(local);
+  document.getElementById('plSrc').textContent = T > 0 ? pracFmt(T) + '・這台裝置' : '不限時・不上榜';
+  pladRender();
+  if(T > 0 && LADDER_URL) ladderFetchBoard('practice', 'prac' + T).then(j=>{
+    if(my !== PLAD.seq || !j || !j.top) return;
+    PLAD.remote = true; PLAD.rows = pladBuildRows(j.top);          // 榜單晚到：直接換上，不補放超越特效
+    PLAD.els.clear(); document.getElementById('plList').innerHTML = '';
+    document.getElementById('plSrc').textContent = pracFmt(T) + '・天梯排行榜';
+    pladRender();
+  }).catch(()=>{});
+}
+function pladRender(passedIds){
+  const box = document.getElementById('plList'), cnt = PLAD.count;
+  const above = PLAD.rows.filter(r=>r.c >= cnt && r.c > 0), below = PLAD.rows.filter(r=>!(r.c >= cnt && r.c > 0));
+  const list = above.concat([{id:'me', n:(ladderName || '你'), c:cnt, kind:'me'}], below);
+  const me = above.length, compact = innerHeight < 560 || document.body.classList.contains('phone');
+  const size = compact ? 4 : 7, H = compact ? 27 : 34;
+  const start = clamp(me - (compact ? 2 : 4), 0, Math.max(0, list.length - size));
+  let rankSeq = 0;
+  const live = new Set();
+  list.forEach((r, i)=>{
+    const rank = (r.kind==='player' || r.kind==='me') ? ++rankSeq : 0;
+    const slot = i - start, vis = slot >= 0 && slot < size;
+    let el = PLAD.els.get(r.id);
+    if(!el){
+      el = document.createElement('div'); el.innerHTML = '<span class="no"></span><span class="nm"></span><span class="sc"></span>';
+      el.style.top = (slot*H) + 'px'; box.appendChild(el); PLAD.els.set(r.id, el);
+    }
+    live.add(r.id);
+    const passed = passedIds && passedIds.has(r.id), cls = 'plRow ' + r.kind;
+    if(passedIds){ el.className = cls; void el.offsetWidth; if(passed) el.classList.add('passed'); if(r.kind==='me') el.classList.add('up'); }
+    else el.className = cls;
+    el.style.top = (slot*H) + 'px'; el.style.opacity = vis ? 1 : 0; el.style.height = (H - 4) + 'px';
+    el.children[0].textContent = rank ? rank : r.kind==='best' ? '◆' : '◇';
+    el.children[1].textContent = r.n;
+    el.children[2].textContent = r.c + ' 顆';
+  });
+  PLAD.els.forEach((el, id)=>{ if(!live.has(id)){ el.remove(); PLAD.els.delete(id); } });
+  box.style.height = (Math.min(size, list.length)*H) + 'px';
+  const players = PLAD.rows.filter(r=>r.kind==='player'), myRank = players.filter(r=>r.c >= cnt).length + 1;
+  const no = document.getElementById('plRankNo'), txt = '第 ' + myRank + ' 名';
+  if(no.textContent !== txt){ no.textContent = txt; if(passedIds){ no.classList.remove('pop'); void no.offsetWidth; no.classList.add('pop'); } }
+  document.getElementById('plRankOf').textContent = players.length ? '／ ' + (players.length + 1) + ' 人' : '（還沒有其他人上榜）';
+  const nx = above[above.length - 1];
+  document.getElementById('plNext').textContent = nx ? '再 ' + (nx.c - cnt + 1) + ' 顆超越「' + nx.n + '」' : '你已經在最頂端！';
+}
+function pladUpdate(count){
+  const prev = PLAD.count; PLAD.count = count;
+  const got = PLAD.rows.filter(r=>r.c < count && r.c >= prev && r.c > 0);
+  pladRender(new Set(got.map(r=>r.id)));
+  if(!got.length) return;
+  const players = got.filter(r=>r.kind==='player'), best = got.find(r=>r.kind==='best');
+  players.forEach(r=>PLAD.passed.push(r.n));
+  const main = players[0] || best || got[0];
+  const el = document.getElementById('plPass'), q = s=>el.querySelector(s);
+  q('.ppTop').textContent = main.kind==='player' ? '▲ 超越' : main.kind==='best' ? '▲ 新紀錄' : '▲ 達標';
+  q('.ppName').textContent = main.kind==='best' ? '突破個人最佳' : main.kind==='goal' ? main.n.replace('目標・', '') + '目標' : main.n;
+  const more = players.length > 1 ? '一次超越 ' + players.length + ' 人　' : '';
+  q('.ppSub').textContent = more + (best && main !== best ? '同時刷新個人最佳' : '現在 ' + count + ' 顆');
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+function pladSummary(){
+  const n = PLAD.passed;
+  document.getElementById('prPassed').textContent = n.length ? '本場超越 ' + n.length + ' 人：' + n.slice(-6).reverse().join('、') + (n.length > 6 ? ' …' : '') : '';
+}
+function pladFrame(){
+  const el = document.getElementById('pracLadder');
+  const show = mode==='practice' && !DUO.on && (state==='play' || state==='pause') && !menuUp();
+  const v = show ? 'block' : 'none';
+  if(el.style.display !== v){ el.style.display = v; if(!show) document.getElementById('plPass').classList.remove('show'); }
+}
+
 // ---------- 天梯排行（2026-11-12，業主：「不要叫班級排行，叫天梯排行」「要跨裝置也能累積」）
 //   飛行賽道單人完賽的成績。本機榜：每個「賽道＋玩法」前 10 名存在這台裝置（localStorage）。
 //   全校榜：LADDER_URL 填了 Google Apps Script 網頁應用程式網址後，成績會送到老師的 Google 試算表，所有裝置共用（後端見「天梯後端_AppsScript.gs」）。
@@ -7967,7 +8146,7 @@ function raceStart(sid){
   document.getElementById('raceHUD').style.display = 'block';
   mode = 'race';
   sfx.init();
-  camMode = 0;
+  camMode = camHome();
   document.querySelector('#telemetry b').textContent = '你的無人機（賽道）';
   raceSetArena(true);
   raceBuild();                                    // 先建 raceGroup，raceHideArena 才不會把它藏起來
@@ -8727,7 +8906,10 @@ function pilotsTick(dt, t){
     P.root.visible = vis;
     if(!vis) continue;
     // 業主：飛機靠近端線時，鏡頭會貼著自己的選手，人和遙控器擋住畫面 → 離鏡頭太近的選手暫時隱藏（機載視角範圍更大，遲滯避免閃爍）
-    if(state==='play' && !DUO.on){
+    if((state==='play' || state==='pause' || state==='over') && !DUO.on){
+      // 選手視角：鏡頭就是自己這端的人 → 同一端的選手（自己與隊友）一律不畫，免得擋住畫面
+      const own = camDrone();
+      if(camMode===CAM_PILOT && own && P.d.team === own.team){ P.nearHide = true; P.root.visible = false; pilotMove(P, live ? dt : 0, t); continue; }
       _pilotTmp.setFromMatrixPosition(P.root.matrixWorld); _pilotTmp.y += 0.9;
       const lim = (camMode===1 ? 3.4 : 2.3) + (P.nearHide ? 0.35 : 0);
       P.nearHide = camera.position.distanceTo(_pilotTmp) < lim;
@@ -9316,6 +9498,7 @@ if(!/[?&]watch=/.test(location.search)){
   }
 }
 loop();
+setInterval(pladFrame, 150);
 </script>
 </body>
 </html>
