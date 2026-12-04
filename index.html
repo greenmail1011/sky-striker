@@ -401,6 +401,7 @@
   /* 雙人圓環練習比分板（2026-12-04 業主：「雙人比分在上方要大且清楚」）：兩塊藍／紅實色大數字，中間時間，領先方亮黃框 */
   #duoPracTop{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:11;pointer-events:none;gap:8px;align-items:stretch;white-space:nowrap;color:#fff}
   body.duoPrac #duoPracTop{display:flex}
+  @media (max-height:500px){ .duoP{padding:5px 10px;font-size:11.5px;gap:2px 8px} .duoP .kb{display:none} .duoP .who{font-size:13px} }
   @media (max-width:1000px){ body.duoPrac #audioCtl{top:calc(env(safe-area-inset-top,0px) + 96px);left:10px} }
   #duoPracTop b{font-variant-numeric:tabular-nums;line-height:1;font-weight:900}
   #duoPracTop .side{display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,1.4vw,18px);min-width:clamp(128px,19vw,250px);padding:4px clamp(10px,1.4vw,20px);border-radius:14px;border:4px solid rgba(255,255,255,.25);box-shadow:0 4px 18px rgba(0,0,0,.55)}
@@ -4611,12 +4612,18 @@ let camPref = CAM_PILOT; try{ const v = localStorage.getItem(CAM_PREF_KEY); if(v
 const camHome = () => (mode === 'race' && camPref === CAM_PILOT) ? 0 : camPref;
 function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2]) : (mode === 'race' ? [0,1,2,3] : [4,0,1,2,3]); }
 // 選手視角的眼睛位置與視線：x＝選手區（圓環練習＝起點後方），眼高 1.5m；視線盡量保持水平，只在需要時抬頭／低頭讓自己的機留在畫面裡。
-const VIEW_EYE = { y:1.5, matchX:4.25, pracX:5.8, lineNdc:0.55 };
+const VIEW_EYE = { y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
 function pilotView(d, v){
   const duoP = DUO.on && DUO.kind === 'practice', prac = mode === 'practice' || duoP;
   const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] : 0;   // 雙人練習：各自站在自己那個環的後方
   const side = prac ? -1 : (d.team === 'red' ? 1 : -1);           // 紅隊選手區在 +x 端、藍隊在 −x 端
   const yaw0 = -side*Math.PI/2;                                   // 正對場中央的方向
+  // 自己的球不能掉到畫面最下面或被下方數據列蓋住（2026-12-04 業主：「圓環練習一開始看不到球」）；雙人畫面依數據列實際高度算
+  let dNdc = VIEW_EYE.droneNdc;
+  if(DUO.on){
+    const el = document.getElementById('duoP' + Math.max(0, duoSideOf(d))), top = el ? el.getBoundingClientRect().top : 0;
+    if(top > 0) dNdc = clamp(2*(top - 26)/innerHeight - 1, 0.08, dNdc);
+  }
   const solve = bx => {
     const eye = V3(side*bx, VIEW_EYE.y, lane + clamp((d.pos.z - lane)*0.3, -0.5, 0.5));
     const dx = d.pos.x - eye.x, dy = d.pos.y - eye.y, dz = d.pos.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
@@ -4636,7 +4643,7 @@ function pilotView(d, v){
       if(ok) for(let k=0;k<18;k++){ const m=(lo+hi)/2; if(fits(m)) hi=m; else lo=m; }
       half = hi; fov = half*360/Math.PI;
     }
-    const pitch = clamp(dPitch*0.3 + 0.04, dPitch - half*0.76, dPitch + half*0.76);       // 以平視為主，機快出畫面才跟著抬頭／低頭
+    const pitch = clamp(dPitch*0.3 + 0.04, dPitch - half*0.76, dPitch + Math.atan(dNdc*Math.tan(half)));       // 以平視為主，機快出畫面才跟著抬頭／低頭
     const p2 = Math.min(clamp(pitch - v.pitch, -1.2, 1.2), pMax(half));                    // 半場線優先
     return { ok, pos: eye, look: eye.clone().add(V3(Math.sin(y2)*Math.cos(p2)*4, Math.sin(p2)*4, Math.cos(y2)*Math.cos(p2)*4)), fov };
   };
