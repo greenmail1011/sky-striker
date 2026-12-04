@@ -387,10 +387,13 @@
   .expOpt.expPpl button{font-size:21px;padding:10px 38px}
   @media (max-height:500px){ .expOpt.expPpl{margin:0 0 6px;font-size:14px} .expOpt.expPpl button{font-size:15px;padding:5px 24px} }
   .expStat{margin-top:12px;font-size:17px;color:#e6eeff} .expStat b{font-size:30px;color:#ffd75a;margin:0 4px;vertical-align:-3px}
-  #expReset,#camBtn{font-size:12px;padding:4px 12px;margin-left:8px}
-  #camBtn{border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dfe7f7;cursor:pointer;font-family:inherit}
+  #expReset{font-size:12px;padding:4px 12px;margin-left:8px}
   #camPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;display:none;width:340px;max-width:calc(100vw - 24px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:16px 18px;border-radius:16px;background:#0d1230;border:2px solid #8fc4ff;color:#e6eeff;text-align:center;font-size:13px;box-shadow:0 12px 50px rgba(0,0,0,.7)}
   #camPop.show{display:block}
+  #camAdmin,#camPop.auth #camLogin{display:none} #camPop.auth #camAdmin{display:block}
+  #camG{display:flex;justify-content:center;min-height:44px;align-items:center;margin:6px 0;color-scheme:light}
+  #camLoginMsg{min-height:1.4em;line-height:1.5;color:#ffd75a}
+  #camWho{font-size:11px;color:#8fa2cc;margin-bottom:6px}
   #camPop .cpTitle{font-size:16px;font-weight:900;margin-bottom:6px}
   #camMsg{line-height:1.5;color:#7dffa9;margin-bottom:8px}
   #camLink{display:none} #camPop.live #camLink{display:block}
@@ -910,11 +913,15 @@
   <div class="wpRow"><span id="wpCount">目前 0 人在看</span><button id="wpStop">停止分享</button><button id="wpClose">收起</button></div>
 </div>
 <div id="camPop">
-  <div class="cpTitle">攝影後台（工作人員用）</div>
+  <div class="cpTitle">管理者後台</div>
+  <div id="camLogin"><div id="camG"></div><div id="camLoginMsg"></div><div class="cpRow"><button id="camClose">關閉</button></div></div>
+  <div id="camAdmin">
+  <div id="camWho"></div>
   <div id="camMsg">開啟後，這台電腦的畫面不會顯示攝影影像。</div>
   <div id="camLink"><div id="camQR"></div><div class="cpRow"><input id="camUrl" readonly><button id="camCopy">複製</button></div></div>
   <select id="camSel"></select>
-  <div class="cpRow"><span id="camCount"></span><button id="camOn">開啟鏡頭</button><button id="camOff">關閉鏡頭</button><button id="camHide">收起</button></div>
+  <div class="cpRow"><span id="camCount"></span><button id="camOn">開啟鏡頭</button><button id="camOff">關閉鏡頭</button><button id="camHide">收起</button><button id="camLogout">登出</button></div>
+  </div>
 </div>
 <div id="camLive">鏡頭開啟中</div>
 <div id="watchGate">
@@ -1089,7 +1096,7 @@
         <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>穿越球門</span></button>
         <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>打擊・連線</span></button>
       </div>
-      <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button><button id="camBtn">後台鏡頭</button></div>
+      <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
       <div class="mfQ">基礎訓練：照順序一步一步來</div>
@@ -6669,7 +6676,49 @@ async function camSwitch(deviceId){
   old.getTracks().forEach(t=>{ t.onended = null; t.stop(); });
   camUI('已切換鏡頭');
 }
-[['camBtn', ()=>camEl('camPop').classList.add('show')], ['camHide', ()=>camEl('camPop').classList.remove('show')],
+// ---- 管理者登入（2026-12-04 14:54 業主：「後台鏡頭不要寫出來，點 logo 跳出來讓管理者登入；如同社區推廣報名系統用 Google 登入，管理者也相同」） ----
+//   直接用報名系統的後端驗證：同一個 Google 用戶端 ID、同一份管理者名單（Code.gs 的 ADMIN_EMAILS，那邊改名單這裡自動同步）。
+//   只取回應裡的「是不是管理者／帳號」，報名資料不保留、登入憑證不存在這台電腦；收起超過 3 分鐘要重新登入。
+const ADM_API = 'https://script.google.com/macros/s/AKfycbztSpVfSXbLdHdzgAc5ja1SuEqCwiPD7xJvc5qI09tBF5g6QOyFtTIkivUhDazf-g9xOw/exec';
+const ADM_CLIENT_ID = '944428960229-mr558fj6iq5vkccft3mpnm5uf484m6cb.apps.googleusercontent.com';
+const ADM = {who:'', closedAt:0, gsi:null, busy:false, keep:180000};
+const admMsg = t => { camEl('camLoginMsg').textContent = t; };
+function admShow(){
+  camEl('camPop').classList.toggle('auth', !!ADM.who);
+  camEl('camWho').textContent = ADM.who ? '已登入：' + ADM.who : '';
+  if(!ADM.who) admButton();
+}
+function admOpen(){
+  if(ADM.who && ADM.closedAt && Date.now() - ADM.closedAt > ADM.keep) ADM.who = '';
+  ADM.closedAt = 0; admMsg(''); camEl('camPop').classList.add('show'); admShow();
+}
+function admClose(){ if(ADM.who) ADM.closedAt = Date.now(); camEl('camPop').classList.remove('show'); }
+function admLogout(){ ADM.who = ''; ADM.closedAt = 0; try{ google.accounts.id.disableAutoSelect(); }catch(e){} admMsg('已登出'); admShow(); }
+async function admButton(){          // Google 登入按鈕：打開後台時才載入 Google 的程式
+  const box = camEl('camG');
+  try{
+    if(!(window.google && google.accounts && google.accounts.id)){
+      box.textContent = 'Google 登入載入中…';
+      if(!ADM.gsi) ADM.gsi = pilotLoadScript('https://accounts.google.com/gsi/client').catch(e=>{ ADM.gsi = null; throw e; });
+      await ADM.gsi;
+    }
+    google.accounts.id.initialize({client_id:ADM_CLIENT_ID, callback:r=>{ if(r && r.credential) admLogin(r.credential); }, ux_mode:'popup', auto_select:false});
+    box.innerHTML = '';
+    google.accounts.id.renderButton(box, {type:'standard', theme:'filled_blue', size:'large', shape:'pill', text:'signin_with', locale:'zh-TW', width:260});
+  }catch(e){ console.warn(e); box.textContent = ''; admMsg('Google 登入載入失敗，請確認網路後重新打開'); }
+}
+async function admLogin(idToken){
+  if(ADM.busy) return;
+  ADM.busy = true; admMsg('確認管理者身分中…');
+  try{
+    const r = await (await fetch(ADM_API, {method:'POST', body:JSON.stringify({action:'data', idToken}), credentials:'omit'})).json();
+    if(r.ok && r.role === 'admin'){ ADM.who = r.who || '管理者'; admMsg(''); admShow(); }
+    else admMsg(r.error === 'not_admin' ? '這個帳號（' + (r.email || '') + '）不是管理者' : '登入失敗，請再按一次登入');
+  }catch(e){ console.warn(e); admMsg('網路連線失敗，請稍後再試'); }
+  ADM.busy = false;
+}
+document.getElementById('mfLogo').addEventListener('click', e=>{ e.stopPropagation(); admOpen(); });
+[['camHide', admClose], ['camClose', admClose], ['camLogout', admLogout],
  ['camOn', camStart], ['camOff', camStop],
  ['camCopy', async()=>{ camUI(await watchCopy(camEl('camUrl').value) ? '網址已複製' : '請長按網址複製'); }]
 ].forEach(([id,fn])=>camEl(id).addEventListener('click', e=>{ e.stopPropagation(); fn(); }));
