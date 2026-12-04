@@ -393,11 +393,15 @@
     @media (max-height:620px){ #overlay.stage3 h1{display:none} #overlay.stage3 #mfDuoOpt .row{margin:0 0 2px} #overlay.stage3 #mfDuoOpt button{padding:3px 10px;font-size:12.5px} #overlay.stage3 .mfGo{margin-top:4px;padding:7px 36px} #overlay.stage3 .mfBack{margin-top:2px;padding:4px 14px} }
   }
   #mfDuoOpt .rPracTime{display:none}
-  #menuFlow.duo .rTeam,#menuFlow.prac .rPracTime,#menuFlow.duo .rPad,#menuFlow.pracDuo .rPad{display:flex}
+  #menuFlow.duo .rTeam,#menuFlow.prac .rPracTime,#menuFlow.prac .rPlayers,#menuFlow.duo .rPad,#menuFlow.pracDuo .rPad{display:flex}
   .duoP .prac{display:none} body.duoPrac .duoP .prac{display:inline} body.duoPrac .duoP .arm{display:none}
   #mfDuoOpt button{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dfe7f7;font-size:14px;cursor:pointer;font-family:inherit}
   #mfDuoOpt button.sel{background:rgba(255,190,90,.22);border-color:#ffbe5a;color:#fff;font-weight:800}
   #duoHUD{display:none}
+  #duoPracTop{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:11;pointer-events:none;gap:22px;align-items:center;white-space:nowrap;
+    background:rgba(7,7,26,.88);border:1px solid #2a2a55;border-radius:14px;padding:8px 22px;font-size:14px;color:#cdd8ee}
+  body.duoPrac #duoPracTop{display:flex} #duoPracTop b{font-size:24px;color:#fff;vertical-align:middle;margin:0 4px;font-variant-numeric:tabular-nums}
+  #duoPracTop .p0{color:#60a5fa;font-weight:800} #duoPracTop .p1{color:#f87171;font-weight:800} .duoP .nx{color:#ffd75a;font-size:12px}
   body.duo #duoHUD{display:block}
   body.duo #telemetry,body.duo #help,body.duo #touchUI,body.duo #touchToggle,body.duo #netBadge{display:none!important}
   body.duo #scoreboard{transform:translateX(-50%) scale(.78);transform-origin:top center}
@@ -866,15 +870,16 @@
   </div>
 </div>
 <div id="duoHUD">
+  <div id="duoPracTop">圓環練習<span class="p0">P1 藍 <b id="dpC0">0</b></span><span><span id="dpLbl">剩餘</span> <b id="dpTime">2:00</b></span><span class="p1"><b id="dpC1">0</b> 紅 P2</span></div>
   <div id="duoDiv"></div>
   <div class="duoP" id="duoP0"><span class="who">P1 藍隊 Striker</span>
     <span>速度 <span class="v" id="duoSpd0">0.0</span> m/s</span><span>高度 <span class="v" id="duoAlt0">0.0</span> m</span>
-    <span>推力 <span class="v" id="duoThr0">0</span>%</span><span class="arm">得分權 <span id="duoArm0" class="armed">已解鎖</span></span><span class="prac">穿越 <span class="v" id="duoCnt0">0</span> 次</span><span class="racei" id="duoRace0"></span>
+    <span>推力 <span class="v" id="duoThr0">0</span>%</span><span class="arm">得分權 <span id="duoArm0" class="armed">已解鎖</span></span><span class="prac">穿越 <span class="v" id="duoCnt0">0</span> 次　<span class="nx" id="duoNext0"></span></span><span class="racei" id="duoRace0"></span>
     <span class="pad" id="duoPad0">—</span>
     <span class="kb" id="duoKb0"></span></div>
   <div class="duoP" id="duoP1"><span class="who">P2 紅隊 Striker</span>
     <span>速度 <span class="v" id="duoSpd1">0.0</span> m/s</span><span>高度 <span class="v" id="duoAlt1">0.0</span> m</span>
-    <span>推力 <span class="v" id="duoThr1">0</span>%</span><span class="arm">得分權 <span id="duoArm1" class="armed">已解鎖</span></span><span class="prac">穿越 <span class="v" id="duoCnt1">0</span> 次</span><span class="racei" id="duoRace1"></span>
+    <span>推力 <span class="v" id="duoThr1">0</span>%</span><span class="arm">得分權 <span id="duoArm1" class="armed">已解鎖</span></span><span class="prac">穿越 <span class="v" id="duoCnt1">0</span> 次　<span class="nx" id="duoNext1"></span></span><span class="racei" id="duoRace1"></span>
     <span class="pad" id="duoPad1">—</span>
     <span class="kb" id="duoKb1"></span></div>
   <div class="duoMsg" id="duoM0"></div><div class="duoMsg" id="duoM1"></div>
@@ -969,6 +974,7 @@
       <div class="mfQ">選一個場地</div>
       <div id="mfDuoOpt">
         <div class="row rVs">對手：<button data-vs="player">對戰 AI</button><button data-vs="duo">同機雙人（左右分割）</button></div>
+        <div class="row rPlayers">人數：<button data-pd="0">單人</button><button data-pd="1">雙人（左右分割畫面）</button><small>雙人用兩支搖桿或鍵盤</small></div>
         <div class="row rPracTime">練習時間：<button data-pt="30">30 秒</button><button data-pt="60">1 分鐘</button><button data-pt="120">2 分鐘</button><button data-pt="180">3 分鐘</button><button data-pt="300">5 分鐘</button><button data-pt="0">不限時</button></div>
         <div class="row rTeam">隊伍：<button data-v="0">只有兩人（1v1）</button><button data-v="1">加 AI 隊友（3v3）</button></div>
         <div class="row rTrain">我要練：<button data-tr="atk">攻擊手（Striker）</button><button data-tr="def">防守手（Defender）</button></div>
@@ -3323,7 +3329,14 @@ let pracNeedReturn = false;
 // ---- 靶場（2026-11-12 業主：「圓環練習不用在網子競賽場裡面，就像打靶一樣，相同方向就可以了」）----
 // 圓環練習不再放在比賽場（網籠／充氣管框）裡：藏起比賽場、場地放大，改在開闊場地排一列圓環，全部朝同一方向（+x）；
 // 沿同一個方向（→）穿越才計數，逆向穿越只提示不計。單人／雙人練習共用。
-const PRAC_RINGS_SPEC = [[0,1.9,0]];   // 一個電子環（業主 2026-11-12：「只需要一個人一個環」）   // [x, 高度 y, 側偏 z]
+const PRAC_RINGS_SPEC = [[0,1.9,0],[0,1.9,1.0]];   // 一人一個電子環（業主 2026-11-12）：單人只用第 1 個；雙人兩個左右並排   // [x, 高度 y, 側偏 z]
+const PRAC_DUO_Z = [-1.0, 1.0];   // 雙人時 P1（左畫面）／P2（右畫面）的環與起點側偏
+function pracLayout(duo){
+  pracRings.forEach((r,i)=>{
+    r.z = duo ? PRAC_DUO_Z[i] : PRAC_RINGS_SPEC[i][2]; r.grp.position.set(r.x, r.y, r.z);
+    r.grp.visible = duo || i === 0; r.passes = 0; if(r.halo) r.halo.visible = true;
+  });
+}
 let pracRings = [];
 // 圓環腳架：中央立桿（接在圓環正下方）＋三支向外張開的支腳，腳尖落地（群組原點在圓環中心，地面在 -ringY）
 function pracStand(ringY){
@@ -3356,13 +3369,10 @@ function pracBuild(){
     r.y = y; r.z = z; r.grp.position.set(x, y, z);
     r.grp.children.forEach(c=>{ if(c.geometry && c.geometry.type==='BoxGeometry') c.visible = false; });   // 開闊場地沒有頂架，不要吊帶
     r.grp.add(pracStand(y));   // 腳架式：圓環立在地面的三腳架上，不懸空
-    // 2026-11-16 業主：「穿環練習不明顯，被擋道了」→ 圓環外圍加橘色光暈環＋往上的黃色光柱（跟飛行賽道的目標門同一套），天空背景下也一眼找得到、不會被場邊的人／網遮住
+    // 2026-11-16 業主：「穿環練習不明顯，被擋道了」→ 圓環外圍加橘色光暈環；2026-12-04 業主：「不用到天際的那條黃線」→ 往上的黃色光柱拿掉，只留光暈環
     r.haloMat = new THREE.MeshBasicMaterial({color:0xff7a1a, transparent:true, opacity:.9, depthWrite:false, depthTest:false});
     r.halo = new THREE.Mesh(new THREE.TorusGeometry(RING.Ro + 0.12, 0.06, 10, 56), r.haloMat);
     r.halo.rotation.y = Math.PI/2; r.halo.renderOrder = 999; r.grp.add(r.halo);
-    r.beaconMat = new THREE.MeshBasicMaterial({color:0xffd000, transparent:true, opacity:.32, depthWrite:false, side:THREE.DoubleSide});
-    r.beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 18, 10, 1, true), r.beaconMat);
-    r.beacon.position.set(0, 9.4, 0); r.grp.add(r.beacon);
     r.grp.visible = false; r.passes = 0;
     pracRings.push(r);
   });
@@ -3386,6 +3396,7 @@ function setDroneVisible(d, vis){    // 機身 group 之外，Striker 的緞帶�
   if(d.mesh.ribbon) d.mesh.ribbon.visible = vis;
 }
 function updatePracticeHUD(){
+  if(DUO.on && DUO.kind === 'practice') duoPracHUD();
   const el = document.getElementById('practiceCountEl');
   if(el) el.textContent = practiceCount;
   const te = document.getElementById('pracTimeEl'), tl = document.getElementById('pracTimeLbl');
@@ -3401,6 +3412,7 @@ function practiceTick(dt){        // 每幀呼叫一次：倒數（或不限時�
   updatePracticeHUD();
 }
 function pracFinish(){
+  if(DUO.on && DUO.kind === 'practice'){ duoPracFinish(); return; }
   pracEnded = true; setState('over');
   let best = 0, rec = false; const k = String(PRAC_TIME);
   try{ const o = JSON.parse(localStorage.getItem(PRAC_BEST_KEY) || '{}') || {}; best = o[k] | 0; if(practiceCount > best){ best = practiceCount; rec = true; o[k] = best; localStorage.setItem(PRAC_BEST_KEY, JSON.stringify(o)); } }catch(e){}
@@ -3418,7 +3430,7 @@ function checkPracticePass(dt){
   const rb = document.getElementById('pracReturn');
   if(pracNeedReturn && d.pos.x < PRAC_HALF_X){ pracNeedReturn = false; flashMsg('回到半場，可以再穿一次', '#7dffa9', 0.9); }
   if(rb) rb.style.display = (pracNeedReturn && state==='play') ? 'block' : 'none';
-  pracRings.forEach((ring, i)=>{
+  pracRings.slice(0,1).forEach((ring, i)=>{
     practiceCooldown[i] = Math.max(0, practiceCooldown[i] - dt);
     if(practiceCooldown[i] > 0) return;
     const dir = pracPassDir(d, ring);
@@ -3440,6 +3452,7 @@ function restartPractice(){
   ringSwingReset();
   drones.forEach((d,i)=>{ d.reset(); setDroneVisible(d, i===0); });   // 只留玩家機，其餘 5 台隱藏、不參與模擬
   pracPlace(player, 0);
+  pracLayout(false);
   practiceCount = 0; practiceCooldown = [0,0,0,0]; pracNeedReturn = false;
   pracRings.forEach(r=>r.passes = 0);
   pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
@@ -3465,7 +3478,7 @@ function startPractice(){
   restartPractice();
 }
 document.getElementById('btnPractice').addEventListener('click', startPractice);
-document.getElementById('prAgain').addEventListener('click', restartPractice);
+document.getElementById('prAgain').addEventListener('click', ()=>{ if(DUO.on && DUO.kind === 'practice') duoPracReset(); else restartPractice(); });
 document.getElementById('prMenu').addEventListener('click', ()=>dispatchEvent(new KeyboardEvent('keydown', {code:'KeyM'})));
 
 // ---------- AI 飛手 ----------
@@ -4590,16 +4603,17 @@ function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2])
 // 選手視角的眼睛位置與視線：x＝選手區（圓環練習＝起點後方），眼高 1.5m；視線盡量保持水平，只在需要時抬頭／低頭讓自己的機留在畫面裡。
 const VIEW_EYE = { y:1.5, matchX:4.25, pracX:5.8 };
 function pilotView(d, v){
-  const prac = mode === 'practice';
+  const duoP = DUO.on && DUO.kind === 'practice', prac = mode === 'practice' || duoP;
+  const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] : 0;   // 雙人練習：各自站在自己那個環的後方
   const side = prac ? -1 : (d.team === 'red' ? 1 : -1);           // 紅隊選手區在 +x 端、藍隊在 −x 端
   const bx = Math.max(prac ? VIEW_EYE.pracX : VIEW_EYE.matchX, side*d.pos.x + 1.7);   // 飛機快飛到身後時，人跟著往後退
-  const eye = V3(side*bx, VIEW_EYE.y, clamp(d.pos.z*0.3, -0.5, 0.5));
+  const eye = V3(side*bx, VIEW_EYE.y, lane + clamp((d.pos.z - lane)*0.3, -0.5, 0.5));
   const dx = d.pos.x - eye.x, dy = d.pos.y - eye.y, dz = d.pos.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
   const dist = Math.hypot(flat, dy);
   const fov = clamp(clamp(62 - (dist - 3.5)*4.5, 44, 62) * v.zoom, 24, 80);      // 飛遠了自動拉近一點（像眼睛盯著看）
   const half = fov*Math.PI/360;
   const dYaw = Math.atan2(dx, dz), dPitch = Math.atan2(dy, flat);
-  const fx = prac ? 0 : -side*2.0, fyaw = Math.atan2(fx - eye.x, -eye.z);          // 注視重心：練習＝圓環；比賽＝對方球門
+  const fx = prac ? 0 : -side*2.0, fyaw = Math.atan2(fx - eye.x, lane - eye.z);          // 注視重心：練習＝圓環；比賽＝對方球門
   const yaw = dYaw + clamp(angDiff(fyaw, dYaw)*0.35, -half*0.45, half*0.45);
   const pitch = clamp(dPitch*0.3 + 0.04, dPitch - half*0.76, dPitch + half*0.76);       // 以平視為主，機快出畫面才跟著抬頭／低頭
   const y2 = yaw + v.yaw, p2 = clamp(pitch - v.pitch, -1.2, 1.2);
@@ -4945,7 +4959,7 @@ const DUO = {
   pracDuo: false,      // 圓環練習選「雙人」
   raceDuo: false,      // 飛行賽道選「雙人」
   on: false,           // 目前是否在左右分割畫面（雙人比賽／雙人練習／雙人賽道）
-  pracCnt: [0,0], pracCD: [[0,0,0,0],[0,0,0,0]],
+  pracCnt: [0,0], pracCD: [0,0], pracNeed: [false,false], pracLead: -1,
   padSide: 0,          // 只有一支搖桿時，搖桿給哪一邊（0＝左 P1、1＝右 P2），另一人用整個鍵盤
   cur: [{pad:null, keys:null}, {pad:null, keys:null}],   // 這一幀實際的分配（duoAssign 算）
   sides: [
@@ -5208,28 +5222,68 @@ function duoPracReset(){
     const h = duoSideOf(d) >= 0;
     d.reset(); d.benched = !h; setDroneVisible(d, h);
   });
-  DUO.pracCnt = [0,0]; DUO.pracCD = [[0,0,0,0],[0,0,0,0]];
-  pracRings.forEach(r=>r.passes = 0);
-  DUO.sides.forEach((s,v)=>{ if(duoSideOf(s.d) >= 0) pracPlace(s.d, v ? 0.9 : -0.9); });
+  DUO.pracCnt = [0,0]; DUO.pracCD = [0,0]; DUO.pracNeed = [false,false]; DUO.pracLead = -1;
+  pracLayout(true);
+  DUO.sides.forEach((s,v)=>pracPlace(s.d, PRAC_DUO_Z[v]));
+  pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
+  pladReset();                                       // 取得天梯名單：兩人各自超越榜上的人時跳提示
+  document.getElementById('pracResult').style.display = 'none';
+  [0,1].forEach(v=>{ DUO.msgT[v] = 0; document.getElementById('duoM'+v).style.opacity = 0; duoNextTxt(v); });
+  duoPracHUD();
   setState('play');
+  DUO.snap = true;
+}
+function duoPracHUD(){
+  const t = document.getElementById('dpTime'); if(!t) return;
+  document.getElementById('dpLbl').textContent = PRAC_TIME > 0 ? '剩餘' : '不限時・已用';
+  t.textContent = pracFmt(PRAC_TIME > 0 ? pracTimeLeft : pracElapsed);
+  t.style.color = PRAC_TIME > 0 && pracTimeLeft <= 10 ? '#ff6a6a' : '#ffd75a';
+  const c = DUO.pracCnt;
+  document.getElementById('dpC0').textContent = c[0]; document.getElementById('dpC1').textContent = c[1];
+}
+function duoNextTxt(v){   // 左右下方面板：距離超越天梯上的下一位還差幾顆
+  const el = document.getElementById('duoNext'+v), c = DUO.pracCnt[v];
+  const up = PLAD.rows.filter(r=>r.c >= c && r.c > 0).pop();
+  el.textContent = up ? '再 ' + (up.c - c + 1) + ' 顆超越「' + up.n + '」' : '已超越天梯全部';
+}
+function duoPracFinish(){
+  pracEnded = true; setState('over');
+  const c = DUO.pracCnt;
+  document.getElementById('prBig').innerHTML = '<span style="color:#60a5fa">' + c[0] + '</span><small>　：　</small><span style="color:#f87171">' + c[1] + '</span>';
+  document.getElementById('prSub').textContent = '練習時間 ' + pracFmt(PRAC_TIME) + '　' + (c[0] === c[1] ? '平手！' : c[0] > c[1] ? 'P1 藍（左）獲勝！' : 'P2 紅（右）獲勝！');
+  document.getElementById('prPassed').textContent = '';
+  document.getElementById('prLadder').textContent = '雙人成績不計入天梯排行';
+  [0,1].forEach(v=>{ DUO.msgT[v] = 0; document.getElementById('duoM'+v).style.opacity = 0; });
+  document.getElementById('pracResult').style.display = 'flex';
+  sfx.goal();
 }
 function duoRestart(){ if(DUO.kind === 'practice') duoPracReset(); else if(DUO.kind === 'race') raceRestart(); else restart(); }
 function duoCheckPracticePass(dt){
+  if(pracEnded) return;
   DUO.sides.forEach((s,v)=>{
-    const d = s.d, cd = DUO.pracCD[v];
-    pracRings.forEach((ring, i)=>{
-      cd[i] = Math.max(0, cd[i] - dt);
-      if(cd[i] > 0) return;
-      const dir = pracPassDir(d, ring);
-      if(!dir) return;
-      cd[i] = 0.6;
-      if(dir < 0){ duoMsg(v, '方向相反，請由西往東（→）穿越', '#ffb454', 1.0); return; }
-      DUO.pracCnt[v]++;
-      ring.passes = (ring.passes||0) + 1;
-      duoMsg(v, '✓ 穿越成功！第 ' + DUO.pracCnt[v] + ' 次', '#7dffa9', 1.1);
-      sfx.goal();
-      ringPulse = {ring, t:0};
-    });
+    const d = s.d, ring = pracRings[v];               // 一人一個環，只算自己的
+    if(DUO.pracNeed[v] && d.pos.x < PRAC_HALF_X){ DUO.pracNeed[v] = false; duoMsg(v, '可以再穿一次', '#7dffa9', 0.9); }
+    DUO.pracCD[v] = Math.max(0, DUO.pracCD[v] - dt);
+    if(DUO.pracCD[v] > 0) return;
+    const dir = pracPassDir(d, ring);
+    if(!dir) return;
+    DUO.pracCD[v] = 0.6;
+    if(dir < 0){ duoMsg(v, '方向相反，請由西往東（→）穿越', '#ffb454', 1.0); return; }
+    if(DUO.pracNeed[v]){ duoMsg(v, '先退回半場（黃線後方）再穿越', '#ffb454', 1.0); return; }
+    DUO.pracNeed[v] = true;
+    const n = ++DUO.pracCnt[v];
+    ring.passes = (ring.passes||0) + 1;
+    const passed = PLAD.rows.filter(r=>r.kind === 'player' && r.c === n - 1).map(r=>r.n);
+    if(n > DUO.pracCnt[1-v] && DUO.pracLead !== v){
+      const flip = DUO.pracLead === 1-v; DUO.pracLead = v;
+      duoMsg(v, flip ? '▲ 反超對手！' : '▲ 領先！', '#ffd75a', 1.8);
+      if(flip) duoMsg(1-v, '▼ 被超車了', '#ff8a8a', 1.8);
+    }else if(passed.length) duoMsg(v, '▲ 超越 ' + passed[0], '#ffd75a', 1.8);
+    else duoMsg(v, '✓ 第 ' + n + ' 次　退回黃線後再穿', '#7dffa9', 1.2);
+    duoNextTxt(v);
+    sfx.goal();
+    ringPulse = {ring, t:0};
+    duoPracHUD();
   });
 }
 function duoMsg(v, text, color, dur){
@@ -5249,7 +5303,7 @@ function duoFrame(dt){
     else if(camMode===0 || camMode===CAM_PILOT){ dp = d.pos.clone().addScaledVector(fwd,-2.3).add(V3(0,0.6,0)); dl = d.pos.clone().addScaledVector(fwd,1.6).add(V3(0,0.18,0)); }
     else if(camMode===1){ dp = d.pos.clone().add(V3(0,0.12,0)).addScaledVector(fwd,0.15); dl = d.pos.clone().addScaledVector(fwd,4).add(V3(0,0.3,0)); }
     else if(DUO.kind === 'race'){ dp = d.pos.clone().addScaledVector(fwd,-4.5).add(V3(0,2.6,0)); dl = d.pos.clone().addScaledVector(fwd,2); }   // 賽道：高位遠景追視
-    else { dp = V3(-d.attackDir*5.0, 3.0, 0); dl = V3(d.attackDir*0.6, 0.9, 0); }   // 全場：站在自家球門後方看向對方
+    else { const ad = DUO.kind === 'practice' ? 1 : d.attackDir; dp = V3(-ad*5.0, 3.0, 0); dl = V3(ad*0.6, 0.9, 0); }   // 全場：站在自家球門後方看向對方
     const k = (camMode===1 || DUO.snap) ? 1 : Math.min(1, dt*5.5);
     DUO.camPos[v].lerp(dp, k); DUO.camLook[v].lerp(dl, k);
     const cam = DUO.cams[v];
@@ -5299,6 +5353,7 @@ function duoRender(){
       const m = o.material, op = o.userData.duoOp ? o.userData.duoOp[v] : 1;
       m.opacity = op; const tr = op < 0.985; m.transparent = tr; m.depthWrite = !tr;
     }
+    if(DUO.kind === 'practice') pracRings.forEach((r,i)=>{ if(r.halo) r.halo.visible = i === v; });   // 各自畫面只有自己的環有光暈，一眼分得出
     renderer.setViewport(x, 0, hw, H); renderer.setScissor(x, 0, hw, H);
     renderer.render(scene, cam);
   }
@@ -5913,7 +5968,7 @@ function mfShow(stage){
   document.getElementById('menuFlow').classList.toggle('vsM', n === '3' && (MF.mode === 'player' || MF.mode === 'duo'));   // 單機對戰：多一列「對手：AI／同機雙人」
   const prac = n === '3' && MF.mode === 'practice';
   document.getElementById('menuFlow').classList.toggle('pracSolo', prac);
-  document.querySelector('#mfS3 .mfQ').textContent = prac ? '圓環練習：設定練習時間' : '選一個場地';
+  document.querySelector('#mfS3 .mfQ').textContent = prac ? '圓環練習：選人數與練習時間' : '選一個場地';
   if(prac){ if(curScene !== 'sky') setScene('sky'); }
   else if(n === '3') mfBuildScenes();
 }
@@ -5939,7 +5994,6 @@ function mfSoon(msg){
 function mfPickMode(m){
   if(m === 'player') m = MF.lastVs || 'player';          // 單機對戰：沿用上次選的對手（AI／同機雙人）
   MF.mode = m;
-  if(m === 'practice'){ DUO.pracDuo = false; duoSaveOpt(); }   // 圓環練習只有單人
   if(m === 'campaign' || m === 'race' || m === 'net'){   // 這三個有自己的下一步畫面（選關／選玩法／連線大廳）
     document.getElementById(MF_MODE_BTN[m]).click();
     return;
@@ -9316,9 +9370,11 @@ function loop(){
     tEl.className = timeLeft<=10 ? 'danger' : timeLeft<=30 ? 'warn' : '';
   }else if(mode==='duo' && DUO.kind==='practice' && state==='play'){
     // ---- 雙人圓環練習：兩台機各自飛、各自計數（兩機不互撞，專心練穿框）----
+    practiceTick(dt);
+    pracRings.forEach(r=>{ if(r.halo){ r.halo.scale.setScalar(1 + Math.sin(t*5)*0.04); r.haloMat.opacity = .8 + Math.sin(t*6)*.2; } });
     duoReadAll();
     acc += dt;
-    while(acc >= H){
+    while(acc >= H && state === 'play'){
       DUO.sides.forEach(s=>{ s.d.step(H); pracRings.forEach(r=>collideRing(s.d, r)); });
       duoCheckPracticePass(H);
       acc -= H;
@@ -9326,12 +9382,12 @@ function loop(){
   }else if(mode==='practice' && state==='play'){
     // ---- 圓環練習：只有玩家機和一個電子環；可設定倒數時間 ----
     practiceTick(dt);
-    pracRings.forEach(r=>{ if(r.halo){ r.halo.scale.setScalar(1 + Math.sin(t*5)*0.04); r.haloMat.opacity = .8 + Math.sin(t*6)*.2; r.beaconMat.opacity = .26 + Math.sin(t*4)*.1; } });   // 光暈／光柱呼吸
+    pracRings.forEach(r=>{ if(r.halo){ r.halo.scale.setScalar(1 + Math.sin(t*5)*0.04); r.haloMat.opacity = .8 + Math.sin(t*6)*.2; } });   // 光暈呼吸
     readPlayerInput();
     acc += dt;
     while(acc >= H){
       player.step(H);
-      pracRings.forEach(r=>collideRing(player, r));
+      collideRing(player, pracRings[0]);
       checkPracticePass(H);
       acc -= H;
     }
