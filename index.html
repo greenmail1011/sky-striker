@@ -648,6 +648,18 @@
   #help.mini:not(:hover),#telemetry.mini:not(:hover){max-height:20px;opacity:.55}
   #help:not(.mini) .pHint,#telemetry:not(.mini) .pHint{display:none}
   body.touch #help.mini,body.touch #telemetry.mini{max-height:20px;opacity:.6}
+  /* 2026-12-04 13:48 業主：「飛行數據與操作說明不用顯示」→ 兩塊面板一律不顯示（內容與更新程式保留，要恢復刪掉這行即可） */
+  #help,#telemetry{display:none!important}
+  /* 雙人下方面板：速度／高度／推力與鍵盤說明也不顯示（只留穿越次數、得分權、搖桿狀態） */
+  .duoP .tele,.duoP .kb{display:none!important}
+  /* 2026-12-04 13:51 業主：「文字會擋到我前方的視野」→ 提示文字一律縮小、靠上方（計分板下面），中間飛行視野留空 */
+  #msg{top:108px!important;font-size:27px!important;letter-spacing:2px!important;white-space:nowrap}
+  #msg.long{font-size:17px!important;letter-spacing:0!important;white-space:normal;line-height:1.3!important}
+  body.duo #msg{top:170px!important;font-size:22px!important}
+  .duoMsg{top:172px!important;font-size:17px!important}
+  body.touch.phone #msg{top:70px!important;font-size:19px!important}
+  body.touch.phone #msg.long{font-size:13px!important}
+  body.touch.phone .duoMsg{top:104px!important;font-size:13px!important}
   /* ---------- 手機／平板觸控操作（2026-10-09 新增）：Mode 2 雙虛擬搖桿，跟實機遙控器一致 ---------- */
   #btnBackPage{left:10px;top:54px;pointer-events:auto;cursor:pointer;background:rgba(8,12,24,.78);border:1px solid rgba(120,160,255,.4);color:#e6eeff;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:700;letter-spacing:1px;z-index:41}
   #btnBackPage:hover{background:rgba(30,50,110,.9)}
@@ -916,16 +928,16 @@
   </div>
 </div>
 <div id="duoHUD">
-  <div id="duoPracTop"><div class="side p0" id="dpS0"><span>P1<br>藍隊</span><b id="dpC0">0</b></div><div class="mid"><span id="dpLbl">剩餘</span><b id="dpTime">2:00</b><span>圓環練習</span></div><div class="side p1" id="dpS1"><b id="dpC1">0</b><span>P2<br>紅隊</span></div></div>
+  <div id="duoPracTop"><div class="side p0" id="dpS0"><span>P1<br>藍隊</span><b id="dpC0">0</b></div><div class="mid"><span id="dpLbl">剩餘</span><b id="dpTime">2:00</b><span id="dpKind">圓環練習</span></div><div class="side p1" id="dpS1"><b id="dpC1">0</b><span>P2<br>紅隊</span></div></div>
   <div id="duoDiv"></div>
   <div class="duoP" id="duoP0"><span class="who">P1 藍隊 Striker</span>
-    <span>速度 <span class="v" id="duoSpd0">0.0</span> m/s</span><span>高度 <span class="v" id="duoAlt0">0.0</span> m</span>
-    <span>推力 <span class="v" id="duoThr0">0</span>%</span><span class="arm">得分權 <span id="duoArm0" class="armed">已解鎖</span></span><span class="prac">穿越 <span class="v" id="duoCnt0">0</span> 次　<span class="nx" id="duoNext0"></span></span><span class="racei" id="duoRace0"></span>
+    <span class="tele">速度 <span class="v" id="duoSpd0">0.0</span> m/s</span><span class="tele">高度 <span class="v" id="duoAlt0">0.0</span> m</span>
+    <span class="tele">推力 <span class="v" id="duoThr0">0</span>%</span><span class="arm">得分權 <span id="duoArm0" class="armed">已解鎖</span></span><span class="prac">穿越 <span class="v" id="duoCnt0">0</span> 次　<span class="nx" id="duoNext0"></span></span><span class="racei" id="duoRace0"></span>
     <span class="pad" id="duoPad0">—</span>
     <span class="kb" id="duoKb0"></span></div>
   <div class="duoP" id="duoP1"><span class="who">P2 紅隊 Striker</span>
-    <span>速度 <span class="v" id="duoSpd1">0.0</span> m/s</span><span>高度 <span class="v" id="duoAlt1">0.0</span> m</span>
-    <span>推力 <span class="v" id="duoThr1">0</span>%</span><span class="arm">得分權 <span id="duoArm1" class="armed">已解鎖</span></span><span class="prac">穿越 <span class="v" id="duoCnt1">0</span> 次　<span class="nx" id="duoNext1"></span></span><span class="racei" id="duoRace1"></span>
+    <span class="tele">速度 <span class="v" id="duoSpd1">0.0</span> m/s</span><span class="tele">高度 <span class="v" id="duoAlt1">0.0</span> m</span>
+    <span class="tele">推力 <span class="v" id="duoThr1">0</span>%</span><span class="arm">得分權 <span id="duoArm1" class="armed">已解鎖</span></span><span class="prac">穿越 <span class="v" id="duoCnt1">0</span> 次　<span class="nx" id="duoNext1"></span></span><span class="racei" id="duoRace1"></span>
     <span class="pad" id="duoPad1">—</span>
     <span class="kb" id="duoKb1"></span></div>
   <div class="duoMsg" id="duoM0"></div><div class="duoMsg" id="duoM1"></div>
@@ -1012,10 +1024,10 @@
       <div class="mfCards">
         <button class="mfCard c-train" data-exp="ring"><div class="ic"></div><b>圓環</b><span>開闊場地<br>穿越腳架圓環</span></button>
         <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>進充氣球場<br>穿越懸吊球門</span></button>
-        <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>九個格子<br>穿過就點亮</span></button>
+        <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>單人點亮九格<br>雙人搶連線</span></button>
       </div>
       <div class="expOpt">時間：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button>
-        <span class="gap">圓環人數：</span><button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
+        <span class="gap">人數（圓環・九宮格）：</span><button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
       <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
@@ -3528,7 +3540,48 @@ function nineBuild(){
   }
   nineGrp.visible = false; scene.add(nineGrp);
 }
-function nineReset(){ nineCells.forEach(c=>{ c.lit = false; c.m.material.map = c.off; }); }
+function nineReset(){ nineCells.forEach(c=>{ c.lit = false; c.own = -1; c.m.material.map = c.off; }); }
+// ---------- 九宮格雙人搶連線（2026-12-04 13:47 業主：「九宮格可以雙人搶連線，就像是 Tic-Tac-Toe」） ----------
+//   兩人共用一面板子：穿過空格就佔下（P1 藍 ○、P2 紅 ✕），佔過的不能搶；先連成三格者勝；九格滿或時間到沒人連線 → 格子多的贏
+const nineDuo = ()=> PRAC_KIND === 'nine' && DUO.on && DUO.kind === 'practice';
+let nineOwnTex = null;
+function nineMarkTex(v){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  g.fillStyle = v ? 'rgba(235,40,55,.82)' : 'rgba(25,100,240,.82)'; g.fillRect(0,0,128,128);
+  g.strokeStyle = '#fff'; g.lineWidth = 17; g.lineCap = 'round'; g.beginPath();
+  if(v){ g.moveTo(32,32); g.lineTo(96,96); g.moveTo(96,32); g.lineTo(32,96); } else g.arc(64,64,35,0,Math.PI*2);
+  g.stroke();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function nineCross(d){     // 由前往後穿過哪一格（0～8），沒有回 -1
+  const a = d.prevX - NINE.x, b = d.pos.x - NINE.x;
+  d.prevX = d.pos.x;
+  if(!(a < 0 && b >= 0)) return -1;
+  const C = NINE.c, k = Math.floor((d.pos.z + C*1.5)/C), up = Math.floor((d.pos.y - NINE.y0)/C);
+  return (k < 0 || k > 2 || up < 0 || up > 2) ? -1 : (2-up)*3 + k;
+}
+function duoNineCheck(){
+  if(!nineOwnTex) nineOwnTex = [nineMarkTex(0), nineMarkTex(1)];
+  const who = ['P1 藍 ○','P2 紅 ✕'];
+  DUO.sides.forEach((s,v)=>{
+    if(pracEnded) return;
+    const d = s.d;
+    if(DUO.pracNeed[v] && d.pos.x < PRAC_HALF_X){ DUO.pracNeed[v] = false; duoMsg(v, '可以再搶一格', '#7dffa9', 0.9); }
+    const i = nineCross(d);
+    if(i < 0) return;
+    if(DUO.pracNeed[v]){ duoMsg(v, '先退回黃線後方再穿越', '#ffb454', 1.0); return; }
+    DUO.pracNeed[v] = true;
+    const c = nineCells[i];
+    if(c.own >= 0){ duoMsg(v, (i+1) + ' 號已經被佔了', '#ffb454', 1.1); return; }
+    c.own = v; c.lit = true; c.m.material.map = nineOwnTex[v]; DUO.pracCnt[v]++; if(EXP.on) expAdd(0, 1);
+    sfx.goal(); duoPracHUD();
+    if(NINE_LINES.some(L=>L.every(j=>nineCells[j].own === v))){ DUO.nineWin = v; duoPracFinish(); return; }
+    if(nineCells.every(x=>x.own >= 0)){ duoPracFinish(); return; }
+    const threat = NINE_LINES.some(L=>L.filter(j=>nineCells[j].own === v).length === 2 && L.some(j=>nineCells[j].own < 0));
+    duoMsg(v, threat ? '聽牌！再一格就連線' : '佔下 ' + (i+1) + ' 號，退回黃線後再搶', threat ? '#ffd75a' : '#7dffa9', 1.6);
+    if(threat) duoMsg(1-v, who[v] + ' 快連線了，快擋！', '#ff8a8a', 1.8);
+  });
+}
 function collideNine(d){     // 框條碰撞：貼近板面時，離最近的框條太近就彈開
   const dx = d.pos.x - NINE.x, lim = DRONE_R + NINE.bar;
   if(Math.abs(dx) >= lim) return;
@@ -3545,15 +3598,11 @@ function collideNine(d){     // 框條碰撞：貼近板面時，離最近的框
 }
 const NINE_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function checkNinePass(){
-  const d = player, a = d.prevX - NINE.x, b = d.pos.x - NINE.x;
-  d.prevX = d.pos.x;
-  if(a*b >= 0 && !(a < 0 && b === 0)) return;
-  const C = NINE.c, k = Math.floor((d.pos.z + C*1.5)/C), up = Math.floor((d.pos.y - NINE.y0)/C);
-  if(k < 0 || k > 2 || up < 0 || up > 2) return;          // 從板子外面繞過去
-  if(b <= a) return;                                      // 穿回來（回到起飛區）不計分、也不扣
+  const i = nineCross(player);                            // 穿回來（回到起飛區）不計分、也不扣
+  if(i < 0) return;
   if(pracNeedReturn){ flashMsg('先退回黃線後方再穿越', '#ffb454', 1.0); return; }
   pracNeedReturn = true;
-  const i = (2-up)*3 + k, c = nineCells[i];
+  const c = nineCells[i];
   if(c.lit){ flashMsg(c.r*3+c.k+1 + ' 號已經亮了，換一格', '#ffb454', 1.1); return; }
   const before = NINE_LINES.filter(L=>L.every(j=>nineCells[j].lit)).length;
   c.lit = true; c.m.material.map = c.on; practiceCount++;
@@ -3755,6 +3804,7 @@ function restartPractice(){
 }
 function startPractice(kind){
   const fromExp = typeof kind === 'string';
+  msgEl.style.opacity = 0; msgTimer = 0;    // 清掉背景示範殘留的大字
   if(NET.connected) netTeardown();          // 若切自連線模式，順便離開連線房間
   document.getElementById('netPanel').style.display = 'none';
   mode = 'practice';
@@ -4926,7 +4976,7 @@ function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2])
 const VIEW_EYE = { zoomFrom:3.6, zoomRate:9, minFov:28, ringNdc:0.74, y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
 function pilotView(d, v){
   const duoP = DUO.on && DUO.kind === 'practice', prac = (mode === 'practice' && PRAC_KIND !== 'arena') || duoP;   // 充氣場穿環＝跟比賽一樣的選手視角
-  const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] : 0;   // 雙人練習：各自站在自己那個環的後方
+  const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] * (PRAC_KIND === 'nine' ? 0.45 : 1) : 0;   // 雙人練習：各自站在自己那個環的後方
   const side = prac ? -1 : (d.team === 'red' ? 1 : -1);           // 紅隊選手區在 +x 端、藍隊在 −x 端
   const yaw0 = -side*Math.PI/2;                                   // 正對場中央的方向
   // 自己的球不能掉到畫面最下面或被下方數據列蓋住（2026-12-04 業主：「圓環練習一開始看不到球」）；雙人畫面依數據列實際高度算
@@ -4942,13 +4992,13 @@ function pilotView(d, v){
     const dx = d.pos.x - eye.x, dy = d.pos.y - eye.y, dz = d.pos.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
     let fov = clamp(clamp(62 - (farD - VIEW_EYE.zoomFrom)*VIEW_EYE.zoomRate, VIEW_EYE.minFov, 62) * v.zoom, 22, 80);   // 飛遠了自動拉近（像眼睛盯著看）
     const dYaw = Math.atan2(dx, dz), dPitch = Math.atan2(dy, flat);
-    const fx = prac ? 0 : -side*2.0, fyaw = Math.atan2(fx - eye.x, lane - eye.z);          // 注視重心：練習＝圓環；比賽＝對方球門
+    const fx = prac ? 0 : -side*2.0, fyaw = Math.atan2(fx - eye.x, (prac && PRAC_KIND === 'nine' ? 0 : lane) - eye.z);          // 注視重心：練習＝圓環；比賽＝對方球門
     const yaw = dYaw + clamp(angDiff(fyaw, dYaw)*0.35, -fov*Math.PI/360*0.45, fov*Math.PI/360*0.45);
     const y2 = yaw0 + clamp(angDiff(yaw + v.yaw, yaw0), -1.05, 1.05);                      // 轉頭最多 60°，半場線才不會轉出畫面
     // 半場線一定要在畫面內（2026-12-04 業主）：地上 x=0 那條線在畫面中的高度不低於 −LINE_NDC（避開下方搖桿與數據列）→ 抬頭角有上限
     const lineAng = -Math.atan2(eye.y, Math.abs(eye.x) / Math.max(0.5, -side*Math.sin(y2)));
     const pMax = h => lineAng + Math.atan(VIEW_EYE.lineNdc*Math.tan(h));
-    const ring = prac ? (!duoP && PRAC_KIND === 'nine' ? NINE_AIM : pracRings[0] || null) : null;                               // 練習的目標圓環頂端也要在畫面內（上方比分列之下）
+    const ring = prac ? (PRAC_KIND === 'nine' ? NINE_AIM : pracRings[0] || null) : null;                               // 練習的目標圓環頂端也要在畫面內（上方比分列之下）
     const tPitch = ring ? Math.atan2(ring.y + RING.Ro - eye.y, Math.abs(eye.x - ring.x)) : -9;
     const pLow = h => Math.max(dPitch - h*0.76, tPitch - Math.atan(VIEW_EYE.ringNdc*Math.tan(h)));
     const fits = h => pLow(h) <= pMax(h);                                                  // 飛機、圓環、半場線能同時入鏡
@@ -5561,8 +5611,8 @@ function duoCleanup(){
   [0,1].forEach(v=>{ const m = document.getElementById('duoM'+v); if(m) m.style.opacity = 0; });
 }
 // ---- 雙人圓環練習（2026-10-21，業主：「圓環練習也可以分兩人」）----
-function duoStartPractice(fromExp){
-  startPractice();                        // 共用單人練習的進場流程（藏計分板、清闖關、開音效…）
+function duoStartPractice(fromExp, kind){
+  startPractice(kind === 'nine' ? 'nine' : undefined);                        // 共用單人練習的進場流程（藏計分板、清闖關、開音效…）
   EXP.on = fromExp; EXP.counted = false; EXP.t = 0; expShow();
   mode = 'duo'; DUO.kind = 'practice'; DUO.on = true;
   document.getElementById('practiceHUD').style.display = 'none';   // 計數改在左右兩邊各自的面板
@@ -5579,6 +5629,8 @@ function duoPracReset(){
   });
   DUO.pracCnt = [0,0]; DUO.pracCD = [0,0]; DUO.pracNeed = [false,false]; DUO.pracLead = -1;
   pracLayout(true);
+  if(PRAC_KIND === 'nine'){ pracRings.forEach(r=>r.grp.visible = false); nineReset(); DUO.nineWin = -1; }
+  const dk = document.getElementById('dpKind'); if(dk) dk.textContent = PRAC_KIND === 'nine' ? '九宮格搶連線' : '圓環練習';
   DUO.sides.forEach((s,v)=>pracPlace(s.d, PRAC_DUO_Z[v]));
   pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
   pladReset();                                       // 取得天梯名單：兩人各自超越榜上的人時跳提示
@@ -5599,6 +5651,7 @@ function duoPracHUD(){
 }
 function duoNextTxt(v){   // 左右下方面板：距離超越天梯上的下一位還差幾顆
   const el = document.getElementById('duoNext'+v), c = DUO.pracCnt[v];
+  if(PRAC_KIND === 'nine'){ el.textContent = '你是 ' + (v ? '紅 ✕' : '藍 ○') + '，先連成三格就贏'; return; }
   const up = PLAD.rows.filter(r=>r.c >= c && r.c > 0).pop();
   el.textContent = up ? '再 ' + (up.c - c + 1) + ' 顆超越「' + up.n + '」' : '已超越天梯全部';
 }
@@ -5607,6 +5660,13 @@ function duoPracFinish(){
   const c = DUO.pracCnt;
   document.getElementById('prBig').innerHTML = '<span style="color:#60a5fa">' + c[0] + '</span><small>　：　</small><span style="color:#f87171">' + c[1] + '</span>';
   document.getElementById('prSub').textContent = '練習時間 ' + pracFmt(PRAC_TIME) + '　' + (c[0] === c[1] ? '平手！' : c[0] > c[1] ? 'P1 藍（左）獲勝！' : 'P2 紅（右）獲勝！');
+  document.querySelector('#pracResult h3').textContent = '時間到！';
+  if(PRAC_KIND === 'nine'){
+    const w = DUO.nineWin >= 0 ? DUO.nineWin : c[0] === c[1] ? -1 : c[0] > c[1] ? 0 : 1;
+    document.querySelector('#pracResult h3').textContent = DUO.nineWin >= 0 ? '連成一線！' : nineCells.every(x=>x.own >= 0) ? '九格佔滿！' : '時間到！';
+    document.getElementById('prSub').textContent = (w < 0 ? '平手！' : w === 0 ? 'P1 藍 ○（左）獲勝！' : 'P2 紅 ✕（右）獲勝！') + (DUO.nineWin >= 0 ? '' : '　（沒人連線，比佔格數）');
+  }
+  document.getElementById('prLadderBtn').style.display = 'none';
   document.getElementById('prPassed').textContent = '';
   document.getElementById('prLadder').textContent = '雙人成績不計入天梯排行';
   [0,1].forEach(v=>{ DUO.msgT[v] = 0; document.getElementById('duoM'+v).style.opacity = 0; });
@@ -5616,6 +5676,7 @@ function duoPracFinish(){
 function duoRestart(){ if(DUO.kind === 'practice') duoPracReset(); else if(DUO.kind === 'race') raceRestart(); else restart(); }
 function duoCheckPracticePass(dt){
   if(pracEnded) return;
+  if(PRAC_KIND === 'nine'){ duoNineCheck(); return; }
   DUO.sides.forEach((s,v)=>{
     const d = s.d, ring = pracRings[v];               // 一人一個環，只算自己的
     if(DUO.pracNeed[v] && d.pos.x < PRAC_HALF_X){ DUO.pracNeed[v] = false; duoMsg(v, '可以再穿一次', '#7dffa9', 0.9); }
@@ -5714,7 +5775,7 @@ function duoRender(){
     // 雙人圓環練習：每一邊都跟單人畫面一樣的角度（2026-12-04 業主：「雙人天梯的角度也要調整」）→
     //   起飛坪移到自己這條線的正下方（場地不歪、自己的環在正中央），對方的環和球只在對方畫面出現。只影響這一次繪製。
     const prac = DUO.kind === 'practice';
-    if(prac){
+    if(prac && PRAC_KIND !== 'nine'){      // 九宮格是兩人共用一面板子、看得到對手
       floor.position.z = PRAC_DUO_Z[v];
       const od = DUO.sides[1-v].d;
       [pracRings[1-v] && pracRings[1-v].grp, od.mesh.grp, od.mesh.ribbon].forEach(o=>{ if(o && o.visible){ o.visible = false; hid.push(o); } });
@@ -6410,7 +6471,7 @@ document.querySelectorAll('#menuFlow [data-exp]').forEach(b=>b.addEventListener(
   const k = b.dataset.exp;
   MF.mode = null; MF.from = null; MF.stage = '2exp';       // 按 M 回到體驗專區
   if(k !== 'arena' && curScene !== 'sky') setScene('sky');
-  if(k === 'ring' && DUO.pracDuo) duoStartPractice(true); else startPractice(k);
+  if(k !== 'arena' && DUO.pracDuo) duoStartPractice(true, k); else startPractice(k);
 }));
 document.getElementById('mfGo').addEventListener('click', e=>{
   e.stopPropagation();
@@ -9778,7 +9839,7 @@ function loop(){
     duoReadAll();
     acc += dt;
     while(acc >= H && state === 'play'){
-      DUO.sides.forEach(s=>{ s.d.step(H); pracRings.forEach(r=>collideRing(s.d, r)); });
+      DUO.sides.forEach(s=>{ s.d.step(H); if(PRAC_KIND === 'nine') collideNine(s.d); else pracRings.forEach(r=>collideRing(s.d, r)); });
       duoCheckPracticePass(H); expTick(H, 2);
       acc -= H;
     }
