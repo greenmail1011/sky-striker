@@ -4608,9 +4608,11 @@ const CAM_NAMES = ['追視','機載','全場','高空俯視','選手視角'];
 // 2026-12-03 業主：「視角希望優先以選手第一人稱視角為主」「中心點太高，像從競賽場由上往下看」
 //   → 新增「選手視角」＝站在自己那端選手區、用眼睛高度看自己的機（真實比賽的看法），並設為預設；追視、全場鏡頭同時壓低。
 //   飛行賽道場地很大、站定點看不清楚，所以賽道不用選手視角（預設追視）。
-const CAM_PILOT = 4, CAM_PREF_KEY = 'hsinchuDroneCamPrefV1';
-let camPref = CAM_PILOT; try{ const v = localStorage.getItem(CAM_PREF_KEY); if(v !== null && [0,1,2,3,4].includes(+v)) camPref = +v; }catch(e){}
-const camHome = () => (mode === 'race' && camPref === CAM_PILOT) ? 0 : camPref;
+const CAM_PILOT = 4;
+// 2026-12-04 業主：「預設是選手視角」→ 每次進入練習／比賽一律從選手視角開始，不再跨次記住別的視角
+//   （舊版記在各台電腦的瀏覽器裡，同一個連結在不同電腦開出不同畫面）。進場後仍可按 C 切換；賽道沒有選手視角，只在本次開啟期間記住賽道視角。
+let camRace = 0;
+const camHome = () => mode === 'race' ? camRace : CAM_PILOT;
 function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2]) : (mode === 'race' ? [0,1,2,3] : [4,0,1,2,3]); }
 // 選手視角的眼睛位置與視線：x＝選手區（圓環練習＝起點後方），眼高 1.5m；視線盡量保持水平，只在需要時抬頭／低頭讓自己的機留在畫面裡。
 const VIEW_EYE = { y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
@@ -4665,7 +4667,7 @@ function bgStop(){ if(bgStop.skip || !bgDemo()) return; mode = 'player'; setStat
 function camNext(){
   const order = camCycle();
   camMode = order[(order.indexOf(camMode) + 1) % order.length];
-  if(mode !== 'demo' && !(mode === 'net' && NET.mySlot < 0)){ camPref = camMode; try{ localStorage.setItem(CAM_PREF_KEY, String(camPref)); }catch(e){} }
+  if(mode === 'race') camRace = camMode;
   try{ flashMsg('視角：' + CAM_NAMES[camMode], '#9fd0ff', 1); }catch(e){}
 }
 const camPos = V3(0,3.5,6.5), camLook = V3(0,1,0);
