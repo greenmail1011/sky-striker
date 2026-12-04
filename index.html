@@ -652,6 +652,9 @@
   #btnBackPage{left:10px;top:54px;pointer-events:auto;cursor:pointer;background:rgba(8,12,24,.78);border:1px solid rgba(120,160,255,.4);color:#e6eeff;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:700;letter-spacing:1px;z-index:41}
   #btnBackPage:hover{background:rgba(30,50,110,.9)}
   body.touch #btnBackPage{display:none!important}
+  .homeBtn{pointer-events:auto;cursor:pointer;z-index:12;background:rgba(18,92,200,.92);border:2px solid #8fc4ff;color:#fff;border-radius:12px;padding:10px 20px;font-size:17px;font-weight:900;font-family:inherit;letter-spacing:1px;white-space:nowrap}
+  .homeBtn.out{background:rgba(190,70,0,.95);border-color:#ffd27a}
+  body.inMenu .homeBtn{display:none!important}
   #stickViz{left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:clamp(34px,26vw,340px);pointer-events:none;z-index:11;opacity:.92}
   #stickViz .svPad{position:relative;width:84px;height:84px;border-radius:50%;background:rgba(8,12,24,.55);border:2px solid rgba(160,190,255,.45)}
   #stickViz .svPad i{position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:rgba(160,190,255,.25);transform:translateX(-50%)}
@@ -826,6 +829,9 @@
 <div class="hud" id="msg"></div>
 <div id="report" style="display:none"></div>
 <button class="hud" id="rpBtn" style="display:none">回放</button>
+<button class="hud homeBtn" id="homeBtn" style="display:none;left:10px;top:98px">回起始區</button>
+<button class="hud homeBtn" id="homeBtn0" style="display:none;left:25%;top:118px;transform:translateX(-50%)">回起始區</button>
+<button class="hud homeBtn" id="homeBtn1" style="display:none;left:75%;top:118px;transform:translateX(-50%)">回起始區</button>
 <button class="hud" id="btnBackPage" style="display:none" title="回上一頁（M）">‹ 回上一頁</button>
 <div id="hudTgl" style="display:none">
   <button id="rpToggle" title="關掉後：進球不切回放片段、不出現回放按鈕、示範賽也不自動回放">回放：開</button>
@@ -2728,6 +2734,20 @@ function s3CageGeometry(){
   S3_CAGE_GEO = g;
   return g;
 }
+// LED 燈管材質（2026-12-04 13:28 業主：「尾燈、環形燈沒有燈的感覺」）：正對視線的中心燒成偏白、邊緣是飽和隊色＝燈管在發光；
+//   外面只包一層貼著燈管的薄光暈（不是大片光斑）。用一般混合，亮天空背景下也看得出顏色。flow>0＝尾燈流水閃光。
+const LED_VS = 'varying vec3 vN; varying vec3 vV; varying float vU; void main(){ vU = uv.x; vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }';
+const LED_FS = 'uniform vec3 col; uniform float gain, t, flow, glow; varying vec3 vN; varying vec3 vV; varying float vU;'
+  + 'void main(){ float f = clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0);'
+  + ' float p = 1.0 - abs(fract(t*0.8)*2.0 - 1.0); float k = flow*max(0.0, 1.0 - abs(vU - p)/0.28);'
+  + ' float b = gain*(1.0 - flow*0.22 + k*0.22);'
+  + ' if(glow > 0.5){ gl_FragColor = vec4(mix(col, vec3(1.0), 0.12), pow(f, 2.6)*(0.8 + 0.2*k)*gain*gain); return; }'
+  + ' vec3 c = mix(col, vec3(1.0), clamp(smoothstep(0.74, 0.99, f)*(0.9 + k) + k*0.2, 0.0, 0.95));'
+  + ' gl_FragColor = vec4(c*b, 1.0); }';
+function ledMaterial(hex, glow, flow){
+  return new THREE.ShaderMaterial({vertexShader:LED_VS, fragmentShader:LED_FS, transparent:glow, depthWrite:!glow, side:glow ? THREE.BackSide : THREE.FrontSide,   // 光暈只畫外殼背面：只在燈管外緣露出，不蓋住亮芯
+    uniforms:{col:{value:new THREE.Color(hex)}, gain:{value:1}, t:{value:0}, flow:{value:flow ? 1 : 0}, glow:{value:glow ? 1 : 0}}});
+}
 function buildDroneMesh(teamColor, isStriker, tailHex){
   const grp = new THREE.Group();
   // 球形護籠：S3 樣式（不規則網格、底部開口）。2026-10-31 業主：「白色機一眼看不出隊伍，架構不變，顏色調為紅藍框架」→ 護籠用隊色
@@ -2736,19 +2756,25 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
     color:new THREE.Color(cageHex).convertSRGBToLinear(), roughness:.45, metalness:0, emissive:teamColor, emissiveIntensity:0.18, side:THREE.DoubleSide}));
   grp.add(cage);
   // 赤道燈圈（2026-12-04 業主：「尾燈環燈太淡，要非常明顯，但是不要光暈效果」）：
-  //   整條實心飽和色燈帶（不受光照、不霧化），機頭側＝隊色環燈、機尾側＝較粗的尾燈弧（顏色見 TAIL_COLORS）；不用任何光暈貼圖與照明光源。
+  //   發光燈管（見 ledMaterial），機頭側＝隊色環燈、機尾側＝較粗的尾燈弧（顏色見 TAIL_COLORS）；不用光暈貼圖與照明光源。
   const ledColor = hex => new THREE.Color(hex).convertSRGBToLinear();
   const teamLed = teamColor === 0xff4455 ? 0xff0a1e : 0x0a55ff;
   const ringMat = new THREE.MeshBasicMaterial({color:ledColor(teamLed), fog:false, toneMapped:false});
   const tailC = tailHex !== undefined ? tailHex : 0xffdd22;
   const tailMat = new THREE.MeshBasicMaterial({color:ledColor(tailC), fog:false, toneMapped:false});
   const tailSpan = isStriker ? Math.PI*0.62 : Math.PI*0.5;      // 尾燈弧：攻擊手約 112°、防守機 90°（local −z 為機尾）
-  const arc = (mat, tube, len, from)=>{
-    const m = new THREE.Mesh(new THREE.TorusGeometry(DRONE_R - tube, tube, 10, 48, len), mat);
+  const arc = (mat, tube, len, from, R)=>{
+    const m = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 12, 48, len), mat);
     m.rotation.set(Math.PI/2, 0, from); grp.add(m);              // 外緣＝DRONE_R：外觀直徑＝碰撞直徑
   };
-  arc(ringMat, 0.0105, Math.PI*2 - tailSpan, -Math.PI/2 + tailSpan/2);
-  arc(tailMat, 0.0135, tailSpan, -Math.PI/2 - tailSpan/2);
+  const ringLen = Math.PI*2 - tailSpan, ringFrom = -Math.PI/2 + tailSpan/2, tailFrom = -Math.PI/2 - tailSpan/2;
+  const neon = (hex, tube, len, from, flow)=>[false, true].map(isGlow=>{
+    const mat = ledMaterial(hex, isGlow, flow);
+    arc(mat, isGlow ? tube*1.9 : tube, len, from, DRONE_R - tube);
+    return mat;
+  });
+  const ringLeds = neon(teamLed, 0.0098, ringLen, ringFrom, false);
+  const tailLeds = neon(tailC, 0.0128, tailSpan, tailFrom, true);
   // 機身
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.028,0.05),
     new THREE.MeshStandardMaterial({color:0xe2e2de, roughness:.55, metalness:.05}));   // S3：白色機身
@@ -2756,6 +2782,8 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   // 中間燈號：機身正中央一顆隊色燈（業主：中間燈號＝自己的隊伍色）
   const dome = new THREE.Mesh(new THREE.SphereGeometry(0.019,14,10), ringMat);
   dome.position.y = 0.022; grp.add(dome);
+  const domeCore = new THREE.Mesh(new THREE.SphereGeometry(0.009,10,8), new THREE.MeshBasicMaterial({color:ledColor(teamLed).lerp(new THREE.Color(1,1,1),0.72), fog:false, toneMapped:false}));
+  domeCore.position.y = 0.036; grp.add(domeCore);
   // 四支機臂與旋翼
   const props = [];
   const armMat = new THREE.MeshStandardMaterial({color:0xe6e6e2, roughness:.6});   // S3：白色機架
@@ -2786,7 +2814,7 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   }
   grp.traverse(o=>{ if(o.isMesh) o.castShadow = true; });
   scene.add(grp);
-  return {grp, props, ringMat, ringBase:ringMat.color.clone(), cage, ribbon, ribbonGeo};  // ringMat 供 Striker 得分權指示用
+  return {grp, props, ringMat, ringBase:ringMat.color.clone(), ringLeds, domeCore, domeBase:domeCore.material.color.clone(), tailLeds, cage, ribbon, ribbonGeo};  // ringMat 供 Striker 得分權指示用
 }
 
 // ---------- 無人機物理實體 ----------
@@ -3085,10 +3113,14 @@ class Drone{
       this.mesh.grp.quaternion.multiply(qW);
     }
     this.mesh.props.forEach((p,i)=>{ p.rotation.z = this.propSpin*(i%2?1:-1); });
+    this.mesh.tailLeds.forEach(m=>m.uniforms.t.value = t + this.wobblePhase);
     // Striker LED 與識別帶呼吸 / 得分權指示
     if(this.role==='striker'){
       // 得分權指示：環燈解鎖時全亮、未解鎖時變暗
-      this.mesh.ringMat.color.copy(this.mesh.ringBase).multiplyScalar(this.canScore ? 1 : 0.22);   // 解鎖＝全亮、未解鎖＝明顯變暗
+      this.mesh.ringMat.color.copy(this.mesh.ringBase).multiplyScalar(this.canScore ? 1 : 0.22);
+      this.mesh.ringLeds.forEach(m=>m.uniforms.gain.value = this.canScore ? 1 : 0.3);
+      this.mesh.domeCore.material.color.copy(this.mesh.domeBase).multiplyScalar(this.canScore ? 1 : 0.22);
+      if(this.mesh.ribbon) this.mesh.ribbon.material.visible = ribbonWanted();
       if(this.mesh.ribbon){
         const r = this.mesh.ribbon, vh = Math.hypot(this.vel.x, this.vel.z);
         r.position.set(this.pos.x, this.pos.y - DRONE_R + 0.02, this.pos.z);
@@ -3524,6 +3556,56 @@ function pracPassDir(d, ring){   // 1＝順向（→）穿越、−1＝逆向穿
   if(Math.hypot(d.pos.y-ring.y, d.pos.z-ring.z) >= RING.R - DRONE_R + 0.05) return 0;
   return b > 0 ? 1 : -1;
 }
+// 2026-12-04 13:29 業主：「只有在競技場裡面才需要前鋒的緞帶，其他不用」→ 比賽（含充氣場穿環、示範賽）才畫；圓環、九宮格、賽道、闖關不畫。
+//   用 material.visible 控制，不動物件的 visible（雙人分割與藏場地的程式照常運作）。
+const ribbonWanted = ()=> mode === 'practice' ? PRAC_KIND === 'arena' : mode !== 'race' && mode !== 'campaign' && !(mode === 'duo' && DUO.kind === 'practice');
+
+// ---------- 回起始區（2026-12-04 13:31 業主：「飛太遠失控，有沒有回歸機制？體驗當中有個回起始區的按鈕」） ----------
+//   按鈕（鍵盤 B；雙人 P1＝B、P2＝N；搖桿 L1／R1）隨時把飛機放回起飛位置，時間與分數照舊；開闊場地飛出範圍超過 3 秒自動拉回。
+const HOME_ZONE = { xMin:-6, xMax:5, z:4, y:4.6, wait:3 };
+const homeT = [0,0];
+const homeActive = ()=> (mode === 'practice' || (mode === 'duo' && DUO.kind === 'practice')) && state === 'play' && !menuUp();
+function homeReturn(v){
+  if(!homeActive()) return;
+  const duo = mode === 'duo', d = duo ? DUO.sides[v].d : player;
+  d.reset();
+  if(duo){ pracPlace(d, PRAC_DUO_Z[v]); DUO.pracNeed[v] = false; duoMsg(v, '已回到起始區', '#9fd0ff', 1.2); DUO.snap = true; }
+  else{
+    if(PRAC_KIND === 'arena'){ d.pos.z = 0; d.prevX = d.pos.x; } else pracPlace(d, 0);
+    pracNeedReturn = false; flashMsg('已回到起始區', '#9fd0ff', 1.1);
+  }
+  homeT[v] = 0;
+}
+function homeTick(dt){     // 開闊場地的出界自動拉回（充氣場有網子，不需要）
+  const duo = mode === 'duo';
+  if(!duo && PRAC_KIND === 'arena'){ homeT[0] = 0; return; }
+  for(let v=0; v<(duo?2:1); v++){
+    const d = duo ? DUO.sides[v].d : player, lane = duo ? PRAC_DUO_Z[v] : 0, Z = HOME_ZONE;
+    const out = d.pos.x < Z.xMin || d.pos.x > Z.xMax || Math.abs(d.pos.z - lane) > Z.z || d.pos.y > Z.y;
+    if(!out){ homeT[v] = 0; continue; }
+    homeT[v] += dt;
+    if(homeT[v] >= Z.wait) homeReturn(v);
+  }
+}
+function homeFrame(){      // 按鈕顯示與出界倒數文字
+  const on = homeActive(), duo = on && mode === 'duo';
+  [['homeBtn', on && !duo, 0], ['homeBtn0', duo, 0], ['homeBtn1', duo, 1]].forEach(([id, show, v])=>{
+    const el = document.getElementById(id); if(!el) return;
+    el.style.display = show ? 'block' : 'none';
+    if(!show) return;
+    const out = homeT[v] > 0;
+    el.classList.toggle('out', out);
+    el.textContent = out ? '飛太遠了！' + Math.max(1, Math.ceil(HOME_ZONE.wait - homeT[v])) + ' 秒後拉回' : '回起始區' + (document.body.classList.contains('touch') ? '' : '（' + (v ? 'N' : 'B') + '）');
+  });
+}
+['homeBtn','homeBtn0','homeBtn1'].forEach(id=>{ const el = document.getElementById(id); el.addEventListener('click', e=>{ e.stopPropagation(); el.blur(); homeReturn(id === 'homeBtn1' ? 1 : 0); }); });
+addEventListener('keydown', e=>{
+  if(e.repeat || (e.code !== 'KeyB' && e.code !== 'KeyN') || !homeActive()) return;
+  if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
+  if(mode === 'duo') homeReturn(e.code === 'KeyN' ? 1 : 0); else if(e.code === 'KeyB') homeReturn(0);
+});
+setInterval(homeFrame, 120);
+
 function setDroneVisible(d, vis){    // 機身 group 之外，Striker 的緞帶是獨立場景物件，要一起藏/顯
   d.mesh.grp.visible = vis;
   if(d.mesh.ribbon) d.mesh.ribbon.visible = vis;
@@ -4422,9 +4504,27 @@ addEventListener('gamepaddisconnected', e=>{
   }, 800);
 });
 const padDZ = v => Math.abs(v)<0.13 ? 0 : (v-Math.sign(v)*0.13)/0.87;  // 搖桿死區
+// 2026-12-04 13:32 業主：「搖桿已經連線，為什麼不能操作？」→ 原本一律黏著第一個抓到的搖桿裝置；電腦上若有多個裝置
+//   （接收器重複註冊、其他 USB 裝置被當成搖桿），可能黏到不會動的那個。改成：目前這支 1 秒沒動、另一支有動 → 自動換過去。
+const padSeen = {};
+function padFollow(pads){
+  const now = performance.now(); let other = null;
+  for(const g of pads){
+    if(!g || !g.connected) continue;
+    const o = padSeen[g.index], ax = Array.from(g.axes), bt = g.buttons.map(b=>b.pressed);
+    if(!o){ padSeen[g.index] = {ax, bt, at:-1e9}; continue; }
+    if(ax.some((a,i)=>Math.abs(a - o.ax[i]) > 0.3) || bt.some((b,i)=>b && !o.bt[i])){
+      o.ax = ax; o.at = now; if(g.index !== padIndex) other = g;
+    }
+    o.bt = bt;
+  }
+  const cur = padSeen[padIndex];
+  if(other && (padIndex === null || !pads[padIndex] || !cur || now - cur.at > 1000)){ padIndex = other.index; flashMsg('搖桿：' + other.id.slice(0, 28), '#7dffa9', 1.8); }
+}
 function getPad(){
   // 有些情況（搖桿在開頁前就已連線）瀏覽器不會發 gamepadconnected 事件 → 每幀掃描補偵測
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  padFollow(pads);
   if(padIndex!==null && pads[padIndex]) return pads[padIndex];
   for(const g of pads){
     if(g && g.connected){
@@ -4449,6 +4549,7 @@ function pollPadButtons(){   // 每幀輪詢（含暫停中），邊緣觸發
   }
   if(btn(9) && !bgDemo()){ if(state==='play') setState('pause'); else if(state==='pause') setState('play'); } // OPTIONS=暫停
   if(btn(3)) camNext();                  // △=切換視角
+  if((btn(4) || btn(5)) && mode==='practice') homeReturn(0);     // L1／R1＝回起始區
   if(btn(8) && state!=='menu'){                        // SHARE=重賽
     if(mode==='practice') restartPractice();
     else if(mode==='campaign') campRestart();
@@ -5363,6 +5464,7 @@ function duoPollButtons(){
     if(btn(9)){ if(state==='play') setState('pause'); else if(state==='pause') setState('play'); }
     if(btn(3)) camNext();
     if(btn(8)) duoRestart();
+    if(mode==='duo' && DUO.kind==='practice' && (btn(4) || btn(5))){ const v = DUO.cur.findIndex(c=>c.pad && c.pad.index === gp.index); if(v >= 0) homeReturn(v); }
   }
 }
 function duoApplyBench(){
@@ -9605,7 +9707,7 @@ function loop(){
     tEl.className = timeLeft<=10 ? 'danger' : timeLeft<=30 ? 'warn' : '';
   }else if(mode==='duo' && DUO.kind==='practice' && state==='play'){
     // ---- 雙人圓環練習：兩台機各自飛、各自計數（兩機不互撞，專心練穿框）----
-    practiceTick(dt);
+    practiceTick(dt); homeTick(dt);
     duoReadAll();
     acc += dt;
     while(acc >= H && state === 'play'){
@@ -9616,7 +9718,7 @@ function loop(){
   }else if(mode==='practice' && state==='play'){
     // ---- 圓環練習：只有玩家機和一個電子環；可設定倒數時間 ----
     practiceTick(dt);
-    expTick(dt, 1);
+    expTick(dt, 1); homeTick(dt);
     readPlayerInput();
     acc += dt;
     while(acc >= H){
