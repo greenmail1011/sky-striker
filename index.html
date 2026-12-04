@@ -1322,6 +1322,7 @@ function netWall(w,h,rx,ry,px,py,pz,repX,repY,op=0.6){
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
     new THREE.MeshBasicMaterial({map:tex, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false}));
   m.rotation.x = rx; m.rotation.y = ry; m.position.set(px,py,pz);
+  m.userData.net = { op, endX: Math.abs(px) > FIELD.hx - 0.1 ? Math.sign(px) : 0 };
   scene.add(m); netObjs.push(m);
 }
 netWall(FIELD.hx*2, FIELD.h, 0, 0,          0, FIELD.h/2, -FIELD.hz, FIELD.hx*4, FIELD.h*2); // 後牆
@@ -1422,6 +1423,7 @@ function cageNet(w,h, ry,rx, px,py,pz, rgb, op=0.62){
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
     new THREE.MeshBasicMaterial({map:tex, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false}));
   m.rotation.x = rx; m.rotation.y = ry; m.position.set(px,py,pz);
+  m.userData.net = { op, endX: Math.abs(px) > FIELD.hx - 0.1 ? Math.sign(px) : 0 };
   scene.add(m); cageObjs.push(m); return m;
 }
 const CAGE_STEEL = new THREE.MeshStandardMaterial({color:0x15181d, roughness:.45, metalness:.75});
@@ -1464,6 +1466,16 @@ function cageFlag(x, z, letter, hex){
   // 兩端「B」字旗（紅／藍），立在端線外側角落
   cageFlag(-xo-0.45, -zo-0.2, 'B', '#2459d8');
   cageFlag( xo+0.45, -zo-0.2, 'B', '#e3342c');
+}
+// 2026-12-04 業主（附他廠模擬器照片）：「這個畫面視角在競賽場對戰的時候會比較清楚，不會被網子擋著」
+//   → 比賽的選手視角：自己面前那面端網整面不畫，其餘網子淡化；其他視角、練習、賽道維持原樣。每個畫面繪製前呼叫（雙人分割兩邊各自算）。
+const NET_FADE = 0.22;
+function netView(cam){
+  const on = camMode === CAM_PILOT && state !== 'menu' && mode !== 'practice' && mode !== 'race' && !(DUO.on && DUO.kind !== 'match');
+  for(const list of [netObjs, cageObjs]) for(const m of list){
+    const n = m.userData.net; if(!n) continue;
+    m.material.opacity = n.op * (!on ? 1 : (n.endX && n.endX === Math.sign(cam.position.x)) ? 0 : NET_FADE);
+  }
 }
 function setFieldStyle(st){
   fieldStyle = (st === 'inflatable') ? 'inflatable' : 'cage';
@@ -4731,6 +4743,7 @@ function updateCamera(dt){
   camPos.lerp(dp, k); camLook.lerp(dl, k);
   camFov(camera, fov, Math.min(1, dt*(camMode===CAM_PILOT ? 7 : 4)));
   camera.position.copy(camPos); camera.lookAt(camLook);
+  netView(camera);
 }
 
 // ---------- 場地遮擋自動半透明（攝影機→玩家機射線，被擋住的充氣管淡出） ----------
@@ -5382,6 +5395,7 @@ function duoRender(){
       const od = DUO.sides[1-v].d;
       [pracRings[1-v] && pracRings[1-v].grp, od.mesh.grp, od.mesh.ribbon].forEach(o=>{ if(o && o.visible){ o.visible = false; hid.push(o); } });
     }
+    netView(cam);
     renderer.setViewport(x, 0, hw, H); renderer.setScissor(x, 0, hw, H);
     renderer.render(scene, cam);
     hid.forEach(o=>{ if(o.root) o.root.visible = true; else o.visible = true; });
