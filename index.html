@@ -89,6 +89,9 @@
   @keyframes plUp{0%{transform:scale(1)}30%{transform:scale(1.09)}100%{transform:scale(1)}}
   @keyframes plPassed{0%,35%{background:rgba(255,70,70,.75);color:#fff}100%{background:rgba(120,150,255,.10)}}
   @keyframes plPop{0%{transform:scale(1)}35%{transform:scale(1.7);color:#7dffa9}100%{transform:scale(1)}}
+  body.expLive #plPass{right:16px;top:384px;min-width:240px} body.expLive.touch.phone #plPass{right:8px;top:230px;min-width:130px}
+  #prSub .exNo{font-size:44px;color:#ffd75a;margin:0 4px;vertical-align:-5px}
+  body.nineSolo #msg{top:62%;left:23%;right:auto;transform:translateX(-50%);width:max-content;max-width:40vw}
   body.replaying #pracLadder,body.replaying #plPass,body.inMenu #pracLadder,body.inMenu #plPass{display:none!important}
   body.touch.tablet #pracLadder{top:200px;right:10px;width:230px} body.touch.tablet #plPass{right:250px;top:230px}
   body.touch.phone #pracLadder{top:58px;right:8px;width:168px;padding:6px 6px 5px}
@@ -406,7 +409,7 @@
   #nineOrder span{width:38px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:26px;font-weight:900;color:#8c9abb;background:#161b3a;border:2px solid #2c356a;transition:transform .2s,background .2s}
   #nineOrder span.ok{background:#15a862;border-color:#8dffc4;color:#fff}
   #nineOrder span.now{background:#ffd21a;border-color:#fff;color:#2a1600;transform:scale(1.22);box-shadow:0 0 0 3px rgba(255,210,26,.4)}
-  #ninePop{position:fixed;left:77%;top:36%;transform:translate(-50%,-50%);pointer-events:none;z-index:30;opacity:0;text-align:center;font-weight:900;color:#ffd21a;line-height:1.15;-webkit-text-stroke:3px #7a1500;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap}
+  #ninePop{position:fixed;left:23%;top:42%;transform:translate(-50%,-50%);pointer-events:none;z-index:30;opacity:0;text-align:center;font-weight:900;color:#ffd21a;line-height:1.15;-webkit-text-stroke:3px #7a1500;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap}
   #ninePop.one{font-size:120px;animation:ninePop .75s ease-out forwards}
   #ninePop.all{font-size:76px;animation:ninePop 2s ease-out forwards}
   @keyframes ninePop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(.95)}}
@@ -3737,24 +3740,10 @@ function devilHit(){            // 碰到板面就擊倒（正面、背面都算
   sfx.goal();
   if(DEVIL.step >= NINE_ORDER.length){ DEVIL.rounds++; DEVIL.endT = 2.2; nineOrderShow(); ninePop('富志科技<br>未來斑馬', true); }
   else { nineOrderShow(); ninePop(NINE_CHARS[want]); }
+  pladUpdate(practiceCount);
   devilHUD();
 }
-function devilFinish(){
-  pracEnded = true; setState('over'); DEVIL.overAt = performance.now();
-  const n = practiceCount, day = new Date().toLocaleDateString('sv');
-  let best = 0; try{ const o = JSON.parse(localStorage.getItem('hsinchuDroneDevilDayV2') || '{}'); if(o.day === day) best = o.n | 0; }catch(e){}
-  const rec = n > best;
-  if(rec) try{ localStorage.setItem('hsinchuDroneDevilDayV2', JSON.stringify({day, n})); }catch(e){}
-  document.querySelector('#pracResult h3').textContent = '一分鐘到！';
-  document.getElementById('prBig').innerHTML = n + '<small>格</small>';
-  document.getElementById('prSub').textContent = (n >= 16 ? '打擊大師！' : n >= 8 ? '打擊高手！' : n >= 3 ? '打擊勇士！' : '勇敢挑戰成功！') + (DEVIL.rounds ? '　完成 ' + DEVIL.rounds + ' 輪' : '') + '　' + (rec && n > 0 ? '今日最高紀錄！' : '今日最高 ' + best + ' 格');
-  document.getElementById('prPassed').textContent = '';
-  document.getElementById('prLadder').textContent = '按「下一位」（Enter 或搖桿 ✕）換人';
-  document.getElementById('prLadderBtn').style.display = 'none';
-  document.getElementById('prAgain').textContent = '下一位';
-  document.getElementById('pracResult').style.display = 'flex'; document.getElementById('pracReturn').style.display = 'none';
-  sfx.goal();
-}
+function devilFinish(){ pracEnded = true; setState('over'); expFinish(); }
 // 上方正確字序：打過＝綠、下一個＝黃色放大、其餘淡色
 function nineOrderShow(){
   const el = document.getElementById('nineOrder'); if(!el) return;
@@ -3764,7 +3753,7 @@ function ninePop(html, all){          // 打中：畫面中上方跳出大字
   const el = document.getElementById('ninePop'); if(!el) return;
   el.innerHTML = html; el.className = ''; void el.offsetWidth; el.className = all ? 'all' : 'one';
 }
-function devilNext(){ if(devilMode() && state === 'over' && performance.now() - DEVIL.overAt > 1200){ restartPractice(); return true; } return false; }
+function devilNext(){ if(mode === 'practice' && EXP.on && state === 'over' && performance.now() - DEVIL.overAt > 1200){ restartPractice(); return true; } return false; }
 addEventListener('keydown', e=>{ if((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && devilNext()) e.preventDefault(); });
 // ---------- 九宮格雙人搶連線（2026-12-04 13:47 業主：「九宮格可以雙人搶連線，就像是 Tic-Tac-Toe」） ----------
 //   兩人共用一面板子：穿過空格就佔下（P1 藍 ○、P2 紅 ✕），佔過的不能搶；先連成三格者勝；九格滿或時間到沒人連線 → 格子多的贏
@@ -3962,6 +3951,7 @@ function practiceTick(dt){        // 每幀呼叫一次：倒數（或不限時�
 function pracFinish(){
   if(DUO.on && DUO.kind === 'practice'){ duoPracFinish(); return; }
   pracEnded = true; setState('over');
+  if(EXP.on){ expFinish(); return; }
   let best = 0, rec = false; const k = String(PRAC_TIME);
   try{ const k3 = PRAC_KIND === 'ring' ? k : PRAC_KIND + k; const o = JSON.parse(localStorage.getItem(PRAC_BEST_KEY) || '{}') || {}; best = o[k3] | 0; if(practiceCount > best){ best = practiceCount; rec = true; o[k3] = best; localStorage.setItem(PRAC_BEST_KEY, JSON.stringify(o)); } }catch(e){}
   const nine = PRAC_KIND === 'nine', unit = nine ? '格' : '顆', k2 = PRAC_KIND === 'ring' ? k : PRAC_KIND + k;
@@ -4000,7 +3990,7 @@ function checkPracticePass(dt){
     sfx.goal(); if(EXP.on) expAdd(0, 1);
     ringPulse = {ring, t:0};
     updatePracticeHUD();
-    if(!arena) pladUpdate(practiceCount);
+    if(!arena || EXP.on) pladUpdate(practiceCount);
   });
 }
 function restartPractice(){
@@ -5918,7 +5908,8 @@ function duoPracFinish(){
   }
   document.getElementById('prLadderBtn').style.display = 'none';
   document.getElementById('prPassed').textContent = '';
-  document.getElementById('prLadder').textContent = '雙人成績不計入天梯排行';
+  if(EXP.on){ const no = expNumber(2); document.getElementById('prLadder').textContent = '你們是今天第 ' + (no-1) + '、' + no + ' 位挑戰者'; }
+  else document.getElementById('prLadder').textContent = '雙人成績不計入天梯排行';
   [0,1].forEach(v=>{ DUO.msgT[v] = 0; document.getElementById('duoM'+v).style.opacity = 0; });
   document.getElementById('pracResult').style.display = 'flex';
   sfx.goal();
@@ -6788,7 +6779,7 @@ document.getElementById('expReset').addEventListener('click', e=>{
   const bt = e.currentTarget;      // 二次點擊確認（不用 confirm()，避免跳出全螢幕）
   if(!bt.dataset.arm){ bt.dataset.arm = '1'; bt.textContent = '再按一次歸零'; setTimeout(()=>{ delete bt.dataset.arm; bt.textContent = '歸零'; }, 2500); return; }
   delete bt.dataset.arm; bt.textContent = '歸零';
-  try{ localStorage.removeItem(EXP_KEY); }catch(err){} expShow();
+  try{ localStorage.removeItem(EXP_KEY); localStorage.removeItem(EXPR_KEY); }catch(err){} expShow();
 });
 document.querySelectorAll('#menuFlow [data-exp]').forEach(b=>b.addEventListener('click', e=>{
   e.stopPropagation();
@@ -8256,12 +8247,41 @@ function pladBuildRows(list){
   rows.sort((a,b)=> b.c - a.c || (a.kind==='player' ? -1 : 1));
   return rows;
 }
+// ---------- 體驗專區：今日挑戰榜（2026-12-04 14:51 業主：「天梯太複雜，只要右邊破紀錄有超越的感覺，結束寫第幾位挑戰者就好，像 TETR」） ----------
+//   只記這台裝置今天的成績（每個項目分開），不用輸入暱稱、不上傳；名字就是「第 N 位」。「歸零」一起清掉。
+const EXPR_KEY = 'hsinchuDroneExpRankV1';
+function exprLoad(){ try{ const o = JSON.parse(localStorage.getItem(EXPR_KEY)); if(o && o.d === expToday()) return o; }catch(e){} return {d:expToday()}; }
+const exprRows = () => (exprLoad()[PRAC_KIND] || []).filter(r=>r.n > 0).map(r=>({id:'p:' + r.no, n:'第 ' + r.no + ' 位', c:r.n, kind:'player'})).sort((a,b)=>b.c - a.c);
+const exprUnit = () => PRAC_KIND === 'nine' ? '格' : '顆';
+function expNumber(people){          // 這一場是今天第幾位（還沒算進人次的先補算）
+  if(!EXP.counted){ EXP.counted = true; expAdd(people, 0); }
+  return expStat().people;
+}
+function expFinish(){                // 單人體驗的結束畫面：分數＋第幾位挑戰者
+  const n = practiceCount, no = expNumber(1), o = exprLoad(), list = o[PRAC_KIND] || (o[PRAC_KIND] = []);
+  const top = list.reduce((m,r)=>Math.max(m, r.n), 0), beat = list.filter(r=>r.n < n).length;
+  list.push({no, n}); if(list.length > 500) list.shift();
+  try{ localStorage.setItem(EXPR_KEY, JSON.stringify(o)); }catch(e){}
+  document.querySelector('#pracResult h3').textContent = '時間到！';
+  document.getElementById('prBig').innerHTML = n + '<small>' + exprUnit() + '</small>';
+  document.getElementById('prSub').innerHTML = '你是今天第 <b class="exNo">' + no + '</b> 位挑戰者';
+  document.getElementById('prPassed').textContent = n > top && list.length > 1 ? '★ 打破今日紀錄！' : beat > 0 ? '超越了 ' + beat + ' 位挑戰者' : '';
+  document.getElementById('prLadder').textContent = '按「下一位」（Enter 或搖桿 ✕）換人';
+  document.getElementById('prLadderBtn').style.display = 'none';
+  document.getElementById('prAgain').textContent = '下一位';
+  DEVIL.overAt = performance.now();
+  document.getElementById('pracResult').style.display = 'flex'; document.getElementById('pracReturn').style.display = 'none';
+  sfx.goal();
+}
 function pladReset(){
   const my = ++PLAD.seq, T = PRAC_TIME;
+  document.body.classList.toggle('expLive', EXP.on);
+  document.querySelector('#pracLadder .plHead b').textContent = EXP.on ? '今日挑戰榜' : '即時天梯';
   PLAD.count = 0; PLAD.passed = []; PLAD.remote = false; PLAD.els.clear();
   document.getElementById('plList').innerHTML = '';
   document.getElementById('plPass').classList.remove('show');
   document.getElementById('prPassed').textContent = '';
+  if(EXP.on){ PLAD.rows = exprRows(); document.getElementById('plSrc').textContent = ''; pladRender(); return; }
   const local = T > 0 ? (ladder['practice|prac' + T] || []).slice() : [];
   PLAD.rows = pladBuildRows(local);
   document.getElementById('plSrc').textContent = T > 0 ? pracFmt(T) + '・這台裝置' : '不限時・不上榜';
@@ -8298,7 +8318,7 @@ function pladRender(passedIds){
     el.style.top = (slot*H) + 'px'; el.style.opacity = vis ? 1 : 0; el.style.height = (H - 4) + 'px';
     el.children[0].textContent = rank ? rank : r.kind==='best' ? '◆' : '◇';
     el.children[1].textContent = r.n;
-    el.children[2].textContent = r.c + ' 顆';
+    el.children[2].textContent = r.c + ' ' + (EXP.on ? exprUnit() : '顆');
   });
   PLAD.els.forEach((el, id)=>{ if(!live.has(id)){ el.remove(); PLAD.els.delete(id); } });
   box.style.height = (Math.min(size, list.length)*H) + 'px';
@@ -8307,13 +8327,14 @@ function pladRender(passedIds){
   if(no.textContent !== txt){ no.textContent = txt; if(passedIds){ no.classList.remove('pop'); void no.offsetWidth; no.classList.add('pop'); } }
   document.getElementById('plRankOf').textContent = players.length ? '／ ' + (players.length + 1) + ' 人' : '（還沒有其他人上榜）';
   const nx = above[above.length - 1];
-  document.getElementById('plNext').textContent = nx ? '再 ' + (nx.c - cnt + 1) + ' 顆超越「' + nx.n + '」' : '你已經在最頂端！';
+  document.getElementById('plNext').textContent = nx ? '再 ' + (nx.c - cnt + 1) + ' ' + (EXP.on ? exprUnit() : '顆') + '超越「' + nx.n + '」' : players.length || !EXP.on ? '你已經在最頂端！' : '你來創第一個紀錄！';
 }
 function pladUpdate(count){
   const prev = PLAD.count; PLAD.count = count;
   const got = PLAD.rows.filter(r=>r.c < count && r.c >= prev && r.c > 0);
   pladRender(new Set(got.map(r=>r.id)));
-  if(!got.length) return;
+  const top = PLAD.rows.reduce((m,r)=>Math.max(m, r.c), 0), record = EXP.on && top > 0 && prev <= top && count > top;
+  if(!got.length && !record) return;
   const players = got.filter(r=>r.kind==='player'), best = got.find(r=>r.kind==='best');
   players.forEach(r=>PLAD.passed.push(r.n));
   const main = players[0] || best || got[0];
@@ -8322,6 +8343,8 @@ function pladUpdate(count){
   q('.ppName').textContent = main.kind==='best' ? '突破個人最佳' : main.kind==='goal' ? main.n.replace('目標・', '') + '目標' : main.n;
   const more = players.length > 1 ? '一次超越 ' + players.length + ' 人　' : '';
   q('.ppSub').textContent = more + (best && main !== best ? '同時刷新個人最佳' : '現在 ' + count + ' 顆');
+  if(record){ q('.ppTop').textContent = '★ 破紀錄 ★'; q('.ppName').textContent = '今日第一！'; q('.ppSub').textContent = '現在 ' + count + ' ' + exprUnit(); }
+  else if(EXP.on) q('.ppSub').textContent = more + '現在 ' + count + ' ' + exprUnit();
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 function pladSummary(){
@@ -8330,7 +8353,7 @@ function pladSummary(){
 }
 function pladFrame(){
   const el = document.getElementById('pracLadder');
-  const show = mode==='practice' && PRAC_KIND==='ring' && !DUO.on && (state==='play' || state==='pause') && !menuUp();
+  const show = mode==='practice' && (EXP.on || PRAC_KIND==='ring') && !DUO.on && (state==='play' || state==='pause') && !menuUp();
   const v = show ? 'block' : 'none';
   if(el.style.display !== v){ el.style.display = v; if(!show) document.getElementById('plPass').classList.remove('show'); }
 }
