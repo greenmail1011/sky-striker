@@ -3636,7 +3636,8 @@ function nineDraw(cv, i, st){          // st：'off' 站著、'down' 擊倒、0�
   g.fillStyle = bg; g.fillRect(0,0,256,256);
   if(i === 4){
     g.fillStyle = '#fff'; g.fillRect(18,18,220,220);
-    if(nineLogo.complete && nineLogo.naturalWidth){ const k = Math.min(212/nineLogo.naturalWidth, 212/nineLogo.naturalHeight), w = nineLogo.naturalWidth*k, h = nineLogo.naturalHeight*k; g.drawImage(nineLogo, 128-w/2, 128-h/2, w, h); }
+    if(nineLogo.complete && nineLogo.naturalWidth){ const k = Math.min(232/nineLogo.naturalWidth, 232/nineLogo.naturalHeight), w = nineLogo.naturalWidth*k, h = nineLogo.naturalHeight*k;
+      for(const [ox,oy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) g.drawImage(nineLogo, 128-w/2+ox, 128-h/2+oy, w, h); }      // 線條細，疊畫加粗，遠看才清楚
   }else{
     g.font = '900 176px "PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = st === 'down' ? '#fff' : 'rgba(0,0,0,.45)'; g.strokeText(NINE_CHARS[i], 128, 138);

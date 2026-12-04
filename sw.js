@@ -10,11 +10,11 @@
  *    素材和函式庫則是存了就一直用（省網路流量），所以換了圖或模型「一定要」改版本號。
  * ※ 新增素材檔時，順便加進 PRECACHE；沒加也能用，只是要等第一次用到才會存。
  */
-const CACHE = 'drone-sim-2026-12-04a';
+const CACHE = 'drone-sim-2026-12-04c';
 const PRECACHE = [
   './', 'index.html', 'manifest.webmanifest',
   'lib/three.min.js', 'lib/GLTFLoader.js', 'lib/SkeletonUtils.js', 'lib/qrcode.min.js',
-  'assets/logo.webp', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png',
+  'assets/logo.webp', 'assets/fzt-logo.png', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png',
   'assets/pilot.glb', 'assets/crowd.webp',
   'assets/sky/sky_2k.jpg', 'assets/sky/sky_4k.jpg', 'assets/sky/cloud.png',
   'assets/sky/cliff_diff.jpg', 'assets/sky/cliff_nor.jpg',
