@@ -2674,15 +2674,16 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   grp.add(cage);
   // 環形燈：WS2812B LED 燈條 12 顆（白，赤道）＋深色燈條基座
   const strip = new THREE.Mesh(
-    new THREE.TorusGeometry(DRONE_R-0.011, 0.011, 8, 40),   // 2026-10-21：燈條收進 20cm 球籠內（外緣＝DRONE_R），外觀直徑＝碰撞直徑
-    new THREE.MeshStandardMaterial({color:0xe8e8e4, roughness:.5}));   // S3：白色燈條外框
+    new THREE.TorusGeometry(DRONE_R-0.011, 0.0058, 8, 40),   // 2026-10-21：燈條收進 20cm 球籠內（外緣＝DRONE_R），外觀直徑＝碰撞直徑
+    new THREE.MeshStandardMaterial({color:0x4a505c, roughness:.8}));   // 燈條基座：深灰、做細，燈珠顏色才看得出來（原白色整圈反光太亮）
   strip.rotation.x = Math.PI/2; grp.add(strip);
-  const ledGeo = new THREE.SphereGeometry(0.0085, 8, 6);
+  // 燈光亮度（2026-12-04 業主：「環燈、尾燈太亮看不清楚」）：光暈與點光源整體調暗、縮小，讓球籠和顏色看得清楚
+  const ledGeo = new THREE.SphereGeometry(0.0082, 8, 6);
   // 燈珠核心用 MeshBasicMaterial（不受光照、永遠全亮 → LED 自發光感）
-  const ledCore = new THREE.Color(teamColor).lerp(new THREE.Color(0xffffff), 0.45);
+  const ledCore = new THREE.Color(teamColor).lerp(new THREE.Color(0xffffff), 0.12);
   const ledMat = new THREE.MeshBasicMaterial({color:ledCore});
   const ringGlowMat = new THREE.SpriteMaterial({map:glowTex, color:teamColor,
-    transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false});
+    transparent:true, opacity:0.3, blending:THREE.AdditiveBlending, depthWrite:false});
   for(let k=0; k<12; k++){
     const a = k/12*Math.PI*2;
     if(Math.abs(angDiff(a, Math.PI)) < 0.75) continue;   // 機尾那一段留給尾燈（業主：尾燈之外的環形燈＝自己的隊色）
@@ -2690,16 +2691,16 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
     px.position.set(Math.sin(a)*(DRONE_R-0.0085), 0, Math.cos(a)*(DRONE_R-0.0085));
     grp.add(px);
     const sp = new THREE.Sprite(ringGlowMat);   // 每顆燈珠帶光暈
-    sp.scale.set(0.05,0.05,1); sp.position.copy(px.position); grp.add(sp);
+    sp.scale.set(0.034,0.034,1); sp.position.copy(px.position); grp.add(sp);
   }
   // 尾燈：WS2812B 4 顆（特別明亮），與環形燈同在最大球徑赤道上（local −z 為機尾）；顏色見 TAIL_COLORS
   const tailC = tailHex !== undefined ? tailHex : 0xffdd22;
-  const tailGeo = new THREE.SphereGeometry(0.011, 8, 6);   // 燈珠略大
-  const tailMat = new THREE.MeshBasicMaterial({color: new THREE.Color(tailC).lerp(new THREE.Color(0xffffff), isStriker ? 0.1 : 0.3)});   // 燈珠中心偏白＝更亮（攻擊手少偏白，顏色才飽和）
+  const tailGeo = new THREE.SphereGeometry(0.0105, 8, 6);   // 燈珠略大
+  const tailMat = new THREE.MeshBasicMaterial({color: new THREE.Color(tailC).lerp(new THREE.Color(0xffffff), isStriker ? 0 : 0.08)});   // 幾乎不偏白，顏色飽和、不刺眼
   const tailGlowMat = new THREE.SpriteMaterial({map:glowTex, color:tailC,
-    transparent:true, opacity: isStriker ? 0.55 : 1, blending:THREE.AdditiveBlending, depthWrite:false});   // 攻擊手 6 顆光暈會疊在一起，個別調淡才不會疊成白色
+    transparent:true, opacity: isStriker ? 0.18 : 0.32, blending:THREE.AdditiveBlending, depthWrite:false});   // 攻擊手 6 顆光暈會疊在一起，個別調淡才不會疊成白色
   // 攻擊手的尾燈要「很明顯」（業主：紅隊攻擊手很明顯的藍色尾燈、藍隊攻擊手紅色尾燈）：6 顆、光暈更大、點光源更亮
-  const nTail = isStriker ? 6 : 4, tailSpan = isStriker ? Math.PI/2.6 : Math.PI/3.5, tailGlowS = isStriker ? 0.15 : 0.1;
+  const nTail = isStriker ? 6 : 4, tailSpan = isStriker ? Math.PI/2.6 : Math.PI/3.5, tailGlowS = isStriker ? 0.065 : 0.05;
   for(let k=0; k<nTail; k++){
     const a = Math.PI + (k-(nTail-1)/2)/(nTail-1)*tailSpan;   // 機尾扇形展開
     const tl = new THREE.Mesh(tailGeo, tailMat);
@@ -2708,7 +2709,7 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
     const sp = new THREE.Sprite(tailGlowMat);   // 尾燈光暈更大更亮
     sp.scale.set(tailGlowS, tailGlowS, 1); sp.position.copy(tl.position); grp.add(sp);
   }
-  const tailGlow = new THREE.PointLight(tailC, isStriker ? 2.0 : 1.1, isStriker ? 2.2 : 1.5);   // 同色點光源照亮周圍
+  const tailGlow = new THREE.PointLight(tailC, isStriker ? 0.45 : 0.25, isStriker ? 1.2 : 0.9);   // 同色點光源照亮周圍
   tailGlow.position.set(0, 0, -DRONE_R*0.9); grp.add(tailGlow);
   // 機身
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.028,0.05),
@@ -2717,7 +2718,7 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   // 中間燈號：機身正中央一顆隊色燈（業主：中間燈號＝自己的隊伍色）
   const dome = new THREE.Mesh(new THREE.SphereGeometry(0.016,12,8), new THREE.MeshBasicMaterial({color:ledCore}));
   dome.position.y = 0.02; grp.add(dome);
-  const domeGlow = new THREE.Sprite(ringGlowMat); domeGlow.scale.set(0.07, 0.07, 1); domeGlow.position.y = 0.02; grp.add(domeGlow);
+  const domeGlow = new THREE.Sprite(ringGlowMat); domeGlow.scale.set(0.045, 0.045, 1); domeGlow.position.y = 0.02; grp.add(domeGlow);
   // 四支機臂與旋翼
   const props = [];
   const armMat = new THREE.MeshStandardMaterial({color:0xe6e6e2, roughness:.6});   // S3：白色機架
@@ -3050,7 +3051,7 @@ class Drone{
     // Striker LED 與識別帶呼吸 / 得分權指示
     if(this.role==='striker'){
       // 得分權指示：環形燈光暈呼吸（解鎖時亮且呼吸、未解鎖時暗）
-      this.mesh.ledGlow.opacity = this.canScore ? 0.78 + Math.sin(t*6)*0.2 : 0.3;
+      this.mesh.ledGlow.opacity = this.canScore ? 0.32 + Math.sin(t*6)*0.1 : 0.1;
       if(this.mesh.ribbon){
         const r = this.mesh.ribbon, vh = Math.hypot(this.vel.x, this.vel.z);
         r.position.set(this.pos.x, this.pos.y - DRONE_R + 0.02, this.pos.z);
