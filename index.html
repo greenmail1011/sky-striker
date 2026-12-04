@@ -4615,8 +4615,8 @@ let camRace = 0;
 const camHome = () => mode === 'race' ? camRace : CAM_PILOT;
 function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2]) : (mode === 'race' ? [0,1,2,3] : [4,0,1,2,3]); }
 // 選手視角的眼睛位置與視線：x＝選手區（圓環練習＝起點後方），眼高 1.5m；視線盡量保持水平，只在需要時抬頭／低頭讓自己的機留在畫面裡。
-// 2026-12-04 業主：「遠的時候視角靠近更快一些，讓孩子不要太有挫折，要有成就感」→ 飛越遠，鏡頭拉近越多（最窄 28°）、人也往前站一點，且跟得更快
-const VIEW_EYE = { zoomFrom:3.6, zoomRate:9, minFov:28, stepRate:0.45, stepPrac:1.6, stepMatch:0.6, y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
+// 2026-12-04 業主：「遠的時候視角靠近更快一些，讓孩子不要太有挫折，要有成就感」→ 飛越遠，鏡頭拉近越多（最窄約 30°）、跟得更快；練習時目標圓環整個留在畫面內
+const VIEW_EYE = { zoomFrom:3.6, zoomRate:9, minFov:28, ringNdc:0.74, y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
 function pilotView(d, v){
   const duoP = DUO.on && DUO.kind === 'practice', prac = mode === 'practice' || duoP;
   const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] : 0;   // 雙人練習：各自站在自己那個環的後方
@@ -4641,18 +4641,21 @@ function pilotView(d, v){
     // 半場線一定要在畫面內（2026-12-04 業主）：地上 x=0 那條線在畫面中的高度不低於 −LINE_NDC（避開下方搖桿與數據列）→ 抬頭角有上限
     const lineAng = -Math.atan2(eye.y, Math.abs(eye.x) / Math.max(0.5, -side*Math.sin(y2)));
     const pMax = h => lineAng + Math.atan(VIEW_EYE.lineNdc*Math.tan(h));
-    const fits = h => dPitch - h*0.76 <= pMax(h);                                          // 飛機和半場線能同時入鏡
+    const ring = prac && pracRings[0] ? pracRings[0] : null;                               // 練習的目標圓環頂端也要在畫面內（上方比分列之下）
+    const tPitch = ring ? Math.atan2(ring.y + RING.Ro - eye.y, Math.abs(eye.x - ring.x)) : -9;
+    const pLow = h => Math.max(dPitch - h*0.76, tPitch - Math.atan(VIEW_EYE.ringNdc*Math.tan(h)));
+    const fits = h => pLow(h) <= pMax(h);                                                  // 飛機、圓環、半場線能同時入鏡
     let half = fov*Math.PI/360, ok = fits(half);
     if(!ok){                                                                               // 飛機飛太高 → 先把視野放寬
       let lo = half, hi = 42*Math.PI/180; ok = fits(hi);
       if(ok) for(let k=0;k<18;k++){ const m=(lo+hi)/2; if(fits(m)) hi=m; else lo=m; }
       half = hi; fov = half*360/Math.PI;
     }
-    const pitch = clamp(dPitch*0.3 + 0.04, dPitch - half*0.76, dPitch + Math.atan(dNdc*Math.tan(half)));       // 以平視為主，機快出畫面才跟著抬頭／低頭
+    const pitch = clamp(dPitch*0.3 + 0.04, pLow(half), Math.max(pLow(half), dPitch + Math.atan(dNdc*Math.tan(half))));       // 以平視為主，機快出畫面才跟著抬頭／低頭
     const p2 = Math.min(clamp(pitch - v.pitch, -1.2, 1.2), pMax(half));                    // 半場線優先
     return { ok, pos: eye, look: eye.clone().add(V3(Math.sin(y2)*Math.cos(p2)*4, Math.sin(p2)*4, Math.cos(y2)*Math.cos(p2)*4)), fov };
   };
-  const bx = Math.max(baseX - clamp((ahead - 4)*VIEW_EYE.stepRate, 0, prac ? VIEW_EYE.stepPrac : VIEW_EYE.stepMatch), side*d.pos.x + 1.7);   // 飛遠往前站、飛到身後往後退
+  const bx = Math.max(baseX, side*d.pos.x + 1.7);   // 飛機快飛到身後時，人跟著往後退（遠的時候只拉近鏡頭、不往前站：往前會逼視線朝下、圓環出畫面）
   let r = solve(bx);
   if(!r.ok){                                                                          // 放寬視野還不夠 → 再往後退一點
     let lo = bx, hi = bx + 5; r = solve(hi);
