@@ -2770,15 +2770,18 @@ function s3CageGeometry(){
   return g;
 }
 // 一圈 LED 燈珠：n 顆球合併成一個幾何（每圈只花 2 次繪製：燈珠＋貼身薄光暈）；uv.x＝第幾顆（流水用），aCol＝每顆顏色
-function ledBeadGeo(n, from, len, R, r){
-  const base = new THREE.SphereGeometry(r, 12, 8).toNonIndexed(), bp = base.attributes.position.array, bn = base.attributes.normal.array, V = bp.length/3;
+function ledBeadGeo(n, from, len, R, r, part){      // part：'lens'＝透鏡（朝外的扁半球）、'pkg'＝方形封裝底座
+  const base = part === 'pkg' ? new THREE.BoxGeometry(r*2.3, r*0.55, r*2.1).translate(0, -r*0.82, 0).toNonIndexed()      // 燈珠下方的薄封裝座（不擋燈面）
+    : new THREE.SphereGeometry(r*0.92, 16, 10).scale(1, 0.9, 0.82).toNonIndexed();                                     // 透鏡：從外側、內側、上方都看得到顏色
+  const bp = base.attributes.position.array, bn = base.attributes.normal.array, V = bp.length/3;
   const pos = new Float32Array(V*3*n), nor = new Float32Array(V*3*n), uv = new Float32Array(V*2*n);
   for(let i=0;i<n;i++){
     const a = from + len*(i+0.5)/n, x = Math.cos(a)*R, z = Math.sin(a)*R;      // 與 TorusGeometry 轉平後同一套角度
+    const rx = Math.cos(a), rz = Math.sin(a);                                  // 元件正面（local +z）朝圓外
     for(let k=0;k<V;k++){
-      const o = (i*V + k)*3;
-      pos[o] = bp[k*3] + x; pos[o+1] = bp[k*3+1]; pos[o+2] = bp[k*3+2] + z;
-      nor[o] = bn[k*3]; nor[o+1] = bn[k*3+1]; nor[o+2] = bn[k*3+2];
+      const o = (i*V + k)*3, px = bp[k*3], pz = bp[k*3+2], nx = bn[k*3], nz = bn[k*3+2];
+      pos[o] = x + px*rz + pz*rx; pos[o+1] = bp[k*3+1]; pos[o+2] = z - px*rx + pz*rz;
+      nor[o] = nx*rz + nz*rx; nor[o+1] = bn[k*3+1]; nor[o+2] = -nx*rx + nz*rz;
       uv[(i*V + k)*2] = n > 1 ? i/(n-1) : 0;
     }
   }
@@ -2846,12 +2849,12 @@ addEventListener('keydown', e=>{
 // LED 燈珠材質（2026-12-04 13:28 業主：「尾燈、環形燈沒有燈的感覺」）：正對視線的中心燒成偏白、邊緣是飽和隊色＝燈管在發光；
 //   外面只包一層貼著燈管的薄光暈（不是大片光斑）。用一般混合，亮天空背景下也看得出顏色。flow>0＝尾燈流水閃光。
 const LED_VS = 'attribute vec3 aCol; varying vec3 col; varying vec3 vN; varying vec3 vV; varying float vU; void main(){ col = aCol; vU = uv.x; vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }';
-// 2026-12-04 14:02 業主：「尾燈不會來回閃亮，維持恆亮，不用像是大燈泡，他是 LED」→ 取消流水、拿掉光暈外殼、燈珠縮小，只留中心一小點反白
+// 2026-12-04 14:15 業主：「我會希望是逼真的 LED 燈，不要模擬燈光暈的效果」→ 做成實體貼片 LED：薄方形封裝座＋透鏡，
+//   透鏡本身是飽和色、中央晶片最亮、邊緣略暗；沒有任何光暈外殼。恆亮。flow＝1：尾燈（高亮晶片）
 const LED_FS = 'uniform float gain, t, flow, glow; varying vec3 col; varying vec3 vN; varying vec3 vV; varying float vU;'
   + 'void main(){ float f = clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0);'
-  + ' if(glow > 0.5){ gl_FragColor = vec4(mix(col, vec3(1.0), 0.15), smoothstep(0.0, 0.85, f)*0.6); return; }'   // 只有尾燈用：貼著燈珠的一小圈亮邊
-  + ' vec3 c = flow > 0.5 ? mix(min(col*1.25, vec3(1.0)), vec3(1.0), 0.14 + smoothstep(0.66, 0.97, f)*0.82)'     // flow＝1：高亮燈珠（尾燈，恆亮）
-  + '                    : mix(col, vec3(1.0), smoothstep(0.9, 0.995, f)*0.55*step(0.5, gain));'
+  + ' vec3 c = min(col*(mix(0.72, 0.82, flow) + mix(0.34, 0.45, flow)*f*f), vec3(1.0));'
+  + ' c = mix(c, vec3(1.0), smoothstep(mix(0.955, 0.925, flow), 0.99, f)*mix(0.55, 0.92, flow)*step(0.5, gain));'
   + ' gl_FragColor = vec4(c*gain, 1.0); }';
 function ledMaterial(glow, flow){
   return new THREE.ShaderMaterial({vertexShader:LED_VS, fragmentShader:LED_FS, transparent:glow, depthWrite:!glow, side:glow ? THREE.BackSide : THREE.FrontSide,   // 光暈只畫外殼背面：只在燈管外緣露出，不蓋住亮芯
@@ -2880,10 +2883,11 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   arc(new THREE.MeshBasicMaterial({color:0x0a0c14, fog:false, toneMapped:false}), 0.0042, Math.PI*2, 0, DRONE_R - 0.012);   // 暗色燈條底板，燈珠一顆顆分得開
   const beads = (n, len, from, r, flow)=>{
     const mats = [], geos = [], meshes = [];
-    (flow ? [false, true] : [false]).forEach(isGlow=>{           // 環燈只畫燈珠；尾燈多一層很薄的亮邊（14:09「尾燈不夠亮」）
-      const geo = ledBeadGeo(n, from, len, DRONE_R - 0.0105, isGlow ? r*1.32 : r), mat = ledMaterial(isGlow, flow);
-      const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; grp.add(m); mats.push(mat); geos.push(geo); meshes.push(m);
-    });
+    const R = DRONE_R - 0.0105;
+    const geo = ledBeadGeo(n, from, len, R, r, 'lens'), mat = ledMaterial(false, flow);
+    const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; grp.add(m); mats.push(mat); geos.push(geo); meshes.push(m);
+    const pkg = new THREE.Mesh(ledBeadGeo(n, from, len, R, r, 'pkg'), new THREE.MeshStandardMaterial({color:0x767d89, roughness:.55, metalness:.25}));   // 封裝座（不發光）
+    pkg.frustumCulled = false; grp.add(pkg);
     return {mats, geos, meshes};
   };
   const ringB = beads(isStriker ? 12 : 13, ringLen, ringFrom, 0.0072, false);
