@@ -5393,9 +5393,18 @@ function duoRender(){
     }
     const hid = [];     // 選手視角：這個畫面的我方選手不畫
     if(camMode===CAM_PILOT && DUO.kind==='match') PILOT.list.forEach(P=>{ if(P.root.visible && P.d.team === DUO.sides[v].d.team){ P.root.visible = false; hid.push(P); } });
+    // 雙人圓環練習：每一邊都跟單人畫面一樣的角度（2026-12-04 業主：「雙人天梯的角度也要調整」）→
+    //   起飛坪移到自己這條線的正下方（場地不歪、自己的環在正中央），對方的環和球只在對方畫面出現。只影響這一次繪製。
+    const prac = DUO.kind === 'practice';
+    if(prac){
+      floor.position.z = PRAC_DUO_Z[v];
+      const od = DUO.sides[1-v].d;
+      [pracRings[1-v] && pracRings[1-v].grp, od.mesh.grp, od.mesh.ribbon].forEach(o=>{ if(o && o.visible){ o.visible = false; hid.push(o); } });
+    }
     renderer.setViewport(x, 0, hw, H); renderer.setScissor(x, 0, hw, H);
     renderer.render(scene, cam);
-    hid.forEach(P=>P.root.visible = true);
+    hid.forEach(o=>{ if(o.root) o.root.visible = true; else o.visible = true; });
+    if(prac) floor.position.z = 0;
   }
   renderer.setScissorTest(false);
   renderer.setViewport(0, 0, W, H);
