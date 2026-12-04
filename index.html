@@ -803,12 +803,26 @@
 </style>
 </head>
 <body>
-<div id="bootCover"><div class="bc"><div class="bcT">無人機足球模擬培訓系統</div><div class="bcS">DRONE SOCCER TRAINING SIMULATOR</div>
+<div id="bootCover"><div class="techBg" aria-hidden="true"><i class="grid"></i><i class="ring r1"></i><i class="ring r2"></i><i class="scan"></i></div><div class="bc"><div class="bcT">無人機足球模擬培訓系統</div><div class="bcS">DRONE SOCCER TRAINING SIMULATOR</div>
   <div class="bcBar"><i></i></div><div class="bcM">場地載入中…</div></div></div>
 <style>
   #bootCover{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
     background:radial-gradient(ellipse at 50% 40%,#1a2a5a 0%,#07071a 70%);transition:opacity .5s ease;font-family:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif}
   #bootCover.out{opacity:0;pointer-events:none}
+  /* 科技感首頁背景（2026-12-04）：純 CSS，動畫只用 transform，幾乎不吃效能 */
+  #overlay{background:radial-gradient(ellipse at 50% 38%,#12265a 0%,#081026 48%,#03050d 100%)!important;isolation:isolate}
+  .techBg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+  .techBg i{position:absolute;display:block}
+  .techBg .grid{left:-60%;right:-60%;bottom:0;height:52vh;transform:perspective(340px) rotateX(58deg);transform-origin:50% 100%;
+    background:repeating-linear-gradient(90deg,rgba(70,170,255,.34) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(70,170,255,.34) 0 1px,transparent 1px 48px);
+    -webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
+  .techBg .ring{left:50%;top:44%;border-radius:50%}
+  .techBg .r1{width:92vmin;height:92vmin;margin:-46vmin 0 0 -46vmin;border:1px dashed rgba(120,200,255,.30);animation:tbSpin 60s linear infinite}
+  .techBg .r2{width:118vmin;height:118vmin;margin:-59vmin 0 0 -59vmin;border:2px solid transparent;border-top-color:rgba(125,255,169,.55);border-bottom-color:rgba(90,209,255,.45);animation:tbSpin 24s linear infinite reverse}
+  .techBg .scan{left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(90,209,255,.75),transparent);animation:tbScan 7s linear infinite}
+  @keyframes tbSpin{to{transform:rotate(360deg)}}
+  @keyframes tbScan{from{transform:translateY(-4px)}to{transform:translateY(100vh)}}
+  #bootCover{isolation:isolate}
   #bootCover .bc{text-align:center;color:#e8eefc;width:min(520px,86vw)}
   #bootCover .bcT{font-size:clamp(24px,5vw,40px);font-weight:900;letter-spacing:4px;
     background:linear-gradient(90deg,#60a5fa,#c4b5fd,#f87171);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1004,6 +1018,7 @@
 </div>
 
 <div id="overlay">
+  <div class="techBg" aria-hidden="true"><i class="grid"></i><i class="ring r1"></i><i class="ring r2"></i><i class="scan"></i></div>
   <div id="mfLogo"><img src="assets/logo.webp" alt="新竹市無人機創新科技協會"></div>
   <h1>無人機足球模擬培訓系統</h1>
   <h2>Drone Soccer Training Simulator</h2>
@@ -1034,7 +1049,7 @@
         <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>進充氣球場<br>穿越懸吊球門</span></button>
         <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>單人一分鐘打魔鬼<br>雙人搶連線</span></button>
       </div>
-      <div class="expOpt">時間：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button></div>
+      <div class="expOpt">時間（九宮格單人固定 1 分鐘）：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button></div>
       <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
@@ -1903,7 +1918,7 @@ function bootTick(){   // 每幀呼叫：素材到齊（或等太久）後再畫
   const p = BOOT.total ? BOOT.loaded/BOOT.total : 1;
   if(el){ const bar = el.querySelector('i'); if(bar) bar.style.width = Math.round(15 + p*80) + '%'; }
   const waited = performance.now() - BOOT.t0;
-  if(BOOT.pending > 0 && waited < 8000){ BOOT.frames = 0; return; }
+  if(BOOT.pending > 0 && waited < 2000){ BOOT.frames = 0; return; }
   if(++BOOT.frames < 3) return;
   BOOT.done = true;
   if(el){ el.classList.add('out'); setTimeout(()=>el.remove(), 600); }
@@ -9982,6 +9997,7 @@ function loop(){
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
   pollPadButtons();   // 搖桿按鍵（含暫停中可恢復）
+  if(BOOT.done && mode !== 'net' && menuUp()){ sfx.updateEngines(drones, camera.position, camLook, false, false); return; }   // 首頁：不跑模擬、不畫 3D
 
   const isNetClient = mode==='net' && !NET.isHost;
 
@@ -10167,18 +10183,10 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 }
 
 // 開頁就看 AI 對戰示範（觀賽連結 ?watch= 不啟動）
-if(!/[?&]watch=/.test(location.search)){
-  mode = 'demo'; camMode = 2;
-  document.querySelector('#telemetry b').textContent = '紅隊 Striker（AI ' + aiLabel(AI_DEMO.red) + '）';
-  restart();                                         // 內部 setState('play')：會呼叫 panelsPeek／fsAuto，下面還原
-  panelPeeked = false; clearTimeout(panelPeekTmr); panelPeekTmr = null; panelsApply();
-  FS.pending = false;
-  // 2026-11-16 業主：「短網址進去可以直接在對戰 AI 頁面」→ 網址加 ?go=ai 就直接停在「選場地・對戰 AI・選難度」那頁（背後的 AI 示範照跑）
-  if(/[?&]go=ai(&|$)/.test(location.search)){
-    bgStop.skip = true;
-    try{ document.querySelector('#mfS1 .mfCard[data-go="match"]').click(); document.querySelector('#mfS2match .mfCard[data-mode="player"]').click(); }catch(e){}
-    bgStop.skip = false;
-  }
+// 2026-12-04 14:13 業主：「首頁載入時可以有科技感的畫面，輕量化不用播放無人機球場」→ 首頁不再開背景 AI 對戰、選單開著時不跑 3D
+//   短網址 ?go=ai：直接停在「選場地・對戰 AI・選難度」那頁
+if(!/[?&]watch=/.test(location.search) && /[?&]go=ai(&|$)/.test(location.search)){
+  try{ document.querySelector('#mfS1 .mfCard[data-go="match"]').click(); document.querySelector('#mfS2match .mfCard[data-mode="player"]').click(); }catch(e){}
 }
 loop();
 setInterval(pladFrame, 150);
