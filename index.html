@@ -354,7 +354,15 @@
   /* ---- 選手訓練（2026-10-31）---- */
   .c-trainp{--c:120,220,255}
   #mfS2match .mfCard{width:218px}
-  #mfS1 .mfCard{width:180px;padding-left:10px;padding-right:10px}
+  #mfS1 .mfCard{width:166px;padding-left:8px;padding-right:8px}
+  #mfS1 .mfCard span{font-size:12.5px}
+  /* 首頁分類（2026-12-04 業主：「排列可以分類嗎」）：體驗／訓練／比賽三組並排，放不下時整組換行 */
+  .mfGroups{display:flex;gap:16px;justify-content:center;align-items:stretch;flex-wrap:wrap;width:100%}
+  .mfGroup{display:flex;flex-direction:column;gap:12px;padding:8px 10px 12px;border-radius:26px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+  .mfGroup h4{margin:0;text-align:center;font-size:17px;font-weight:900;letter-spacing:8px;text-indent:8px}
+  .mfGroup.g1 h4{color:#ffd75a} .mfGroup.g3 h4{color:#7dffa9} .mfGroup.g2 h4{color:#ff9a90}
+  .mfGroup .mfCards{width:auto;flex-wrap:nowrap;gap:10px;flex:1}
+  @media (max-height:440px){ #overlay:not(.stage3) #mfLogo{display:none} }
   .c-exp{--c:255,215,90}
   .expOpt{margin-top:14px;font-size:14px;color:#cdd8ee;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
   .expOpt .gap{margin-left:18px}
@@ -445,7 +453,9 @@
     .mfCards{gap:10px;flex-wrap:nowrap} .mfCard{width:31%;max-width:220px;min-height:0;padding:12px 8px 10px;border-radius:16px}
     .mfCard .ic{font-size:34px} .mfCard b{font-size:16px} .mfCard span{font-size:11px}
     .mfCard .tag{font-size:9px;top:7px;left:7px}
-    #mfS2match .mfCard{width:24%} #mfS1 .mfCard{width:15.8%;max-width:none;padding-left:4px;padding-right:4px}
+    #mfS2match .mfCard{width:24%} #mfS1 .mfCard{width:auto;flex:1;min-width:0;max-width:none;padding-left:3px;padding-right:3px}
+    .mfGroups{flex-wrap:nowrap;gap:6px} .mfGroup{flex:1;min-width:0;gap:5px;padding:4px 5px 6px;border-radius:14px} .mfGroup.g2{flex:2} .mfGroup.g3{flex:3}
+    .mfGroup h4{font-size:12px} .mfGroup .mfCards{width:100%;gap:5px} #mfS1 .mfCard b{font-size:13.5px;letter-spacing:0} #mfS1 .mfCard span{font-size:10px}
     #aiLvDesc{font-size:11.5px;padding:5px 10px} #mfDuoOpt{gap:5px} #mfDuoOpt button{padding:5px 11px;font-size:12.5px}
     .mfCard.rec::before{font-size:9px;top:8px;right:-34px}
     .mfScene{width:118px;height:78px;padding:6px 8px;border-radius:13px} .mfScene .em{font-size:24px} .mfScene b{font-size:13px} .mfScene small{display:none}
@@ -966,13 +976,19 @@
     <div class="mfSteps" id="mfSteps"><span data-s="1">① 選目標</span><i class="s2"></i><span data-s="2">② 選項目</span><i></i><span data-s="3">③ 選場地</span></div>
     <div class="mfStage" id="mfS1">
       <div class="mfQ">今天想做什麼？</div>
-      <div class="mfCards">
-        <button class="mfCard c-exp" data-go="exp"><div class="ic"></div><b>體驗專區</b><span>按下去直接玩<br>圓環・穿環・九宮格</span></button>
-        <button class="mfCard c-train rec" data-go="train"><div class="ic"></div><b>基礎訓練</b><span>從零開始學操控<br>練習・闖關・賽道</span></button>
-        <button class="mfCard c-match" data-go="match"><div class="ic"></div><b>足球比賽</b><span>跟 AI 或同學<br>來一場 3 分鐘對戰</span></button>
-        <button class="mfCard c-trainp" data-mode="train"><div class="ic"></div><b>選手訓練</b><span>選攻擊手或防守手<br>對 AI 專項練習</span></button>
-        <button class="mfCard c-ref soon" data-go="referee"><span class="tag">建置中</span><div class="ic"></div><b>裁判訓練</b><span>建置中・尚未開放</span></button>
-        <button class="mfCard c-watch" data-go="watch"><div class="ic"></div><b>觀看示範</b><span>看 AI 怎麼踢<br>學走位與戰術</span></button>
+      <div class="mfGroups">
+        <div class="mfGroup g1"><h4>體驗</h4><div class="mfCards">
+          <button class="mfCard c-exp" data-go="exp"><div class="ic"></div><b>體驗專區</b><span>按下去直接玩<br>圓環・穿環・九宮格</span></button>
+        </div></div>
+        <div class="mfGroup g3"><h4>訓練</h4><div class="mfCards">
+          <button class="mfCard c-train rec" data-go="train"><div class="ic"></div><b>基礎訓練</b><span>從零開始學操控<br>練習・闖關・賽道</span></button>
+          <button class="mfCard c-trainp" data-mode="train"><div class="ic"></div><b>選手訓練</b><span>選攻擊手或防守手<br>對 AI 專項練習</span></button>
+          <button class="mfCard c-ref soon" data-go="referee"><span class="tag">建置中</span><div class="ic"></div><b>裁判訓練</b><span>建置中・尚未開放</span></button>
+        </div></div>
+        <div class="mfGroup g2"><h4>比賽</h4><div class="mfCards">
+          <button class="mfCard c-match" data-go="match"><div class="ic"></div><b>足球比賽</b><span>跟 AI 或同學<br>來一場 3 分鐘對戰</span></button>
+          <button class="mfCard c-watch" data-go="watch"><div class="ic"></div><b>觀看示範</b><span>看 AI 怎麼踢<br>學走位與戰術</span></button>
+        </div></div>
       </div>
     </div>
     <div class="mfStage" id="mfS2exp">
