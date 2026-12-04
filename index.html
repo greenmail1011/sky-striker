@@ -4615,7 +4615,8 @@ let camRace = 0;
 const camHome = () => mode === 'race' ? camRace : CAM_PILOT;
 function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2]) : (mode === 'race' ? [0,1,2,3] : [4,0,1,2,3]); }
 // 選手視角的眼睛位置與視線：x＝選手區（圓環練習＝起點後方），眼高 1.5m；視線盡量保持水平，只在需要時抬頭／低頭讓自己的機留在畫面裡。
-const VIEW_EYE = { y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
+// 2026-12-04 業主：「遠的時候視角靠近更快一些，讓孩子不要太有挫折，要有成就感」→ 飛越遠，鏡頭拉近越多（最窄 28°）、人也往前站一點，且跟得更快
+const VIEW_EYE = { zoomFrom:3.6, zoomRate:9, minFov:28, stepRate:0.45, stepPrac:1.6, stepMatch:0.6, y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
 function pilotView(d, v){
   const duoP = DUO.on && DUO.kind === 'practice', prac = mode === 'practice' || duoP;
   const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] : 0;   // 雙人練習：各自站在自己那個環的後方
@@ -4627,11 +4628,12 @@ function pilotView(d, v){
     const el = document.getElementById('duoP' + Math.max(0, duoSideOf(d))), top = el ? el.getBoundingClientRect().top : 0;
     if(top > 0) dNdc = clamp(2*(top - 26)/innerHeight - 1, 0.08, dNdc);
   }
+  const baseX = prac ? VIEW_EYE.pracX : VIEW_EYE.matchX, ahead = baseX - side*d.pos.x;   // ahead＝飛機在原站位前方多遠
+  const farD = Math.hypot(ahead, d.pos.y - VIEW_EYE.y, d.pos.z - lane);                    // 拉近程度只看飛機多遠（與人往前站無關，避免互相抵消）
   const solve = bx => {
     const eye = V3(side*bx, VIEW_EYE.y, lane + clamp((d.pos.z - lane)*0.3, -0.5, 0.5));
     const dx = d.pos.x - eye.x, dy = d.pos.y - eye.y, dz = d.pos.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
-    const dist = Math.hypot(flat, dy);
-    let fov = clamp(clamp(62 - (dist - 3.5)*4.5, 44, 62) * v.zoom, 24, 80);      // 飛遠了自動拉近一點（像眼睛盯著看）
+    let fov = clamp(clamp(62 - (farD - VIEW_EYE.zoomFrom)*VIEW_EYE.zoomRate, VIEW_EYE.minFov, 62) * v.zoom, 22, 80);   // 飛遠了自動拉近（像眼睛盯著看）
     const dYaw = Math.atan2(dx, dz), dPitch = Math.atan2(dy, flat);
     const fx = prac ? 0 : -side*2.0, fyaw = Math.atan2(fx - eye.x, lane - eye.z);          // 注視重心：練習＝圓環；比賽＝對方球門
     const yaw = dYaw + clamp(angDiff(fyaw, dYaw)*0.35, -fov*Math.PI/360*0.45, fov*Math.PI/360*0.45);
@@ -4650,7 +4652,7 @@ function pilotView(d, v){
     const p2 = Math.min(clamp(pitch - v.pitch, -1.2, 1.2), pMax(half));                    // 半場線優先
     return { ok, pos: eye, look: eye.clone().add(V3(Math.sin(y2)*Math.cos(p2)*4, Math.sin(p2)*4, Math.cos(y2)*Math.cos(p2)*4)), fov };
   };
-  const bx = Math.max(prac ? VIEW_EYE.pracX : VIEW_EYE.matchX, side*d.pos.x + 1.7);   // 飛機快飛到身後時，人跟著往後退
+  const bx = Math.max(baseX - clamp((ahead - 4)*VIEW_EYE.stepRate, 0, prac ? VIEW_EYE.stepPrac : VIEW_EYE.stepMatch), side*d.pos.x + 1.7);   // 飛遠往前站、飛到身後往後退
   let r = solve(bx);
   if(!r.ok){                                                                          // 放寬視野還不夠 → 再往後退一點
     let lo = bx, hi = bx + 5; r = solve(hi);
@@ -4748,9 +4750,9 @@ function updateCamera(dt){
     dl = V3(0, 1.0, 0);
     dp = dl.clone().add(V3(Math.sin(by)*Math.cos(p)*R, Math.sin(p)*R, Math.cos(by)*Math.cos(p)*R));
   }
-  const k = camMode===1 ? 1 : Math.min(1, dt*5.5);
+  const k = camMode===1 ? 1 : Math.min(1, dt*(camMode===CAM_PILOT ? 8 : 5.5));
   camPos.lerp(dp, k); camLook.lerp(dl, k);
-  camFov(camera, fov, Math.min(1, dt*4));
+  camFov(camera, fov, Math.min(1, dt*(camMode===CAM_PILOT ? 7 : 4)));
   camera.position.copy(camPos); camera.lookAt(camLook);
 }
 
@@ -5344,10 +5346,10 @@ function duoFrame(dt){
     else if(camMode===1){ dp = d.pos.clone().add(V3(0,0.12,0)).addScaledVector(fwd,0.15); dl = d.pos.clone().addScaledVector(fwd,4).add(V3(0,0.3,0)); }
     else if(DUO.kind === 'race'){ dp = d.pos.clone().addScaledVector(fwd,-4.5).add(V3(0,2.6,0)); dl = d.pos.clone().addScaledVector(fwd,2); }   // 賽道：高位遠景追視
     else { const ad = DUO.kind === 'practice' ? 1 : d.attackDir; dp = V3(-ad*5.0, 3.0, 0); dl = V3(ad*0.6, 0.9, 0); }   // 全場：站在自家球門後方看向對方
-    const k = (camMode===1 || DUO.snap) ? 1 : Math.min(1, dt*5.5);
+    const k = (camMode===1 || DUO.snap) ? 1 : Math.min(1, dt*(camMode===CAM_PILOT ? 8 : 5.5));
     DUO.camPos[v].lerp(dp, k); DUO.camLook[v].lerp(dl, k);
     const cam = DUO.cams[v];
-    camFov(cam, fov, Math.min(1, dt*4));
+    camFov(cam, fov, Math.min(1, dt*(camMode===CAM_PILOT ? 7 : 4)));
     cam.position.copy(DUO.camPos[v]); cam.lookAt(DUO.camLook[v]);
     DUO.lisPos.addScaledVector(cam.position, 0.5); DUO.lisLook.addScaledVector(DUO.camLook[v], 0.5);
     // ---- 遮擋半透明：各畫面各自計算（畫之前才套用到材質，見 duoRender）----
