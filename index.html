@@ -5128,7 +5128,7 @@ function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2])
 // 2026-12-04 業主：「遠的時候視角靠近更快一些，讓孩子不要太有挫折，要有成就感」→ 飛越遠，鏡頭拉近越多（最窄約 30°）、跟得更快；練習時目標圓環整個留在畫面內
 // 2026-12-04 13:53 業主：「追焦跟進的時候，感覺會影響我飛行的飄動」→ 穩定鏡頭：人不再跟著左右移；視線與拉近都有「不動區」，
 //   懸停或小幅移動時畫面完全不動，飛出中間範圍才平順跟上（跟隨速度也放慢）。deadYaw／deadPitch＝佔視野比例，deadFov＝度。
-const VIEW_EYE = { deadYaw:0.16, deadPitch:0.09, deadFov:4, follow:4, zoomFollow:2.5, zoomFrom:3.6, zoomRate:9, minFov:28, ringNdc:0.74, y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
+const VIEW_EYE = { goalFar:3.6, goalNear:1.4, goalFov:44, deadYaw:0.16, deadPitch:0.09, deadFov:4, follow:4, zoomFollow:2.5, zoomFrom:3.6, zoomRate:9, minFov:28, ringNdc:0.74, y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
 function pilotView(d, v){
   const duoP = DUO.on && DUO.kind === 'practice', prac = (mode === 'practice' && PRAC_KIND !== 'arena') || duoP;   // 充氣場穿環＝跟比賽一樣的選手視角
   const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] * (PRAC_KIND === 'nine' ? 0.45 : 1) : 0;   // 雙人練習：各自站在自己那個環的後方
@@ -5142,17 +5142,22 @@ function pilotView(d, v){
   }
   const baseX = prac ? VIEW_EYE.pracX : VIEW_EYE.matchX, ahead = baseX - side*d.pos.x;   // ahead＝飛機在原站位前方多遠
   const farD = Math.hypot(ahead, d.pos.y - VIEW_EYE.y, d.pos.z - lane);                    // 拉近程度只看飛機多遠（與人往前站無關，避免互相抵消）
+  // 2026-12-04 14:25 業主：「充氣競技場的追焦，靠近的時候要追靠近球門的位置，現在有點偏下方」
+  //   比賽／充氣場穿環：飛機接近要進攻的球門時（goalW 0→1），視線抬向球門、少拉近一些，半場線可以退到畫面最下緣
+  const goal = prac ? null : (side > 0 ? ringWest : ringEast);
+  const goalW = goal ? clamp((VIEW_EYE.goalFar - Math.hypot(d.pos.x - goal.x, d.pos.z)) / (VIEW_EYE.goalFar - VIEW_EYE.goalNear), 0, 1) : 0;
   const solve = bx => {
     const eye = V3(side*bx, VIEW_EYE.y, lane);
     const dx = d.pos.x - eye.x, dy = d.pos.y - eye.y, dz = d.pos.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
-    let fov = clamp(clamp(62 - (farD - VIEW_EYE.zoomFrom)*VIEW_EYE.zoomRate, VIEW_EYE.minFov, 62) * v.zoom, 22, 80);   // 飛遠了自動拉近（像眼睛盯著看）
+    const minF = VIEW_EYE.minFov + (VIEW_EYE.goalFov - VIEW_EYE.minFov)*goalW;
+    let fov = clamp(clamp(62 - (farD - VIEW_EYE.zoomFrom)*VIEW_EYE.zoomRate, minF, 62) * v.zoom, 22, 80);   // 飛遠了自動拉近（像眼睛盯著看）
     const dYaw = Math.atan2(dx, dz), dPitch = Math.atan2(dy, flat);
     const fx = prac ? 0 : -side*2.0, fyaw = Math.atan2(fx - eye.x, (prac && PRAC_KIND === 'nine' ? 0 : lane) - eye.z);          // 注視重心：練習＝圓環；比賽＝對方球門
     const yaw = dYaw + clamp(angDiff(fyaw, dYaw)*0.35, -fov*Math.PI/360*0.45, fov*Math.PI/360*0.45);
     const y2 = yaw0 + clamp(angDiff(yaw + v.yaw, yaw0), -1.05, 1.05);                      // 轉頭最多 60°，半場線才不會轉出畫面
     // 半場線一定要在畫面內（2026-12-04 業主）：地上 x=0 那條線在畫面中的高度不低於 −LINE_NDC（避開下方搖桿與數據列）→ 抬頭角有上限
     const lineAng = -Math.atan2(eye.y, Math.abs(eye.x) / Math.max(0.5, -side*Math.sin(y2)));
-    const pMax = h => lineAng + Math.atan(VIEW_EYE.lineNdc*Math.tan(h));
+    const pMax = h => lineAng + Math.atan((VIEW_EYE.lineNdc + (0.93 - VIEW_EYE.lineNdc)*goalW)*Math.tan(h));
     const ring = prac ? (PRAC_KIND === 'nine' ? NINE_AIM : pracRings[0] || null) : null;                               // 練習的目標圓環頂端也要在畫面內（上方比分列之下）
     const tPitch = ring ? Math.atan2(ring.y + RING.Ro - eye.y, Math.abs(eye.x - ring.x)) : -9;
     const pLow = h => Math.max(dPitch - h*0.76, tPitch - Math.atan(VIEW_EYE.ringNdc*Math.tan(h)));
@@ -5163,7 +5168,9 @@ function pilotView(d, v){
       if(ok) for(let k=0;k<18;k++){ const m=(lo+hi)/2; if(fits(m)) hi=m; else lo=m; }
       half = hi; fov = half*360/Math.PI;
     }
-    const pitch = clamp(dPitch*0.3 + 0.04, pLow(half), Math.max(pLow(half), dPitch + Math.atan(dNdc*Math.tan(half))));       // 以平視為主，機快出畫面才跟著抬頭／低頭
+    let want = dPitch*0.3 + 0.04;
+    if(goalW > 0){ const gp = Math.atan2(goal.y - eye.y, Math.max(0.5, Math.hypot(goal.x - eye.x, eye.z))); want += (gp - want)*goalW; }   // 靠近球門：瞄球門中心
+    const pitch = clamp(want, pLow(half), Math.max(pLow(half), dPitch + Math.atan(dNdc*Math.tan(half))));       // 以平視為主，機快出畫面才跟著抬頭／低頭
     const p2 = Math.min(clamp(pitch - v.pitch, -1.2, 1.2), pMax(half));                    // 半場線優先
     return { ok, pos: eye, look: eye.clone().add(V3(Math.sin(y2)*Math.cos(p2)*4, Math.sin(p2)*4, Math.cos(y2)*Math.cos(p2)*4)), fov };
   };
@@ -5173,19 +5180,20 @@ function pilotView(d, v){
     let lo = bx, hi = bx + 5; r = solve(hi);
     if(r.ok) for(let k=0;k<14;k++){ const m=(lo+hi)/2, t=solve(m); if(t.ok){ hi=m; r=t; } else lo=m; }
   }
+  r.near = goalW;
   return steadyView(d, v, r);
 }
 // 不動區：目標跟目前鏡頭差距在範圍內就不動，超出的部分才帶著鏡頭走。拖曳／滾輪調整、重置位置時立刻跟上
 function steadyView(d, v, r){
   const dir = r.look.clone().sub(r.pos).normalize(), yaw = Math.atan2(dir.x, dir.z), pitch = Math.asin(clamp(dir.y, -1, 1));
-  const key = [v.yaw, v.pitch, v.zoom, mode, DUO.on, innerWidth, innerHeight].join();
+  const key = [v.yaw, v.pitch, v.zoom, mode, DUO.on, innerWidth, innerHeight].join(), tight = 1 - 0.75*(r.near || 0);   // 靠近球門時不動區縮小，才追得準
   let h = d.steady;
   if(!h || h.key !== key || Math.abs(angDiff(yaw, h.yaw)) > 1.2) h = d.steady = {key, yaw, pitch, fov:r.fov};
   const pull = (e, z) => e - clamp(e, -z, z);
   h.fov += pull(r.fov - h.fov, VIEW_EYE.deadFov);
   const rad = h.fov*Math.PI/180;
   h.yaw += pull(angDiff(yaw, h.yaw), rad*VIEW_EYE.deadYaw);
-  h.pitch += pull(pitch - h.pitch, rad*VIEW_EYE.deadPitch);
+  h.pitch += pull(pitch - h.pitch, rad*VIEW_EYE.deadPitch*tight);
   const c = Math.cos(h.pitch)*4;
   return { ok:r.ok, pos:r.pos, fov:h.fov, look:r.pos.clone().add(V3(Math.sin(h.yaw)*c, Math.sin(h.pitch)*4, Math.cos(h.yaw)*c)) };
 }
