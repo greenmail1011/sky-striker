@@ -1032,7 +1032,7 @@
       <div class="mfCards">
         <button class="mfCard c-train" data-exp="ring"><div class="ic"></div><b>圓環</b><span>開闊場地<br>穿越腳架圓環</span></button>
         <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>進充氣球場<br>穿越懸吊球門</span></button>
-        <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>單人點亮九格<br>雙人搶連線</span></button>
+        <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>單人一分鐘打魔鬼<br>雙人搶連線</span></button>
       </div>
       <div class="expOpt">時間：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button></div>
       <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
@@ -2834,7 +2834,9 @@ const LED_VS = 'attribute vec3 aCol; varying vec3 col; varying vec3 vN; varying 
 // 2026-12-04 14:02 業主：「尾燈不會來回閃亮，維持恆亮，不用像是大燈泡，他是 LED」→ 取消流水、拿掉光暈外殼、燈珠縮小，只留中心一小點反白
 const LED_FS = 'uniform float gain, t, flow, glow; varying vec3 col; varying vec3 vN; varying vec3 vV; varying float vU;'
   + 'void main(){ float f = clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0);'
-  + ' vec3 c = mix(col, vec3(1.0), smoothstep(0.9, 0.995, f)*0.55*step(0.5, gain));'
+  + ' if(glow > 0.5){ gl_FragColor = vec4(mix(col, vec3(1.0), 0.15), smoothstep(0.0, 0.85, f)*0.6); return; }'   // 只有尾燈用：貼著燈珠的一小圈亮邊
+  + ' vec3 c = flow > 0.5 ? mix(min(col*1.25, vec3(1.0)), vec3(1.0), 0.14 + smoothstep(0.66, 0.97, f)*0.82)'     // flow＝1：高亮燈珠（尾燈，恆亮）
+  + '                    : mix(col, vec3(1.0), smoothstep(0.9, 0.995, f)*0.55*step(0.5, gain));'
   + ' gl_FragColor = vec4(c*gain, 1.0); }';
 function ledMaterial(glow, flow){
   return new THREE.ShaderMaterial({vertexShader:LED_VS, fragmentShader:LED_FS, transparent:glow, depthWrite:!glow, side:glow ? THREE.BackSide : THREE.FrontSide,   // 光暈只畫外殼背面：只在燈管外緣露出，不蓋住亮芯
@@ -2863,14 +2865,14 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   arc(new THREE.MeshBasicMaterial({color:0x0a0c14, fog:false, toneMapped:false}), 0.0042, Math.PI*2, 0, DRONE_R - 0.012);   // 暗色燈條底板，燈珠一顆顆分得開
   const beads = (n, len, from, r, flow)=>{
     const mats = [], geos = [], meshes = [];
-    [false].forEach(isGlow=>{                                   // 只畫燈珠本體，不畫光暈外殼
-      const geo = ledBeadGeo(n, from, len, DRONE_R - 0.0105, r), mat = ledMaterial(isGlow, flow);
+    (flow ? [false, true] : [false]).forEach(isGlow=>{           // 環燈只畫燈珠；尾燈多一層很薄的亮邊（14:09「尾燈不夠亮」）
+      const geo = ledBeadGeo(n, from, len, DRONE_R - 0.0105, isGlow ? r*1.32 : r), mat = ledMaterial(isGlow, flow);
       const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; grp.add(m); mats.push(mat); geos.push(geo); meshes.push(m);
     });
     return {mats, geos, meshes};
   };
   const ringB = beads(isStriker ? 12 : 13, ringLen, ringFrom, 0.0072, false);
-  const tailB = beads(6, tailSpan, tailFrom, isStriker ? 0.0082 : 0.0076, false);   // 尾燈恆亮
+  const tailB = beads(6, tailSpan, tailFrom, isStriker ? 0.0096 : 0.0088, true);    // 尾燈：高亮、恆亮
   ledPaint(ringB.geos, [teamLed]); ledPaint(tailB.geos, [tailC]);
   const ringOff = new THREE.Mesh(ringB.geos[0], new THREE.MeshBasicMaterial({color:0x14161f, fog:false}));   // 關燈：看得到沒亮的燈珠
   ringOff.frustumCulled = false; ringOff.visible = false; grp.add(ringOff);
@@ -3534,7 +3536,7 @@ function expAdd(people, goals){
   expShow(o);
 }
 function expShow(o){ o = o || expStat(); [['expPeople',o.people],['expGoals',o.goals],['expPeopleHud',o.people],['expGoalsHud',o.goals]].forEach(([id,v])=>{ const el = document.getElementById(id); if(el) el.textContent = v; }); }
-function expTick(dt, n){ if(EXP.on && !EXP.counted){ EXP.t += dt; if(EXP.t > 5){ EXP.counted = true; expAdd(n, 0); } } }   // 飛超過 5 秒才算一位（連按重來不灌水）
+function expTick(dt, n){ if(EXP.on && !EXP.counted && !devilMode()){ EXP.t += dt; if(EXP.t > 5){ EXP.counted = true; expAdd(n, 0); } } }   // 飛超過 5 秒才算一位（連按重來不灌水）
 const ARENA_LINE_X = 0;
 const NINE = { c:0.55, y0:0.75, x:0, bar:0.022 };
 const NINE_AIM = { x:NINE.x, y:NINE.y0 + NINE.c*3 - RING.Ro };    // 選手視角要把整面板子的頂端留在畫面內
@@ -3565,7 +3567,117 @@ function nineBuild(){
   }
   nineGrp.visible = false; scene.add(nineGrp);
 }
-function nineReset(){ nineCells.forEach(c=>{ c.lit = false; c.own = -1; c.m.material.map = c.off; }); }
+function nineReset(){
+  nineCells.forEach((c,i)=>{
+    c.lit = false; c.own = -1; c.fall = -1;
+    c.m.position.set(NINE.x, NINE.y0 + (2-c.r+.5)*NINE.c, (c.k-1)*NINE.c); c.m.rotation.set(0, -Math.PI/2, 0);
+    c.m.visible = true; c.m.material.opacity = 1; c.m.material.map = devilMode() ? devilTex(i,false) : c.off;
+  });
+}
+// ---------- 九宮格打擊魔鬼（單人；2026-12-04 14:07 業主：「像夜市那種，九格打擊魔鬼，碰到就擊倒；明天體驗人數很多，不要讓每位太久」） ----------
+//   14:10「單人版可以一分鐘挑戰碰倒幾個」→ 一位固定 60 秒、算擊倒總數；九隻全倒就全部復活繼續打；推動飛機才開始倒數（換人時不會白扣）；碰到就倒（不用穿越、不用退回黃線），撞到後自動彈回方便再瞄準
+const DEVIL = { time:60, startX:-2.5, reach:DRONE_R + 0.055, started:false, home:V3(), endT:-1, overAt:0, last:0 };
+const devilMode = ()=> mode === 'practice' && PRAC_KIND === 'nine';
+const devilTexCache = {};
+function devilTex(i, down){
+  const key = i + (down ? 'x' : ''); if(devilTexCache[key]) return devilTexCache[key];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'); g.scale(2,2);
+  const body = ['#e8323c','#8b3fd6','#1f9e5a','#f07a12','#2463d8','#d6338a','#c0262e','#6a49d8','#0f8f96'][i % 9];
+  g.fillStyle = down ? '#ffd21a' : '#1a1230'; g.fillRect(0,0,128,128);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.fillStyle = '#fff2c4'; g.strokeStyle = '#000'; g.lineWidth = 3;          // 一對角
+  [-1,1].forEach(sx=>{ g.beginPath(); g.moveTo(64+sx*16,34); g.quadraticCurveTo(64+sx*46,30,64+sx*44,5); g.quadraticCurveTo(64+sx*56,34,64+sx*38,48); g.closePath(); g.fill(); g.stroke(); });
+  g.fillStyle = body; g.beginPath(); g.arc(64,72,45,0,Math.PI*2); g.fill(); g.stroke();
+  if(down){                                                                   // 打倒：叉叉眼、吐舌
+    g.strokeStyle = '#fff'; g.lineWidth = 7;
+    [44,84].forEach(x=>{ g.beginPath(); g.moveTo(x-9,55); g.lineTo(x+9,73); g.moveTo(x+9,55); g.lineTo(x-9,73); g.stroke(); });
+    g.fillStyle = '#3a0d14'; g.beginPath(); g.arc(64,93,13,0,Math.PI*2); g.fill();
+    g.fillStyle = '#ff8fa6'; g.beginPath(); g.arc(70,103,9,0,Math.PI*2); g.fill();
+  }else{                                                                      // 站著：兇眉、大眼、獠牙笑
+    g.fillStyle = '#fff';
+    [44,84].forEach(x=>{ g.beginPath(); g.arc(x,66,13,0,Math.PI*2); g.fill(); });
+    g.fillStyle = '#111'; [47,81].forEach(x=>{ g.beginPath(); g.arc(x,68,6,0,Math.PI*2); g.fill(); });
+    g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(28,44); g.lineTo(56,56); g.moveTo(100,44); g.lineTo(72,56); g.stroke();
+    g.fillStyle = '#3a0d14'; g.beginPath(); g.moveTo(36,86); g.quadraticCurveTo(64,122,92,86); g.quadraticCurveTo(64,96,36,86); g.fill();
+    g.fillStyle = '#fff'; [48,80].forEach(x=>{ g.beginPath(); g.moveTo(x-7,89); g.lineTo(x+7,90); g.lineTo(x,104); g.closePath(); g.fill(); });
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return devilTexCache[key] = t;
+}
+function devilStart(){          // restartPractice 時呼叫：起點拉近一點，等飛機動了才倒數
+  player.pos.x = DEVIL.startX; player.prevX = player.pos.x;
+  DEVIL.started = false; DEVIL.endT = -1; DEVIL.last = 0; DEVIL.home.copy(player.pos);
+  pracTimeLeft = DEVIL.time; devilHUD();
+}
+function devilHUD(){
+  updatePracticeHUD();
+  const t = document.getElementById('pracTimeEl'); if(!t) return;
+  t.textContent = Math.ceil(pracTimeLeft) + ' 秒'; t.style.color = pracTimeLeft <= 10 ? '#ff6a6a' : '#ffd75a';
+  const l = document.getElementById('pracTimeLbl'); if(l) l.textContent = DEVIL.started ? '剩餘' : '推搖桿開始';
+}
+function devilBegin(){
+  if(DEVIL.started) return;
+  DEVIL.started = true;
+  if(EXP.on && !EXP.counted){ EXP.counted = true; expAdd(1, 0); }      // 開始飛才算一位
+  flashMsg('開始！碰到魔鬼就擊倒', '#ffd75a', 1.2);
+}
+function devilTick(dt){
+  if(pracEnded) return;
+  if(!DEVIL.started){
+    const i = player.input || {};
+    if(player.pos.distanceTo(DEVIL.home) > 0.3 || Math.abs(i.pitch||0) > 0.25 || Math.abs(i.roll||0) > 0.25) devilBegin();
+  }else{
+    pracTimeLeft -= dt;
+    if(pracTimeLeft <= 0){ pracTimeLeft = 0; devilHUD(); devilFinish(); return; }
+  }
+  const h = NINE.c - .06;
+  nineCells.forEach(c=>{        // 倒下動畫：以底邊為軸往後翻
+    if(c.fall < 0 || !c.m.visible) return;
+    c.fall += dt;
+    const u = Math.min(1, Math.max(0, c.fall - 0.18)/0.42), a = u*u*Math.PI/2, bottom = NINE.y0 + (2-c.r+.5)*NINE.c - h/2;
+    c.m.position.set(NINE.x + c.dir*Math.sin(a)*h/2, bottom + Math.cos(a)*h/2, (c.k-1)*NINE.c);
+    c.m.rotation.set(0, -Math.PI/2, 0); c.m.rotateOnWorldAxis(new THREE.Vector3(0,0,1), -c.dir*a);
+    c.m.material.opacity = 1 - Math.max(0, u - 0.6)/0.4;
+    if(u >= 1) c.m.visible = false;
+  });
+  if(DEVIL.endT >= 0){ DEVIL.endT -= dt; if(DEVIL.endT < 0){ nineReset(); player.prevX = player.pos.x; flashMsg('魔鬼復活！繼續打', '#ff8a8a', 1.0); } }
+  devilHUD();
+}
+function devilHit(){            // 碰到板面就擊倒（正面、背面都算）；撞到框邊也算在最近的那一格
+  const d = player, a = d.prevX - NINE.x, b = d.pos.x - NINE.x;
+  d.prevX = d.pos.x;
+  if(pracEnded || !(Math.abs(b) < DEVIL.reach || a*b < 0)) return;
+  const C = NINE.c, lz = d.pos.z + C*1.5, ly = d.pos.y - NINE.y0, m = DRONE_R*0.7;
+  if(lz < -m || lz > C*3 + m || ly < -m || ly > C*3 + m) return;
+  const k = clamp(Math.floor(lz/C), 0, 2), up = clamp(Math.floor(ly/C), 0, 2), i = (2-up)*3 + k, c = nineCells[i];
+  if(c.lit) return;
+  devilBegin();
+  const dir = (a !== 0 ? a < 0 : d.vel.x > 0) ? 1 : -1;      // 飛機前進方向
+  c.lit = true; c.fall = 0; c.dir = dir; c.m.material.map = devilTex(i, true);
+  d.pos.x = NINE.x - dir*(DEVIL.reach + 0.03); d.vel.x = -dir*Math.max(1.3, Math.abs(d.vel.x)*0.6); d.prevX = d.pos.x;
+  practiceCount++; if(EXP.on) expAdd(0, 1);
+  sfx.goal();
+  if(nineCells.every(x=>x.lit)){ DEVIL.endT = 0.9; flashMsg('九隻全倒！', '#ffd75a', 1.0); }
+  else flashMsg('擊倒 ' + practiceCount + ' 隻', '#7dffa9', 0.8);
+  devilHUD();
+}
+function devilFinish(){
+  pracEnded = true; setState('over'); DEVIL.overAt = performance.now();
+  const n = practiceCount, day = new Date().toLocaleDateString('sv');
+  let best = 0; try{ const o = JSON.parse(localStorage.getItem('hsinchuDroneDevilDayV2') || '{}'); if(o.day === day) best = o.n | 0; }catch(e){}
+  const rec = n > best;
+  if(rec) try{ localStorage.setItem('hsinchuDroneDevilDayV2', JSON.stringify({day, n})); }catch(e){}
+  document.querySelector('#pracResult h3').textContent = '一分鐘到！';
+  document.getElementById('prBig').innerHTML = n + '<small>隻</small>';
+  document.getElementById('prSub').textContent = (n >= 18 ? '打鬼大師！' : n >= 9 ? '打鬼高手！' : n >= 3 ? '打鬼勇士！' : '勇敢挑戰成功！') + '　' + (rec && n > 0 ? '今日最高紀錄！' : '今日最高 ' + best + ' 隻');
+  document.getElementById('prPassed').textContent = '';
+  document.getElementById('prLadder').textContent = '按「下一位」（Enter 或搖桿 ✕）換人';
+  document.getElementById('prLadderBtn').style.display = 'none';
+  document.getElementById('prAgain').textContent = '下一位';
+  document.getElementById('pracResult').style.display = 'flex'; document.getElementById('pracReturn').style.display = 'none';
+  sfx.goal();
+}
+function devilNext(){ if(devilMode() && state === 'over' && performance.now() - DEVIL.overAt > 1200){ restartPractice(); return true; } return false; }
+addEventListener('keydown', e=>{ if((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && devilNext()) e.preventDefault(); });
 // ---------- 九宮格雙人搶連線（2026-12-04 13:47 業主：「九宮格可以雙人搶連線，就像是 Tic-Tac-Toe」） ----------
 //   兩人共用一面板子：穿過空格就佔下（P1 藍 ○、P2 紅 ✕），佔過的不能搶；先連成三格者勝；九格滿或時間到沒人連線 → 格子多的贏
 const nineDuo = ()=> PRAC_KIND === 'nine' && DUO.on && DUO.kind === 'practice';
@@ -3623,6 +3735,7 @@ function collideNine(d){     // 框條碰撞：貼近板面時，離最近的框
 }
 const NINE_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function checkNinePass(){
+  if(devilMode()){ devilHit(); return; }
   const i = nineCross(player);                            // 穿回來（回到起飛區）不計分、也不扣
   if(i < 0) return;
   if(pracNeedReturn){ flashMsg('先退回黃線後方再穿越', '#ffb454', 1.0); return; }
@@ -3639,8 +3752,8 @@ function checkNinePass(){
 }
 function pracKindSetup(){     // HUD 文字
   const k = PRAC_KIND;
-  document.getElementById('pracTitle').textContent = k === 'nine' ? '九宮格（由前往後穿越）' : k === 'arena' ? '充氣場穿環（穿越前方球門）' : '圓環練習（由西往東 → 穿越）';
-  document.getElementById('pracUnit').textContent = k === 'nine' ? '點亮' : '穿環';
+  document.getElementById('pracTitle').textContent = k === 'nine' ? '九宮格打擊魔鬼（碰到就擊倒）' : k === 'arena' ? '充氣場穿環（穿越前方球門）' : '圓環練習（由西往東 → 穿越）';
+  document.getElementById('pracUnit').textContent = k === 'nine' ? '擊倒' : '穿環';
   document.getElementById('pracReturn').textContent = k === 'arena' ? '回到半場線後方，再穿一次' : '回半場（黃線後方）';
   document.getElementById('expCount').style.display = EXP.on ? 'block' : 'none';
 }
@@ -3761,6 +3874,7 @@ function updatePracticeHUD(){
   }
 }
 function practiceTick(dt){        // 每幀呼叫一次：倒數（或不限時的計時），時間到就結束
+  if(devilMode()){ devilTick(dt); return; }
   if(pracEnded) return;
   if(PRAC_TIME > 0){ pracTimeLeft -= dt; if(pracTimeLeft <= 0){ pracTimeLeft = 0; updatePracticeHUD(); pracFinish(); return; } }
   else pracElapsed += dt;
@@ -3824,8 +3938,10 @@ function restartPractice(){
   pracRings.forEach(r=>r.passes = 0);
   pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
   document.getElementById('pracResult').style.display = 'none';
+  document.getElementById('prAgain').textContent = '再來一次';
   updatePracticeHUD();
   pladReset();
+  if(devilMode()) devilStart();
   setState('play');
 }
 function startPractice(kind){
@@ -4689,6 +4805,7 @@ function pollPadButtons(){   // 每幀輪詢（含暫停中），邊緣觸發
     return;
   }
   if(btn(9) && !bgDemo()){ if(state==='play') setState('pause'); else if(state==='pause') setState('play'); } // OPTIONS=暫停
+  if(btn(0)) devilNext();                       // ✕＝打擊魔鬼換下一位
   if(btn(1) && state!=='menu') tailCycle(0);   // ○＝尾燈換色
   if(btn(2) && state!=='menu') ringCycle(0);   // □＝環燈 紅／藍／關
   if(btn(3)) camNext();                  // △=切換視角
