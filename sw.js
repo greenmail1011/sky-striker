@@ -10,7 +10,7 @@
  *    素材和函式庫則是存了就一直用（省網路流量），所以換了圖或模型「一定要」改版本號。
  * ※ 新增素材檔時，順便加進 PRECACHE；沒加也能用，只是要等第一次用到才會存。
  */
-const CACHE = 'drone-sim-2026-11-11b';
+const CACHE = 'drone-sim-2026-12-04a';
 const PRECACHE = [
   './', 'index.html', 'manifest.webmanifest',
   'lib/three.min.js', 'lib/GLTFLoader.js', 'lib/SkeletonUtils.js', 'lib/qrcode.min.js',
@@ -72,6 +72,7 @@ self.addEventListener('fetch', e=>{
   if(req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if(url.origin === location.origin){
+    if(url.pathname.endsWith('/cam.html')) return;     // 攝影後台一定要連線，且不能蓋掉主程式的離線快取
     const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname);
     e.respondWith(isPage ? pageFirst(req) : cacheFirst(req));
   }else if(CDN_HOSTS.includes(url.hostname)){

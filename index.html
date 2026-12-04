@@ -384,7 +384,21 @@
   .expOpt.expPpl button{font-size:21px;padding:10px 38px}
   @media (max-height:500px){ .expOpt.expPpl{margin:0 0 6px;font-size:14px} .expOpt.expPpl button{font-size:15px;padding:5px 24px} }
   .expStat{margin-top:12px;font-size:17px;color:#e6eeff} .expStat b{font-size:30px;color:#ffd75a;margin:0 4px;vertical-align:-3px}
-  #expReset{font-size:12px;padding:4px 12px;margin-left:8px}
+  #expReset,#camBtn{font-size:12px;padding:4px 12px;margin-left:8px}
+  #camBtn{border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dfe7f7;cursor:pointer;font-family:inherit}
+  #camPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;display:none;width:340px;max-width:calc(100vw - 24px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:16px 18px;border-radius:16px;background:#0d1230;border:2px solid #8fc4ff;color:#e6eeff;text-align:center;font-size:13px;box-shadow:0 12px 50px rgba(0,0,0,.7)}
+  #camPop.show{display:block}
+  #camPop .cpTitle{font-size:16px;font-weight:900;margin-bottom:6px}
+  #camMsg{line-height:1.5;color:#7dffa9;margin-bottom:8px}
+  #camLink{display:none} #camPop.live #camLink{display:block}
+  #camQR{display:inline-block;background:#fff;padding:8px;border-radius:8px;min-width:170px;min-height:170px}
+  #camPop .cpRow{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+  #camUrl{flex:1;min-width:0;background:#070a14;color:#cdd8ee;border:1px solid #2c356a;border-radius:8px;padding:6px;font-size:11px}
+  #camSel{display:none;width:100%;margin-top:8px;padding:6px;border-radius:8px;background:#070a14;color:#e6eeff;border:1px solid #2c356a;font-family:inherit}
+  #camPop button{font-family:inherit;font-weight:800;font-size:13px;color:#fff;background:#1d3f86;border:1px solid #8fc4ff;border-radius:999px;padding:7px 14px;cursor:pointer}
+  #camPop #camOff,#camPop.live #camOn{display:none} #camPop.live #camOff{display:inline-block;background:#8a1f2c;border-color:#ff9d9d}
+  #camLive{position:fixed;left:8px;bottom:6px;z-index:199;display:none;font-size:11px;color:#cdd8ee;background:rgba(7,10,20,.7);border-radius:999px;padding:3px 10px 3px 20px;pointer-events:none}
+  #camLive::before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ff4d5a}
   /* 2026-12-04 單人九宮格：上方字序＋打中大字 */
   #nineOrder{display:none;justify-content:center;align-items:center;gap:6px;margin:8px 0 2px}
   body.nineSolo #nineOrder{display:flex} body.nineSolo #pracTitle{display:none}
@@ -892,6 +906,14 @@
   <div id="wpQR"></div>
   <div class="wpRow"><span id="wpCount">目前 0 人在看</span><button id="wpStop">停止分享</button><button id="wpClose">收起</button></div>
 </div>
+<div id="camPop">
+  <div class="cpTitle">攝影後台（工作人員用）</div>
+  <div id="camMsg">開啟後，這台電腦的畫面不會顯示攝影影像。</div>
+  <div id="camLink"><div id="camQR"></div><div class="cpRow"><input id="camUrl" readonly><button id="camCopy">複製</button></div></div>
+  <select id="camSel"></select>
+  <div class="cpRow"><span id="camCount"></span><button id="camOn">開啟鏡頭</button><button id="camOff">關閉鏡頭</button><button id="camHide">收起</button></div>
+</div>
+<div id="camLive">鏡頭開啟中</div>
 <div id="watchGate">
   <div class="wgBox">
     <div class="wgIc"></div>
@@ -1064,7 +1086,7 @@
         <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>穿越球門</span></button>
         <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>打擊・連線</span></button>
       </div>
-      <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
+      <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button><button id="camBtn">後台鏡頭</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
       <div class="mfQ">基礎訓練：照順序一步一步來</div>
@@ -6587,6 +6609,81 @@ function watchLeave(){ location.href = location.href.split('#')[0].split('?')[0]
   try{ code = (new URLSearchParams(location.search).get('watch') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }catch(e){}
   if(code) setTimeout(()=>watchViewerStart(code), 0);
 }
+// ---------- 攝影後台（2026-12-04 14:33 業主：「後台能開啟攝影鏡頭看體驗者的情況，但前台的人看不到自己的攝影畫面」→ 另一台手機／平板觀看） ----------
+//   本機只取鏡頭、不顯示任何影像、不錄影；用 WebRTC 直接傳給掃 QR 的裝置（cam.html）。代碼每次開啟重新產生，同時當加密密碼。
+//   刻意不使用 TURN 中繼：影像只走直連（兩台連同一個 Wi-Fi 或手機熱點），不經第三方、也不吃連線對戰的中繼額度。
+const CAMB = {stream:null, room:null, code:'', peers:new Set(), busy:false, max:2};
+const camEl = id => document.getElementById(id);
+function camNewCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(10)), b=>chars[b % chars.length]).join('');
+}
+function camUI(msg, bad){
+  const live = !!CAMB.room;
+  camEl('camPop').classList.toggle('live', live);
+  camEl('camLive').style.display = CAMB.stream ? 'block' : 'none';
+  camEl('camCount').textContent = live ? CAMB.peers.size + ' 台在看' : '';
+  if(msg){ camEl('camMsg').textContent = msg; camEl('camMsg').style.color = bad ? '#ff9d9d' : '#7dffa9'; }
+}
+function camGet(deviceId){
+  const v = {width:{ideal:640}, height:{ideal:360}, frameRate:{ideal:15, max:20}};
+  if(deviceId) v.deviceId = {exact:deviceId};
+  return navigator.mediaDevices.getUserMedia({video:v, audio:false});
+}
+async function camDevices(){          // 有兩支以上鏡頭才出現選單
+  const list = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind === 'videoinput');
+  const sel = camEl('camSel'), cur = CAMB.stream && CAMB.stream.getVideoTracks()[0].getSettings().deviceId;
+  sel.innerHTML = '';
+  list.forEach((d,i)=>{ const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || '鏡頭 ' + (i+1); o.selected = d.deviceId === cur; sel.appendChild(o); });
+  sel.style.display = list.length > 1 ? 'block' : 'none';
+}
+function camWatchTrack(stream){
+  stream.getVideoTracks()[0].onended = ()=>{ camStop(); camUI('鏡頭中斷了（拔除或被其他程式占用），請重新開啟', true); };
+}
+async function camStart(){
+  if(CAMB.busy || CAMB.room) return;
+  CAMB.busy = true; camUI('開啟鏡頭中…（瀏覽器詢問時請按「允許」）');
+  try{
+    CAMB.stream = await camGet();
+  }catch(e){ console.warn(e); CAMB.busy = false; camUI('無法開啟鏡頭：請允許瀏覽器使用攝影機', true); return; }
+  try{
+    await loadTrystero();
+    CAMB.code = camNewCode(); CAMB.peers = new Set();
+    const room = CAMB.room = joinRoom({appId:'hsinchu-drone-soccer-cam-v1', password:CAMB.code}, 'cam-' + CAMB.code);
+    room.onPeerJoin = id=>{ if(CAMB.peers.size >= CAMB.max) return; CAMB.peers.add(id); room.addStream(CAMB.stream, {target:id}); camUI(); };
+    room.onPeerLeave = id=>{ CAMB.peers.delete(id); camUI(); };
+  }catch(e){ console.warn(e); CAMB.busy = false; camStop(); camUI('連線模組載入失敗，請確認網路', true); return; }
+  CAMB.busy = false;
+  camWatchTrack(CAMB.stream);
+  const url = new URL('cam.html', location.href); url.search = ''; url.hash = CAMB.code;
+  camEl('camUrl').value = url.href;
+  const box = camEl('camQR'); box.innerHTML = '';
+  (window.QRCode ? Promise.resolve() : libLoadScript('lib/qrcode.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'))
+    .then(()=>{ box.innerHTML = ''; new QRCode(box, {text:url.href, width:170, height:170, correctLevel:QRCode.CorrectLevel.M}); }).catch(()=>{ box.textContent = ''; });
+  camDevices().catch(()=>{});
+  camUI('工作人員手機掃描下方 QR Code（和電腦連同一個 Wi-Fi 或手機熱點）。掃完按「收起」。');
+}
+function camStop(){
+  if(CAMB.room){ try{ CAMB.room.leave(); }catch(e){} }
+  if(CAMB.stream) CAMB.stream.getTracks().forEach(t=>{ t.onended = null; t.stop(); });
+  CAMB.room = null; CAMB.stream = null; CAMB.code = ''; CAMB.peers = new Set();
+  camEl('camSel').style.display = 'none'; camEl('camUrl').value = ''; camEl('camQR').innerHTML = '';
+  camUI('鏡頭已關閉。');
+}
+async function camSwitch(deviceId){
+  if(!CAMB.room) return;
+  let next; try{ next = await camGet(deviceId); }catch(e){ camUI('這支鏡頭無法開啟', true); return; }
+  const old = CAMB.stream; CAMB.stream = next; camWatchTrack(next);
+  CAMB.peers.forEach(id=>{ try{ CAMB.room.removeStream(old, {target:id}); }catch(e){} CAMB.room.addStream(next, {target:id}); });
+  old.getTracks().forEach(t=>{ t.onended = null; t.stop(); });
+  camUI('已切換鏡頭');
+}
+[['camBtn', ()=>camEl('camPop').classList.add('show')], ['camHide', ()=>camEl('camPop').classList.remove('show')],
+ ['camOn', camStart], ['camOff', camStop],
+ ['camCopy', async()=>{ camUI(await watchCopy(camEl('camUrl').value) ? '網址已複製' : '請長按網址複製'); }]
+].forEach(([id,fn])=>camEl(id).addEventListener('click', e=>{ e.stopPropagation(); fn(); }));
+camEl('camSel').addEventListener('change', e=>camSwitch(e.target.value));
+
 // ---------- 主選單：分步驟引導（2026-10-09 業主：「選單不夠炫、不要一堆功能眼花撩亂，要白癡都會用」） ----------
 // ① 選目標（訓練／比賽／觀看）→ ② 選項目 → ③ 選場地 → 開始。一次只出現一個問題。
 // 實際開始各模式仍是「點舊的隱藏按鈕」（btnPlayer、btnCampaign…），所以各模式原本的流程（闖關選關、
