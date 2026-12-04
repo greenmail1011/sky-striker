@@ -385,6 +385,19 @@
   @media (max-height:500px){ .expOpt.expPpl{margin:0 0 6px;font-size:14px} .expOpt.expPpl button{font-size:15px;padding:5px 24px} }
   .expStat{margin-top:12px;font-size:17px;color:#e6eeff} .expStat b{font-size:30px;color:#ffd75a;margin:0 4px;vertical-align:-3px}
   #expReset{font-size:12px;padding:4px 12px;margin-left:8px}
+  /* 2026-12-04 單人九宮格：上方字序＋打中大字 */
+  #nineOrder{display:none;justify-content:center;align-items:center;gap:6px;margin:8px 0 2px}
+  body.nineSolo #nineOrder{display:flex} body.nineSolo #pracTitle{display:none}
+  #nineOrder i{width:14px}
+  #nineOrder span{width:38px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:26px;font-weight:900;color:#8c9abb;background:#161b3a;border:2px solid #2c356a;transition:transform .2s,background .2s}
+  #nineOrder span.ok{background:#15a862;border-color:#8dffc4;color:#fff}
+  #nineOrder span.now{background:#ffd21a;border-color:#fff;color:#2a1600;transform:scale(1.22);box-shadow:0 0 0 3px rgba(255,210,26,.4)}
+  #ninePop{position:fixed;left:77%;top:36%;transform:translate(-50%,-50%);pointer-events:none;z-index:30;opacity:0;text-align:center;font-weight:900;color:#ffd21a;line-height:1.15;-webkit-text-stroke:3px #7a1500;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap}
+  #ninePop.one{font-size:120px;animation:ninePop .75s ease-out forwards}
+  #ninePop.all{font-size:76px;animation:ninePop 2s ease-out forwards}
+  @keyframes ninePop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(.95)}}
+  body.inMenu #ninePop{display:none}
+  @media (max-height:500px){ #nineOrder{gap:4px;margin:4px 0 0} #nineOrder span{width:28px;height:30px;font-size:19px} #ninePop.one{font-size:74px} #ninePop.all{font-size:44px} }
   #expCount{display:none;margin-top:4px;font-size:13px;color:#cdd8ee} #expCount b{font-size:20px;color:#ffd75a;margin:0 3px}
   #mfS1 .mfCard b{font-size:21px}
   #mfDuoOpt .rTrain,#mfDuoOpt .rTrainN{display:none}
@@ -910,8 +923,10 @@
   background:rgba(7,7,26,.85);border:1px solid #1e1e40;border-radius:14px;padding:10px 26px;
   text-align:center;font-size:14px;color:#cdd8ee;letter-spacing:1px">
   <span id="pracTitle">圓環練習（由西往東 → 穿越）</span>　<span id="pracTimeLbl">剩餘</span><b id="pracTimeEl" style="color:#ffd75a;font-size:22px;margin:0 14px 0 6px">2:00</b><span id="pracUnit">穿環</span><b id="practiceCountEl" style="color:#7dffa9;font-size:22px;margin-left:8px">0</b>
+  <div id="nineOrder"></div>
   <div id="expCount">今日體驗 <b id="expPeopleHud">0</b> 人次　今日進球 <b id="expGoalsHud">0</b> 顆</div>
 </div>
+<div id="ninePop" aria-live="polite"></div>
 <div class="hud" id="pracLadder" style="display:none">
   <div class="plHead"><b>即時天梯</b><span id="plSrc"></span></div>
   <div class="plRank">目前 <b id="plRankNo">-</b><span id="plRankOf"></span></div>
@@ -1049,7 +1064,6 @@
         <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>穿越球門</span></button>
         <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>打擊・連線</span></button>
       </div>
-      <div class="expOpt">時間：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button></div>
       <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
@@ -3555,6 +3569,12 @@ function expAdd(people, goals){
   expShow(o);
 }
 function expShow(o){ o = o || expStat(); [['expPeople',o.people],['expGoals',o.goals],['expPeopleHud',o.people],['expGoalsHud',o.goals]].forEach(([id,v])=>{ const el = document.getElementById(id); if(el) el.textContent = v; }); }
+// 2026-12-04 14:31 業主：「時間在主選單不要給人自己選」→ 體驗專區一律 1 分鐘；離開後還原基礎訓練原本的設定
+const EXP_SEC = 60;
+function expTime(on){
+  if(on){ if(EXP.userTime === undefined) EXP.userTime = PRAC_TIME; PRAC_TIME = EXP_SEC; }
+  else if(EXP.userTime !== undefined){ PRAC_TIME = EXP.userTime; EXP.userTime = undefined; }
+}
 function expTick(dt, n){ if(EXP.on && !EXP.counted && !devilMode()){ EXP.t += dt; if(EXP.t > 5){ EXP.counted = true; expAdd(n, 0); } } }   // 飛超過 5 秒才算一位（連按重來不灌水）
 const ARENA_LINE_X = 0;
 const NINE = { c:0.55, y0:0.75, x:0, bar:0.022 };
@@ -3607,12 +3627,22 @@ function nineBuild(){
     const n = r*3 + k + 1, off = nineTex(n-1,'off'), on = nineTex(n-1,'down');
     const m = new THREE.Mesh(new THREE.PlaneGeometry(C-.06, C-.06), new THREE.MeshBasicMaterial({map:off, transparent:true, depthWrite:false, side:THREE.DoubleSide, toneMapped:false, fog:false}));
     m.position.set(NINE.x, NINE.y0 + (2-r+.5)*C, (k-1)*C); m.rotation.y = -Math.PI/2; m.renderOrder = 20;   // 要畫在場景的雲層之後，下面兩排才不會被雲蓋掉
-    nineGrp.add(m); nineCells.push({m, off, on, lit:false, r, k});
+    nineGrp.add(m); nineCells.push({m, off, on, ch:n-1, lit:false, r, k});
   }
   nineGrp.visible = false; scene.add(nineGrp);
 }
+// 2026-12-04 14:30 業主：「字是打亂的，要依照順序打下來，上方顯示正確的字序，打到要有明顯的呈現」（單人；雙人搶連線維持原排列）
+const NINE_ORDER = [0,1,2,3,5,6,7,8];      // 要打的順序（字的編號）：富志科技未來斑馬；中間 logo 固定不動、不用打
+function nineShuffle(){
+  let a;
+  do{ a = NINE_ORDER.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } }
+  while(a.filter((v,i)=>v === NINE_ORDER[i]).length > 2);
+  let n = 0; return nineCells.map((c,i)=> i === 4 ? 4 : a[n++]);
+}
 function nineReset(){
+  const lay = devilMode() ? nineShuffle() : null;
   nineCells.forEach((c,i)=>{
+    c.ch = lay ? lay[i] : i; c.off = nineTex(c.ch,'off'); c.on = nineTex(c.ch,'down'); c.m.scale.setScalar(1);
     c.lit = false; c.own = -1; c.fall = -1;
     c.m.position.set(NINE.x, NINE.y0 + (2-c.r+.5)*NINE.c, (c.k-1)*NINE.c); c.m.rotation.set(0, -Math.PI/2, 0);
     c.m.visible = true; c.m.material.opacity = 1; c.m.material.map = c.off;
@@ -3620,12 +3650,13 @@ function nineReset(){
 }
 // ---------- 九宮格打擊魔鬼（單人；2026-12-04 14:07 業主：「像夜市那種，九格打擊魔鬼，碰到就擊倒；明天體驗人數很多，不要讓每位太久」） ----------
 //   14:10「單人版可以一分鐘挑戰碰倒幾個」→ 一位固定 60 秒、算擊倒總數；九隻全倒就全部復活繼續打；推動飛機才開始倒數（換人時不會白扣）；碰到就倒（不用穿越、不用退回黃線），撞到後自動彈回方便再瞄準
-const DEVIL = { time:60, startX:-2.5, reach:DRONE_R + 0.055, started:false, home:V3(), endT:-1, overAt:0, last:0 };
+const DEVIL = { time:60, step:0, rounds:0, idle:0, startX:-2.5, reach:DRONE_R + 0.055, started:false, home:V3(), endT:-1, overAt:0, last:0 };
 const devilMode = ()=> mode === 'practice' && PRAC_KIND === 'nine';
 function devilStart(){          // restartPractice 時呼叫：起點拉近一點，等飛機動了才倒數
   player.pos.x = DEVIL.startX; player.prevX = player.pos.x;
   DEVIL.started = false; DEVIL.endT = -1; DEVIL.last = 0; DEVIL.home.copy(player.pos);
-  pracTimeLeft = DEVIL.time; devilHUD();
+  DEVIL.step = 0; DEVIL.rounds = 0; DEVIL.idle = 0;
+  pracTimeLeft = DEVIL.time; devilHUD(); nineOrderShow();
 }
 function devilHUD(){
   updatePracticeHUD();
@@ -3637,7 +3668,7 @@ function devilBegin(){
   if(DEVIL.started) return;
   DEVIL.started = true;
   if(EXP.on && !EXP.counted){ EXP.counted = true; expAdd(1, 0); }      // 開始飛才算一位
-  flashMsg('開始！碰到就擊倒', '#ffd75a', 1.2);
+  flashMsg('開始！依上方順序打', '#ffd75a', 1.4);
 }
 function devilTick(dt){
   if(pracEnded) return;
@@ -3647,7 +3678,10 @@ function devilTick(dt){
   }else{
     pracTimeLeft -= dt;
     if(pracTimeLeft <= 0){ pracTimeLeft = 0; devilHUD(); devilFinish(); return; }
+    DEVIL.idle += dt;
   }
+  const hint = DEVIL.endT < 0 && DEVIL.idle > 6;      // 6 秒找不到 → 該打的那一格輕輕放大提示（不讓小朋友卡住）
+  nineCells.forEach(c=>{ if(!c.lit) c.m.scale.setScalar(hint && c.ch === NINE_ORDER[DEVIL.step] ? 1.08 + 0.08*Math.sin(DEVIL.idle*8) : 1); });
   const h = NINE.c - .06;
   nineCells.forEach(c=>{        // 倒下動畫：以底邊為軸往後翻
     if(c.fall < 0 || !c.m.visible) return;
@@ -3655,10 +3689,11 @@ function devilTick(dt){
     const u = Math.min(1, Math.max(0, c.fall - 0.18)/0.42), a = u*u*Math.PI/2, bottom = NINE.y0 + (2-c.r+.5)*NINE.c - h/2;
     c.m.position.set(NINE.x + c.dir*Math.sin(a)*h/2, bottom + Math.cos(a)*h/2, (c.k-1)*NINE.c);
     c.m.rotation.set(0, -Math.PI/2, 0); c.m.rotateOnWorldAxis(new THREE.Vector3(0,0,1), -c.dir*a);
+    c.m.scale.setScalar(1 + 0.35*Math.sin(Math.min(1, c.fall/0.3)*Math.PI));          // 打中：字塊彈大一下再倒
     c.m.material.opacity = 1 - Math.max(0, u - 0.6)/0.4;
     if(u >= 1) c.m.visible = false;
   });
-  if(DEVIL.endT >= 0){ DEVIL.endT -= dt; if(DEVIL.endT < 0){ nineReset(); player.prevX = player.pos.x; flashMsg('九格復位！繼續打', '#ff8a8a', 1.0); } }
+  if(DEVIL.endT >= 0){ DEVIL.endT -= dt; if(DEVIL.endT < 0){ nineReset(); DEVIL.step = 0; DEVIL.idle = 0; nineOrderShow(); player.prevX = player.pos.x; flashMsg('字重新打亂，再來一次', '#7dd3ff', 1.2); } }
   devilHUD();
 }
 function devilHit(){            // 碰到板面就擊倒（正面、背面都算）；撞到框邊也算在最近的那一格
@@ -3669,14 +3704,17 @@ function devilHit(){            // 碰到板面就擊倒（正面、背面都算
   if(lz < -m || lz > C*3 + m || ly < -m || ly > C*3 + m) return;
   const k = clamp(Math.floor(lz/C), 0, 2), up = clamp(Math.floor(ly/C), 0, 2), i = (2-up)*3 + k, c = nineCells[i];
   if(c.lit) return;
+  if(DEVIL.endT >= 0) return;
   devilBegin();
   const dir = (a !== 0 ? a < 0 : d.vel.x > 0) ? 1 : -1;      // 飛機前進方向
-  c.lit = true; c.fall = 0; c.dir = dir; c.m.material.map = c.on;
   d.pos.x = NINE.x - dir*(DEVIL.reach + 0.03); d.vel.x = -dir*Math.max(1.3, Math.abs(d.vel.x)*0.6); d.prevX = d.pos.x;
-  practiceCount++; if(EXP.on) expAdd(0, 1);
+  const want = NINE_ORDER[DEVIL.step];
+  if(c.ch !== want){ flashMsg('先打「' + NINE_CHARS[want] + '」', '#ffb454', 1.0); return; }     // 打錯：彈回、不倒、不扣分
+  c.lit = true; c.fall = 0; c.dir = dir; c.m.material.map = c.on;
+  practiceCount++; DEVIL.step++; DEVIL.idle = 0; if(EXP.on) expAdd(0, 1);
   sfx.goal();
-  if(nineCells.every(x=>x.lit)){ DEVIL.endT = 0.9; flashMsg('九格全倒！', '#ffd75a', 1.0); }
-  else flashMsg('擊倒 ' + practiceCount + ' 格', '#7dffa9', 0.8);
+  if(DEVIL.step >= NINE_ORDER.length){ DEVIL.rounds++; DEVIL.endT = 2.2; nineOrderShow(); ninePop('富志科技<br>未來斑馬', true); }
+  else { nineOrderShow(); ninePop(NINE_CHARS[want]); }
   devilHUD();
 }
 function devilFinish(){
@@ -3687,13 +3725,22 @@ function devilFinish(){
   if(rec) try{ localStorage.setItem('hsinchuDroneDevilDayV2', JSON.stringify({day, n})); }catch(e){}
   document.querySelector('#pracResult h3').textContent = '一分鐘到！';
   document.getElementById('prBig').innerHTML = n + '<small>格</small>';
-  document.getElementById('prSub').textContent = (n >= 18 ? '打擊大師！' : n >= 9 ? '打擊高手！' : n >= 3 ? '打擊勇士！' : '勇敢挑戰成功！') + '　' + (rec && n > 0 ? '今日最高紀錄！' : '今日最高 ' + best + ' 格');
+  document.getElementById('prSub').textContent = (n >= 16 ? '打擊大師！' : n >= 8 ? '打擊高手！' : n >= 3 ? '打擊勇士！' : '勇敢挑戰成功！') + (DEVIL.rounds ? '　完成 ' + DEVIL.rounds + ' 輪' : '') + '　' + (rec && n > 0 ? '今日最高紀錄！' : '今日最高 ' + best + ' 格');
   document.getElementById('prPassed').textContent = '';
   document.getElementById('prLadder').textContent = '按「下一位」（Enter 或搖桿 ✕）換人';
   document.getElementById('prLadderBtn').style.display = 'none';
   document.getElementById('prAgain').textContent = '下一位';
   document.getElementById('pracResult').style.display = 'flex'; document.getElementById('pracReturn').style.display = 'none';
   sfx.goal();
+}
+// 上方正確字序：打過＝綠、下一個＝黃色放大、其餘淡色
+function nineOrderShow(){
+  const el = document.getElementById('nineOrder'); if(!el) return;
+  el.innerHTML = NINE_ORDER.map((ch,i)=>'<span class="' + (i < DEVIL.step ? 'ok' : i === DEVIL.step ? 'now' : '') + '">' + NINE_CHARS[ch] + '</span>' + (i === 3 ? '<i></i>' : '')).join('');
+}
+function ninePop(html, all){          // 打中：畫面中上方跳出大字
+  const el = document.getElementById('ninePop'); if(!el) return;
+  el.innerHTML = html; el.className = ''; void el.offsetWidth; el.className = all ? 'all' : 'one';
 }
 function devilNext(){ if(devilMode() && state === 'over' && performance.now() - DEVIL.overAt > 1200){ restartPractice(); return true; } return false; }
 addEventListener('keydown', e=>{ if((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && devilNext()) e.preventDefault(); });
@@ -3873,6 +3920,7 @@ function setDroneVisible(d, vis){    // 機身 group 之外，Striker 的緞帶�
   if(d.mesh.ribbon) d.mesh.ribbon.visible = vis;
 }
 function updatePracticeHUD(){
+  document.body.classList.toggle('nineSolo', devilMode());
   if(DUO.on && DUO.kind === 'practice') duoPracHUD();
   const el = document.getElementById('practiceCountEl');
   if(el) el.textContent = practiceCount;
@@ -3961,6 +4009,7 @@ function startPractice(kind){
   mode = 'practice';
   campExitCleanup();                        // 若剛才在闖關模式，清掉關卡道具與闖關 HUD
   EXP.on = fromExp; PRAC_KIND = fromExp ? kind : 'ring';
+  expTime(fromExp);
   if(PRAC_KIND === 'nine') nineBuild();
   if(PRAC_KIND === 'arena'){ EXP.prevField = fieldStyle; setFieldStyle('inflatable'); }
   else pracOpen();                          // 靶場：藏起比賽場、排圓環
@@ -5792,6 +5841,7 @@ function duoCleanup(){
 function duoStartPractice(fromExp, kind){
   startPractice(kind === 'nine' ? 'nine' : undefined);                        // 共用單人練習的進場流程（藏計分板、清闖關、開音效…）
   EXP.on = fromExp; EXP.counted = false; EXP.t = 0; expShow();
+  expTime(fromExp);
   mode = 'duo'; DUO.kind = 'practice'; DUO.on = true;
   document.getElementById('practiceHUD').style.display = 'none';   // 計數改在左右兩邊各自的面板
   document.body.classList.add('duo', 'duoPrac');
@@ -6561,6 +6611,7 @@ function mfShow(stage){
   document.querySelectorAll('#menuFlow .mfStage').forEach(s=>s.classList.toggle('on', s.id === 'mfS' + stage));
   const n = stage[0];                                   // '1' | '2' | '3'
   const steps = document.getElementById('mfSteps');
+  steps.style.display = stage === '2exp' ? 'none' : '';   // 2026-12-04 14:32 業主：體驗專區不用步驟列
   steps.classList.toggle('noS2', MF.mode === 'demo' || MF.mode === 'train');   // 觀看示範、選手訓練（主選單直接進）沒有第 2 步
   steps.querySelectorAll('span').forEach(sp=>{
     sp.classList.toggle('on', sp.dataset.s === n);
@@ -6627,14 +6678,12 @@ document.querySelectorAll('#menuFlow [data-mode]').forEach(b=>b.addEventListener
   mfPickMode(b.dataset.mode);
 }));
 function expOptSync(){
-  document.querySelectorAll('.expOpt [data-et]').forEach(b=>b.classList.toggle('sel', +b.dataset.et === PRAC_TIME));
   document.querySelectorAll('.expOpt [data-ep]').forEach(b=>b.classList.toggle('sel', (+b.dataset.ep === 1) === !!DUO.pracDuo));
   expShow();
 }
 document.querySelectorAll('.expOpt button').forEach(b=>b.addEventListener('click', e=>{
   e.stopPropagation();
-  if(b.dataset.et){ PRAC_TIME = +b.dataset.et; try{ localStorage.setItem(PRAC_TIME_KEY, b.dataset.et); }catch(err){} }
-  else { DUO.pracDuo = b.dataset.ep === '1'; duoSaveOpt(); }
+  DUO.pracDuo = b.dataset.ep === '1'; duoSaveOpt();
   expOptSync();
 }));
 document.getElementById('expReset').addEventListener('click', e=>{
@@ -7092,6 +7141,7 @@ function campRestart(){ if(campLevel){ document.getElementById('campResult').sty
 // 離開闖關模式時的還原（其餘 5 台機恢復顯示、場上道具清掉、HUD 切回去）
 function campExitCleanup(){
   if(nineGrp) nineGrp.visible = false;
+  expTime(false);
   if(EXP.prevField){ setFieldStyle(EXP.prevField); EXP.prevField = null; ringEast.grp.visible = true; }
   raceExitCleanup();                        // 飛行賽道也一起清（還原場地、邊界、HUD）；不在賽道時什麼都不做
   campClearScene();
