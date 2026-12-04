@@ -830,6 +830,7 @@
 <div id="report" style="display:none"></div>
 <button class="hud" id="rpBtn" style="display:none">回放</button>
 <button class="hud homeBtn" id="homeBtn" style="display:none;left:10px;top:98px">回起始區</button>
+<button class="hud homeBtn" id="tailBtn" style="display:none;left:10px;top:150px;font-size:14px;padding:7px 14px">尾燈顏色（O）</button>
 <button class="hud homeBtn" id="homeBtn0" style="display:none;left:25%;top:118px;transform:translateX(-50%)">回起始區</button>
 <button class="hud homeBtn" id="homeBtn1" style="display:none;left:75%;top:118px;transform:translateX(-50%)">回起始區</button>
 <button class="hud" id="btnBackPage" style="display:none" title="回上一頁（M）">‹ 回上一頁</button>
@@ -2734,19 +2735,75 @@ function s3CageGeometry(){
   S3_CAGE_GEO = g;
   return g;
 }
-// LED 燈管材質（2026-12-04 13:28 業主：「尾燈、環形燈沒有燈的感覺」）：正對視線的中心燒成偏白、邊緣是飽和隊色＝燈管在發光；
+// 一圈 LED 燈珠：n 顆球合併成一個幾何（每圈只花 2 次繪製：燈珠＋貼身薄光暈）；uv.x＝第幾顆（流水用），aCol＝每顆顏色
+function ledBeadGeo(n, from, len, R, r){
+  const base = new THREE.SphereGeometry(r, 12, 8).toNonIndexed(), bp = base.attributes.position.array, bn = base.attributes.normal.array, V = bp.length/3;
+  const pos = new Float32Array(V*3*n), nor = new Float32Array(V*3*n), uv = new Float32Array(V*2*n);
+  for(let i=0;i<n;i++){
+    const a = from + len*(i+0.5)/n, x = Math.cos(a)*R, z = Math.sin(a)*R;      // 與 TorusGeometry 轉平後同一套角度
+    for(let k=0;k<V;k++){
+      const o = (i*V + k)*3;
+      pos[o] = bp[k*3] + x; pos[o+1] = bp[k*3+1]; pos[o+2] = bp[k*3+2] + z;
+      nor[o] = bn[k*3]; nor[o+1] = bn[k*3+1]; nor[o+2] = bn[k*3+2];
+      uv[(i*V + k)*2] = n > 1 ? i/(n-1) : 0;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(V*3*n), 3));
+  g.userData = {n, V};
+  return g;
+}
+function ledPaint(geos, hexes){      // hexes：一個顏色＝整圈同色；陣列＝逐顆輪流
+  for(const g of geos){
+    const {n, V} = g.userData, a = g.attributes.aCol;
+    for(let i=0;i<n;i++){ const c = new THREE.Color(hexes[i % hexes.length]); for(let k=0;k<V;k++) a.setXYZ(i*V + k, c.r, c.g, c.b); }
+    a.needsUpdate = true;
+  }
+}
+// 尾燈換色（2026-12-04 13:46 業主：「環形燈必須是一顆顆的 LED，尾燈 6 顆的顏色按 O 可以換七彩」）
+//   O 鍵／搖桿 ○ 鍵／畫面按鈕輪流：原色 → 紅橙黃綠藍靛紫 → 七彩 → 原色；只改自己操控的那台，記在這台裝置
+const TAIL_PICK = [['原色',null],['紅',[0xff1020]],['橙',[0xff7a00]],['黃',[0xffdd00]],['綠',[0x10e04a]],['藍',[0x1478ff]],['靛',[0x4430e0]],['紫',[0xc020ff]],
+  ['七彩',[0xff1020,0xff7a00,0xffdd00,0x10e04a,0x1478ff,0xc020ff]]];
+const TAIL_KEY = 'hsinchuDroneTailPickV1';
+const tailSel = [0,0];
+try{ const a = JSON.parse(localStorage.getItem(TAIL_KEY)); if(Array.isArray(a)) a.slice(0,2).forEach((v,i)=>{ if(TAIL_PICK[v]) tailSel[i] = v|0; }); }catch(e){}
+function tailHuman(d){      // 這台是哪位玩家操控的（0／1），不是玩家的回 -1
+  if(mode === 'duo') return duoSideOf(d);
+  if(mode === 'demo') return -1;
+  if(mode === 'train') return d === trainHuman() ? 0 : -1;
+  if(mode === 'net') return NET.mySlot >= 0 && drones[NET.mySlot] === d ? 0 : -1;
+  return d === player ? 0 : -1;
+}
+function tailSync(d){
+  const v = tailHuman(d), want = v >= 0 ? tailSel[v] : 0, m = d.mesh;
+  if(m.tailPick !== want){ m.tailPick = want; ledPaint(m.tailGeos, TAIL_PICK[want][1] || [m.tailDefault]); }
+}
+function tailCycle(v){
+  tailSel[v] = (tailSel[v] + 1) % TAIL_PICK.length;
+  try{ localStorage.setItem(TAIL_KEY, JSON.stringify(tailSel)); }catch(e){}
+  const text = '尾燈：' + TAIL_PICK[tailSel[v]][0];
+  if(mode === 'duo') duoMsg(v, text, '#ffffff', 1.1); else flashMsg(text, '#ffffff', 0.9);
+}
+addEventListener('keydown', e=>{
+  if(e.repeat || e.code !== 'KeyO' || state === 'menu' || menuUp()) return;
+  if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
+  tailCycle(0); if(mode === 'duo') tailCycle(1);
+});
+
+// LED 燈珠材質（2026-12-04 13:28 業主：「尾燈、環形燈沒有燈的感覺」）：正對視線的中心燒成偏白、邊緣是飽和隊色＝燈管在發光；
 //   外面只包一層貼著燈管的薄光暈（不是大片光斑）。用一般混合，亮天空背景下也看得出顏色。flow>0＝尾燈流水閃光。
-const LED_VS = 'varying vec3 vN; varying vec3 vV; varying float vU; void main(){ vU = uv.x; vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }';
-const LED_FS = 'uniform vec3 col; uniform float gain, t, flow, glow; varying vec3 vN; varying vec3 vV; varying float vU;'
+const LED_VS = 'attribute vec3 aCol; varying vec3 col; varying vec3 vN; varying vec3 vV; varying float vU; void main(){ col = aCol; vU = uv.x; vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }';
+const LED_FS = 'uniform float gain, t, flow, glow; varying vec3 col; varying vec3 vN; varying vec3 vV; varying float vU;'
   + 'void main(){ float f = clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0);'
   + ' float p = 1.0 - abs(fract(t*0.8)*2.0 - 1.0); float k = flow*max(0.0, 1.0 - abs(vU - p)/0.28);'
   + ' float b = gain*(1.0 - flow*0.22 + k*0.22);'
   + ' if(glow > 0.5){ gl_FragColor = vec4(mix(col, vec3(1.0), 0.12), pow(f, 2.6)*(0.8 + 0.2*k)*gain*gain); return; }'
   + ' vec3 c = mix(col, vec3(1.0), clamp(smoothstep(0.74, 0.99, f)*(0.9 + k) + k*0.2, 0.0, 0.95));'
   + ' gl_FragColor = vec4(c*b, 1.0); }';
-function ledMaterial(hex, glow, flow){
+function ledMaterial(glow, flow){
   return new THREE.ShaderMaterial({vertexShader:LED_VS, fragmentShader:LED_FS, transparent:glow, depthWrite:!glow, side:glow ? THREE.BackSide : THREE.FrontSide,   // 光暈只畫外殼背面：只在燈管外緣露出，不蓋住亮芯
-    uniforms:{col:{value:new THREE.Color(hex)}, gain:{value:1}, t:{value:0}, flow:{value:flow ? 1 : 0}, glow:{value:glow ? 1 : 0}}});
+    uniforms:{gain:{value:1}, t:{value:0}, flow:{value:flow ? 1 : 0}, glow:{value:glow ? 1 : 0}}});
 }
 function buildDroneMesh(teamColor, isStriker, tailHex){
   const grp = new THREE.Group();
@@ -2768,13 +2825,18 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
     m.rotation.set(Math.PI/2, 0, from); grp.add(m);              // 外緣＝DRONE_R：外觀直徑＝碰撞直徑
   };
   const ringLen = Math.PI*2 - tailSpan, ringFrom = -Math.PI/2 + tailSpan/2, tailFrom = -Math.PI/2 - tailSpan/2;
-  const neon = (hex, tube, len, from, flow)=>[false, true].map(isGlow=>{
-    const mat = ledMaterial(hex, isGlow, flow);
-    arc(mat, isGlow ? tube*1.9 : tube, len, from, DRONE_R - tube);
-    return mat;
-  });
-  const ringLeds = neon(teamLed, 0.0098, ringLen, ringFrom, false);
-  const tailLeds = neon(tailC, 0.0128, tailSpan, tailFrom, true);
+  arc(new THREE.MeshBasicMaterial({color:0x0a0c14, fog:false, toneMapped:false}), 0.0042, Math.PI*2, 0, DRONE_R - 0.012);   // 暗色燈條底板，燈珠一顆顆分得開
+  const beads = (n, len, from, r, flow)=>{
+    const mats = [], geos = [];
+    [false, true].forEach(isGlow=>{
+      const geo = ledBeadGeo(n, from, len, DRONE_R - 0.0105, isGlow ? r*1.55 : r), mat = ledMaterial(isGlow, flow);
+      const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; grp.add(m); mats.push(mat); geos.push(geo);
+    });
+    return {mats, geos};
+  };
+  const ringB = beads(isStriker ? 12 : 13, ringLen, ringFrom, 0.0102, false);
+  const tailB = beads(6, tailSpan, tailFrom, isStriker ? 0.0118 : 0.0105, true);
+  ledPaint(ringB.geos, [teamLed]); ledPaint(tailB.geos, [tailC]);
   // 機身
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.028,0.05),
     new THREE.MeshStandardMaterial({color:0xe2e2de, roughness:.55, metalness:.05}));   // S3：白色機身
@@ -2814,7 +2876,7 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   }
   grp.traverse(o=>{ if(o.isMesh) o.castShadow = true; });
   scene.add(grp);
-  return {grp, props, ringMat, ringBase:ringMat.color.clone(), ringLeds, domeCore, domeBase:domeCore.material.color.clone(), tailLeds, cage, ribbon, ribbonGeo};  // ringMat 供 Striker 得分權指示用
+  return {grp, props, ringMat, ringBase:ringMat.color.clone(), ringLeds:ringB.mats, tailGeos:tailB.geos, tailDefault:tailC, tailPick:0, domeCore, domeBase:domeCore.material.color.clone(), tailLeds:tailB.mats, cage, ribbon, ribbonGeo};  // ringMat 供 Striker 得分權指示用
 }
 
 // ---------- 無人機物理實體 ----------
@@ -3114,6 +3176,7 @@ class Drone{
     }
     this.mesh.props.forEach((p,i)=>{ p.rotation.z = this.propSpin*(i%2?1:-1); });
     this.mesh.tailLeds.forEach(m=>m.uniforms.t.value = t + this.wobblePhase);
+    tailSync(this);
     // Striker LED 與識別帶呼吸 / 得分權指示
     if(this.role==='striker'){
       // 得分權指示：環燈解鎖時全亮、未解鎖時變暗
@@ -3588,6 +3651,7 @@ function homeTick(dt){     // 開闊場地的出界自動拉回（充氣場有�
   }
 }
 function homeFrame(){      // 按鈕顯示與出界倒數文字
+  { const tb = document.getElementById('tailBtn'); if(tb) tb.style.display = state === 'play' && !menuUp() && mode !== 'duo' && mode !== 'demo' && mode !== 'race' && mode !== 'campaign' ? 'block' : 'none'; }
   const on = homeActive(), duo = on && mode === 'duo';
   [['homeBtn', on && !duo, 0], ['homeBtn0', duo, 0], ['homeBtn1', duo, 1]].forEach(([id, show, v])=>{
     const el = document.getElementById(id); if(!el) return;
@@ -3599,6 +3663,7 @@ function homeFrame(){      // 按鈕顯示與出界倒數文字
   });
 }
 ['homeBtn','homeBtn0','homeBtn1'].forEach(id=>{ const el = document.getElementById(id); el.addEventListener('click', e=>{ e.stopPropagation(); el.blur(); homeReturn(id === 'homeBtn1' ? 1 : 0); }); });
+document.getElementById('tailBtn').addEventListener('click', e=>{ e.stopPropagation(); e.currentTarget.blur(); tailCycle(0); });
 addEventListener('keydown', e=>{
   if(e.repeat || (e.code !== 'KeyB' && e.code !== 'KeyN') || !homeActive()) return;
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
@@ -4548,6 +4613,7 @@ function pollPadButtons(){   // 每幀輪詢（含暫停中），邊緣觸發
     return;
   }
   if(btn(9) && !bgDemo()){ if(state==='play') setState('pause'); else if(state==='pause') setState('play'); } // OPTIONS=暫停
+  if(btn(1) && state!=='menu') tailCycle(0);   // ○＝尾燈換色
   if(btn(3)) camNext();                  // △=切換視角
   if((btn(4) || btn(5)) && mode==='practice') homeReturn(0);     // L1／R1＝回起始區
   if(btn(8) && state!=='menu'){                        // SHARE=重賽
@@ -5463,6 +5529,7 @@ function duoPollButtons(){
     if(state==='menu') continue;
     if(btn(9)){ if(state==='play') setState('pause'); else if(state==='pause') setState('play'); }
     if(btn(3)) camNext();
+    if(btn(1)){ const v = DUO.cur.findIndex(c=>c.pad && c.pad.index === gp.index); if(v >= 0) tailCycle(v); }
     if(btn(8)) duoRestart();
     if(mode==='duo' && DUO.kind==='practice' && (btn(4) || btn(5))){ const v = DUO.cur.findIndex(c=>c.pad && c.pad.index === gp.index); if(v >= 0) homeReturn(v); }
   }
