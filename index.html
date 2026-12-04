@@ -4208,7 +4208,8 @@ fsUpdateUI();
 // ---------- 玩家輸入 ----------
 const keys = {};
 addEventListener('keydown', e=>{
-  if(e.target && e.target.tagName === 'INPUT') return;   // 在輸入框打字（飛手名字）時不觸發遊戲快捷鍵
+  // 在輸入框打字（飛手名字）時不觸發遊戲快捷鍵。音量滑桿也是 INPUT，但不能擋：點過滑桿後焦點留在上面，整個鍵盤會失靈、飛機飛不起來（2026-12-04）
+  if(e.target && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && !['range','checkbox','radio','button'].includes(e.target.type)))) return;
   if(bgDemo() && (e.code==='KeyP' || e.code==='KeyR' || e.code==='KeyM' || e.code==='KeyV')) return;   // 背景示範不吃暫停／重賽／回選單／回放
   if(REPLAY.on){ rpKey(e); return; }            // 回放中：鍵盤只控制回放
   if(e.code==='KeyV' && document.getElementById('rpBtn').style.display !== 'none'){ rpOpen(); return; }
@@ -4549,6 +4550,7 @@ const sfx = (()=>{
 })();
 (function(){   // 音量／靜音控制
   const mb = document.getElementById('audioMute'), sl = document.getElementById('audioVol'), pc = document.getElementById('audioPct');
+  ['pointerup','change'].forEach(n=>sl.addEventListener(n, ()=>sl.blur()));   // 調完音量就放掉焦點，方向鍵才不會去動滑桿
   function sync(){ const m = sfx.isMuted(); mb.classList.toggle('off', m); mb.textContent = m ? '靜音' : '音效'; sl.value = Math.round(sfx.getVolume()*100); pc.textContent = m ? '0%' : sl.value + '%'; }
   mb.addEventListener('click', e=>{ e.stopPropagation(); sfx.setMuted(!sfx.isMuted()); sync(); });
   sl.addEventListener('input', e=>{ e.stopPropagation(); sfx.setVolume(sl.value/100); if(sfx.isMuted() && +sl.value > 0) sfx.setMuted(false); sync(); });
