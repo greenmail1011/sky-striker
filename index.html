@@ -354,7 +354,15 @@
   /* ---- 選手訓練（2026-10-31）---- */
   .c-trainp{--c:120,220,255}
   #mfS2match .mfCard{width:218px}
-  #mfS1 .mfCard{width:196px;padding-left:12px;padding-right:12px}
+  #mfS1 .mfCard{width:180px;padding-left:10px;padding-right:10px}
+  .c-exp{--c:255,215,90}
+  .expOpt{margin-top:14px;font-size:14px;color:#cdd8ee;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .expOpt .gap{margin-left:18px}
+  .expOpt button,#expReset{padding:7px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dfe7f7;font-size:14px;cursor:pointer;font-family:inherit}
+  .expOpt button.sel{background:rgba(255,190,90,.22);border-color:#ffbe5a;color:#fff;font-weight:800}
+  .expStat{margin-top:12px;font-size:17px;color:#e6eeff} .expStat b{font-size:30px;color:#ffd75a;margin:0 4px;vertical-align:-3px}
+  #expReset{font-size:12px;padding:4px 12px;margin-left:8px}
+  #expCount{display:none;margin-top:4px;font-size:13px;color:#cdd8ee} #expCount b{font-size:20px;color:#ffd75a;margin:0 3px}
   #mfS1 .mfCard b{font-size:21px}
   #mfDuoOpt .rTrain,#mfDuoOpt .rTrainN{display:none}
   #menuFlow.trainM #mfDuoOpt,#menuFlow.trainM .rTrain{display:flex}
@@ -437,7 +445,7 @@
     .mfCards{gap:10px;flex-wrap:nowrap} .mfCard{width:31%;max-width:220px;min-height:0;padding:12px 8px 10px;border-radius:16px}
     .mfCard .ic{font-size:34px} .mfCard b{font-size:16px} .mfCard span{font-size:11px}
     .mfCard .tag{font-size:9px;top:7px;left:7px}
-    #mfS2match .mfCard{width:24%} #mfS1 .mfCard{width:19%;max-width:none}
+    #mfS2match .mfCard{width:24%} #mfS1 .mfCard{width:15.8%;max-width:none;padding-left:4px;padding-right:4px}
     #aiLvDesc{font-size:11.5px;padding:5px 10px} #mfDuoOpt{gap:5px} #mfDuoOpt button{padding:5px 11px;font-size:12.5px}
     .mfCard.rec::before{font-size:9px;top:8px;right:-34px}
     .mfScene{width:118px;height:78px;padding:6px 8px;border-radius:13px} .mfScene .em{font-size:24px} .mfScene b{font-size:13px} .mfScene small{display:none}
@@ -842,7 +850,8 @@
 <div class="hud" id="practiceHUD" style="display:none;top:12px;left:50%;transform:translateX(-50%);
   background:rgba(7,7,26,.85);border:1px solid #1e1e40;border-radius:14px;padding:10px 26px;
   text-align:center;font-size:14px;color:#cdd8ee;letter-spacing:1px">
-  圓環練習（由西往東 → 穿越）　<span id="pracTimeLbl">剩餘</span><b id="pracTimeEl" style="color:#ffd75a;font-size:22px;margin:0 14px 0 6px">2:00</b>穿環<b id="practiceCountEl" style="color:#7dffa9;font-size:22px;margin-left:8px">0</b>
+  <span id="pracTitle">圓環練習（由西往東 → 穿越）</span>　<span id="pracTimeLbl">剩餘</span><b id="pracTimeEl" style="color:#ffd75a;font-size:22px;margin:0 14px 0 6px">2:00</b><span id="pracUnit">穿環</span><b id="practiceCountEl" style="color:#7dffa9;font-size:22px;margin-left:8px">0</b>
+  <div id="expCount">今日體驗 <b id="expPeopleHud">0</b> 人次　今日進球 <b id="expGoalsHud">0</b> 顆</div>
 </div>
 <div class="hud" id="pracLadder" style="display:none">
   <div class="plHead"><b>即時天梯</b><span id="plSrc"></span></div>
@@ -958,12 +967,24 @@
     <div class="mfStage" id="mfS1">
       <div class="mfQ">今天想做什麼？</div>
       <div class="mfCards">
+        <button class="mfCard c-exp" data-go="exp"><div class="ic"></div><b>體驗專區</b><span>按下去直接玩<br>圓環・穿環・九宮格</span></button>
         <button class="mfCard c-train rec" data-go="train"><div class="ic"></div><b>基礎訓練</b><span>從零開始學操控<br>練習・闖關・賽道</span></button>
         <button class="mfCard c-match" data-go="match"><div class="ic"></div><b>足球比賽</b><span>跟 AI 或同學<br>來一場 3 分鐘對戰</span></button>
         <button class="mfCard c-trainp" data-mode="train"><div class="ic"></div><b>選手訓練</b><span>選攻擊手或防守手<br>對 AI 專項練習</span></button>
         <button class="mfCard c-ref soon" data-go="referee"><span class="tag">建置中</span><div class="ic"></div><b>裁判訓練</b><span>建置中・尚未開放</span></button>
         <button class="mfCard c-watch" data-go="watch"><div class="ic"></div><b>觀看示範</b><span>看 AI 怎麼踢<br>學走位與戰術</span></button>
       </div>
+    </div>
+    <div class="mfStage" id="mfS2exp">
+      <div class="mfQ">體驗專區：按一下就開始</div>
+      <div class="mfCards">
+        <button class="mfCard c-train" data-exp="ring"><div class="ic"></div><b>圓環</b><span>開闊場地<br>穿越腳架圓環</span></button>
+        <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>進充氣球場<br>穿越懸吊球門</span></button>
+        <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>九個格子<br>穿過就點亮</span></button>
+      </div>
+      <div class="expOpt">時間：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button>
+        <span class="gap">圓環人數：</span><button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
+      <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
       <div class="mfQ">基礎訓練：照順序一步一步來</div>
@@ -1377,6 +1398,10 @@ function airTube(x1,y1,z1,x2,y2,z2,hex,r=TUBE_R){
 
 // ---------- 選單圖示（2026-11-12：去 emoji 後按鈕難以辨認 → 改用單色線條 SVG，顏色跟著卡片主色，保持專業感） ----------
 const ICO_PATHS = {
+  go_exp:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  exp_ring:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',
+  exp_arena:'<path d="M3 19V9a9 5 0 0 1 18 0v10"/><circle cx="12" cy="12" r="3.5"/><path d="M3 19h18"/>',
+  exp_nine:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
   go_train:'<rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 9.5L6.5 6.5M14.5 9.5l3-3M9.5 14.5l-3 3M14.5 14.5l3 3"/><circle cx="5" cy="5" r="2.6"/><circle cx="19" cy="5" r="2.6"/><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/>',
   go_match:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.8 2.8-1.4 4.4H9.6l-1.4-4.4z"/><path d="M12 7.5V3M15.8 10.3l4.2-1.4M14.4 14.7l2.6 3.6M9.6 14.7L7 18.3M8.2 10.3L4 8.9"/>',
   go_referee:'<circle cx="9" cy="14" r="5.5"/><path d="M14.5 11H21v4h-6.2M9 11.2V8.5M9 14h.01"/>',
@@ -1471,7 +1496,7 @@ function cageFlag(x, z, letter, hex){
 //   → 比賽的選手視角：自己面前那面端網整面不畫，其餘網子淡化；其他視角、練習、賽道維持原樣。每個畫面繪製前呼叫（雙人分割兩邊各自算）。
 const NET_FADE = 0.22;
 function netView(cam){
-  const on = camMode === CAM_PILOT && state !== 'menu' && mode !== 'practice' && mode !== 'race' && !(DUO.on && DUO.kind !== 'match');
+  const on = camMode === CAM_PILOT && state !== 'menu' && (mode !== 'practice' || PRAC_KIND === 'arena') && mode !== 'race' && !(DUO.on && DUO.kind !== 'match');
   for(const list of [netObjs, cageObjs]) for(const m of list){
     const n = m.userData.net; if(!n) continue;
     m.material.opacity = n.op * (!on ? 1 : (n.endX && n.endX === Math.sign(cam.position.x)) ? 0 : NET_FADE);
@@ -2586,13 +2611,14 @@ function drawGoalBoard(ring, num, color){
 }
 function updateGoalBoards(){
   const show = mode!=='campaign' && mode!=='race';
-  const isPrac = mode==='practice' || (mode==='duo' && DUO.kind==='practice');
+  const arena = mode==='practice' && PRAC_KIND==='arena';
+  const isPrac = (mode==='practice' && !arena) || (mode==='duo' && DUO.kind==='practice');
   (isPrac ? pracRings : [ringEast, ringWest]).forEach(ring=>{
     const b = ring.board; if(!b) return;
-    b.grp.visible = show;
+    b.grp.visible = show && !(arena && ring === ringEast);
     if(!show) return;
     // 每個球門顯示「穿過這個框」的次數：西框(紅)＝紅隊進球、東框(藍)＝藍隊進球；練習模式＝這個框的穿越次數
-    const num = (mode==='practice' || (mode==='duo' && DUO.kind==='practice')) ? (ring.passes||0) : (ring===ringWest ? score.red.g : score.blue.g);
+    const num = isPrac ? (ring.passes||0) : arena ? (ring===ringWest ? practiceCount : 0) : (ring===ringWest ? score.red.g : score.blue.g);
     const blinkOff = ringPulse && ringPulse.ring===ring && ringPulse.t<1.4 && Math.sin(ringPulse.t*14) < 0;
     const key = num + '|' + blinkOff;
     if(key !== b.key){ b.key = key; drawGoalBoard(ring, num, blinkOff ? '#3a0a0a' : '#ff2a1a'); }
@@ -3338,6 +3364,92 @@ function pracLayout(duo){
   });
 }
 let pracRings = [];
+// ---------- 體驗專區（2026-12-04 業主：「專門體驗專區，按下去有幾個分類：圓環、充氣場穿環、九宮格」「上面有來賓數量、進球數量」） ----------
+//   ring＝原本的靶場圓環；arena＝充氣球場裡穿紅隊球門（−x 方向，回己方半場後可再穿）；nine＝靶場九宮格（穿過的格子點亮，九格全亮完成）
+let PRAC_KIND = 'ring';
+const EXP = { on:false, counted:false, t:0, prevField:null };
+const EXP_KEY = 'hsinchuDroneExpDayV1';
+const expToday = () => new Date().toLocaleDateString('sv-SE');
+function expStat(){ try{ const o = JSON.parse(localStorage.getItem(EXP_KEY)); if(o && o.d === expToday()) return o; }catch(e){} return {d:expToday(), people:0, goals:0}; }
+function expAdd(people, goals){
+  const o = expStat(); o.people += people; o.goals += goals;
+  try{ localStorage.setItem(EXP_KEY, JSON.stringify(o)); }catch(e){}
+  expShow(o);
+}
+function expShow(o){ o = o || expStat(); [['expPeople',o.people],['expGoals',o.goals],['expPeopleHud',o.people],['expGoalsHud',o.goals]].forEach(([id,v])=>{ const el = document.getElementById(id); if(el) el.textContent = v; }); }
+function expTick(dt, n){ if(EXP.on && !EXP.counted){ EXP.t += dt; if(EXP.t > 5){ EXP.counted = true; expAdd(n, 0); } } }   // 飛超過 5 秒才算一位（連按重來不灌水）
+const ARENA_LINE_X = 0;
+const NINE = { c:0.55, y0:0.75, x:0, bar:0.022 };
+const NINE_AIM = { x:NINE.x, y:NINE.y0 + NINE.c*3 - RING.Ro };    // 選手視角要把整面板子的頂端留在畫面內
+let nineGrp = null, nineCells = [];
+function nineTex(n, lit){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  if(lit){ g.fillStyle = 'rgba(40,235,120,.78)'; g.fillRect(0,0,128,128); }
+  g.font = '900 74px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = lit ? '#ffffff' : 'rgba(255,255,255,.55)'; g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 6;
+  g.strokeText(n, 64, 68); g.fillText(n, 64, 68);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function nineBuild(){
+  if(nineGrp) return;
+  nineGrp = new THREE.Group();
+  const C = NINE.c, W = C*3, mat = new THREE.MeshStandardMaterial({color:0xffc21a, roughness:.5, metalness:.2});
+  const bar = (w,h,d,x,y,z)=>{ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); nineGrp.add(m); };
+  for(let i=0;i<=3;i++){
+    bar(.05, .05, W+.05, NINE.x, NINE.y0 + i*C, 0);
+    bar(.05, W+.05, .05, NINE.x, NINE.y0 + W/2, -W/2 + i*C);
+  }
+  [-W/2, W/2].forEach(z=>{ bar(.06, NINE.y0, .06, NINE.x, NINE.y0/2, z); bar(.7, .04, .08, NINE.x, .02, z); });
+  for(let r=0;r<3;r++) for(let k=0;k<3;k++){     // 1～9：由上到下、由飛手的左到右（朝 +x 看，右手邊是 +z）
+    const n = r*3 + k + 1, off = nineTex(n,false), on = nineTex(n,true);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(C-.06, C-.06), new THREE.MeshBasicMaterial({map:off, transparent:true, depthWrite:false, side:THREE.DoubleSide, toneMapped:false, fog:false}));
+    m.position.set(NINE.x, NINE.y0 + (2-r+.5)*C, (k-1)*C); m.rotation.y = -Math.PI/2; m.renderOrder = 20;   // 要畫在場景的雲層之後，下面兩排才不會被雲蓋掉
+    nineGrp.add(m); nineCells.push({m, off, on, lit:false, r, k});
+  }
+  nineGrp.visible = false; scene.add(nineGrp);
+}
+function nineReset(){ nineCells.forEach(c=>{ c.lit = false; c.m.material.map = c.off; }); }
+function collideNine(d){     // 框條碰撞：貼近板面時，離最近的框條太近就彈開
+  const dx = d.pos.x - NINE.x, lim = DRONE_R + NINE.bar;
+  if(Math.abs(dx) >= lim) return;
+  const C = NINE.c, W = C*3, ly = d.pos.y - NINE.y0, lz = d.pos.z + W/2;
+  if(ly < -lim || ly > W + lim || lz < -lim || lz > W + lim) return;
+  const near = v => { const q = clamp(Math.round(v/C), 0, 3)*C; return v - q; };
+  const ey = near(ly), ez = near(lz), useY = Math.abs(ey) < Math.abs(ez), e = useY ? ey : ez;
+  const dist = Math.hypot(dx, e);
+  if(dist >= lim || dist < 1e-5) return;
+  const nx = dx/dist, ne = e/dist, push = lim - dist;
+  d.pos.x += nx*push; if(useY) d.pos.y += ne*push; else d.pos.z += ne*push;
+  const vn = d.vel.x*nx + (useY ? d.vel.y : d.vel.z)*ne;
+  if(vn < 0){ d.vel.x -= 1.45*vn*nx; if(useY) d.vel.y -= 1.45*vn*ne; else d.vel.z -= 1.45*vn*ne; }
+}
+const NINE_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function checkNinePass(){
+  const d = player, a = d.prevX - NINE.x, b = d.pos.x - NINE.x;
+  d.prevX = d.pos.x;
+  if(a*b >= 0 && !(a < 0 && b === 0)) return;
+  const C = NINE.c, k = Math.floor((d.pos.z + C*1.5)/C), up = Math.floor((d.pos.y - NINE.y0)/C);
+  if(k < 0 || k > 2 || up < 0 || up > 2) return;          // 從板子外面繞過去
+  if(b <= a) return;                                      // 穿回來（回到起飛區）不計分、也不扣
+  if(pracNeedReturn){ flashMsg('先退回黃線後方再穿越', '#ffb454', 1.0); return; }
+  pracNeedReturn = true;
+  const i = (2-up)*3 + k, c = nineCells[i];
+  if(c.lit){ flashMsg(c.r*3+c.k+1 + ' 號已經亮了，換一格', '#ffb454', 1.1); return; }
+  const before = NINE_LINES.filter(L=>L.every(j=>nineCells[j].lit)).length;
+  c.lit = true; c.m.material.map = c.on; practiceCount++;
+  const lines = NINE_LINES.filter(L=>L.every(j=>nineCells[j].lit)).length;
+  flashMsg(lines > before ? '連成一線！' : '✓ 點亮 ' + (i+1) + ' 號', lines > before ? '#ffd75a' : '#7dffa9', 1.3);
+  sfx.goal(); if(EXP.on) expAdd(0, 1);
+  updatePracticeHUD();
+  if(practiceCount >= 9) pracFinish();
+}
+function pracKindSetup(){     // HUD 文字
+  const k = PRAC_KIND;
+  document.getElementById('pracTitle').textContent = k === 'nine' ? '九宮格（由前往後穿越）' : k === 'arena' ? '充氣場穿環（穿越前方球門）' : '圓環練習（由西往東 → 穿越）';
+  document.getElementById('pracUnit').textContent = k === 'nine' ? '點亮' : '穿環';
+  document.getElementById('pracReturn').textContent = k === 'arena' ? '回到半場線後方，再穿一次' : '回半場（黃線後方）';
+  document.getElementById('expCount').style.display = EXP.on ? 'block' : 'none';
+}
 // 圓環腳架：中央立桿（接在圓環正下方）＋三支向外張開的支腳，腳尖落地（群組原點在圓環中心，地面在 -ringY）
 function pracStand(ringY){
   const g = new THREE.Group();
@@ -3411,44 +3523,56 @@ function pracFinish(){
   if(DUO.on && DUO.kind === 'practice'){ duoPracFinish(); return; }
   pracEnded = true; setState('over');
   let best = 0, rec = false; const k = String(PRAC_TIME);
-  try{ const o = JSON.parse(localStorage.getItem(PRAC_BEST_KEY) || '{}') || {}; best = o[k] | 0; if(practiceCount > best){ best = practiceCount; rec = true; o[k] = best; localStorage.setItem(PRAC_BEST_KEY, JSON.stringify(o)); } }catch(e){}
-  document.getElementById('prBig').innerHTML = practiceCount + '<small>顆</small>';
-  document.getElementById('prSub').textContent = '練習時間 ' + pracFmt(PRAC_TIME) + '　' + (rec && practiceCount > 0 ? '新紀錄！' : '最佳 ' + best + ' 顆');
+  try{ const k3 = PRAC_KIND === 'ring' ? k : PRAC_KIND + k; const o = JSON.parse(localStorage.getItem(PRAC_BEST_KEY) || '{}') || {}; best = o[k3] | 0; if(practiceCount > best){ best = practiceCount; rec = true; o[k3] = best; localStorage.setItem(PRAC_BEST_KEY, JSON.stringify(o)); } }catch(e){}
+  const nine = PRAC_KIND === 'nine', unit = nine ? '格' : '顆', k2 = PRAC_KIND === 'ring' ? k : PRAC_KIND + k;
+  const done = nine && practiceCount >= 9, used = PRAC_TIME > 0 ? PRAC_TIME - pracTimeLeft : pracElapsed;
+  document.querySelector('#pracResult h3').textContent = done ? '九宮格全部點亮！' : '時間到！';
+  document.getElementById('prBig').innerHTML = practiceCount + '<small>' + unit + '</small>';
+  document.getElementById('prSub').textContent = done ? '用時 ' + used.toFixed(1) + ' 秒' : '練習時間 ' + pracFmt(PRAC_TIME) + '　' + (rec && practiceCount > 0 ? '新紀錄！' : '最佳 ' + best + ' ' + unit);
+  document.getElementById('prLadderBtn').style.display = PRAC_KIND === 'ring' ? '' : 'none';
   sfx.goal();
   pladSummary();
   { const lt = document.getElementById('prLadder'); lt.textContent = '';
-    if(PRAC_TIME > 0 && practiceCount > 0) ladderSubmitScore('practice', 'prac' + PRAC_TIME, 0, practiceCount, x=>{ lt.textContent = '圓環練習 ' + pracFmt(PRAC_TIME) + '　' + x; });
+    if(PRAC_KIND !== 'ring') ;
+    else if(PRAC_TIME > 0 && practiceCount > 0) ladderSubmitScore('practice', 'prac' + PRAC_TIME, 0, practiceCount, x=>{ lt.textContent = '圓環練習 ' + pracFmt(PRAC_TIME) + '　' + x; });
     else if(PRAC_TIME <= 0) lt.textContent = '不限時不計入天梯（選 30 秒～5 分鐘才會上榜）'; }
   document.getElementById('pracResult').style.display = 'flex'; document.getElementById('pracReturn').style.display = 'none';
 }
 function checkPracticePass(dt){
   const d = player;
   const rb = document.getElementById('pracReturn');
-  if(pracNeedReturn && d.pos.x < PRAC_HALF_X){ pracNeedReturn = false; flashMsg('回到半場，可以再穿一次', '#7dffa9', 0.9); }
+  const arena = PRAC_KIND === 'arena';
+  if(pracNeedReturn && (arena ? d.pos.x > ARENA_LINE_X : d.pos.x < PRAC_HALF_X)){ pracNeedReturn = false; flashMsg('回到半場，可以再穿一次', '#7dffa9', 0.9); }
   if(rb) rb.style.display = (pracNeedReturn && state==='play') ? 'block' : 'none';
-  pracRings.slice(0,1).forEach((ring, i)=>{
+  if(PRAC_KIND === 'nine'){ checkNinePass(); return; }
+  (arena ? [ringWest] : pracRings.slice(0,1)).forEach((ring, i)=>{
     practiceCooldown[i] = Math.max(0, practiceCooldown[i] - dt);
     if(practiceCooldown[i] > 0) return;
-    const dir = pracPassDir(d, ring);
+    const dir = pracPassDir(d, ring) * (arena ? -1 : 1);
     if(!dir) return;
     practiceCooldown[i] = 0.6;   // 短冷卻，避免貼著框平面晃動時重複計數
-    if(dir < 0){ flashMsg('方向相反，請由西往東（→）穿越', '#ffb454', 1.0); return; }
-    if(pracNeedReturn){ flashMsg('先退回半場（黃線後方）再穿越', '#ffb454', 1.0); return; }
+    if(dir < 0){ flashMsg(arena ? '方向相反，要從自己半場往球門穿' : '方向相反，請由西往東（→）穿越', '#ffb454', 1.0); return; }
+    if(pracNeedReturn){ flashMsg(arena ? '先退回自己半場再穿越' : '先退回半場（黃線後方）再穿越', '#ffb454', 1.0); return; }
     pracNeedReturn = true;
     practiceCount++;
     ring.passes = (ring.passes||0) + 1;
     flashMsg('✓ 穿越成功！第 ' + practiceCount + ' 次', '#7dffa9', 1.1);
-    sfx.goal();
+    sfx.goal(); if(EXP.on) expAdd(0, 1);
     ringPulse = {ring, t:0};
     updatePracticeHUD();
-    pladUpdate(practiceCount);
+    if(!arena) pladUpdate(practiceCount);
   });
 }
 function restartPractice(){
   ringSwingReset();
   drones.forEach((d,i)=>{ d.reset(); setDroneVisible(d, i===0); });   // 只留玩家機，其餘 5 台隱藏、不參與模擬
-  pracPlace(player, 0);
+  if(PRAC_KIND === 'arena'){ player.pos.z = 0; player.prevX = player.pos.x; }      // 充氣場：從自己半場的起飛位置出發
+  else pracPlace(player, 0);
   pracLayout(false);
+  if(PRAC_KIND !== 'ring') pracRings.forEach(r=>r.grp.visible = false);
+  ringEast.grp.visible = PRAC_KIND !== 'arena' && ringEast.grp.visible;      // 充氣場穿環：只留要穿的那個球門（自己頭上那個不畫，孩子才不會穿錯）
+  if(nineGrp){ nineGrp.visible = PRAC_KIND === 'nine'; nineReset(); }
+  EXP.counted = false; EXP.t = 0;
   practiceCount = 0; practiceCooldown = [0,0,0,0]; pracNeedReturn = false;
   pracRings.forEach(r=>r.passes = 0);
   pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
@@ -3457,23 +3581,28 @@ function restartPractice(){
   pladReset();
   setState('play');
 }
-function startPractice(){
+function startPractice(kind){
+  const fromExp = typeof kind === 'string';
   if(NET.connected) netTeardown();          // 若切自連線模式，順便離開連線房間
   document.getElementById('netPanel').style.display = 'none';
   mode = 'practice';
   campExitCleanup();                        // 若剛才在闖關模式，清掉關卡道具與闖關 HUD
-  pracOpen();                               // 靶場：藏起比賽場、排圓環
+  EXP.on = fromExp; PRAC_KIND = fromExp ? kind : 'ring';
+  if(PRAC_KIND === 'nine') nineBuild();
+  if(PRAC_KIND === 'arena'){ EXP.prevField = fieldStyle; setFieldStyle('inflatable'); }
+  else pracOpen();                          // 靶場：藏起比賽場、排圓環
   document.getElementById('campPanel').style.display = 'none';
   document.getElementById('campMapPanel').style.display = 'none';
   document.getElementById('overlay').style.display = 'none';
   sfx.init();
   camMode = camHome();
+  pracKindSetup(); expShow();
   document.querySelector('#telemetry b').textContent = '你的 Striker（練習）';
   document.getElementById('scoreboard').style.display = 'none';
   document.getElementById('practiceHUD').style.display = 'block';
   restartPractice();
 }
-document.getElementById('btnPractice').addEventListener('click', startPractice);
+document.getElementById('btnPractice').addEventListener('click', ()=>startPractice());
 document.getElementById('prAgain').addEventListener('click', ()=>{ if(DUO.on && DUO.kind === 'practice') duoPracReset(); else restartPractice(); });
 document.getElementById('prMenu').addEventListener('click', ()=>dispatchEvent(new KeyboardEvent('keydown', {code:'KeyM'})));
 
@@ -4604,7 +4733,7 @@ function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2])
 // 2026-12-04 業主：「遠的時候視角靠近更快一些，讓孩子不要太有挫折，要有成就感」→ 飛越遠，鏡頭拉近越多（最窄約 30°）、跟得更快；練習時目標圓環整個留在畫面內
 const VIEW_EYE = { zoomFrom:3.6, zoomRate:9, minFov:28, ringNdc:0.74, y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
 function pilotView(d, v){
-  const duoP = DUO.on && DUO.kind === 'practice', prac = mode === 'practice' || duoP;
+  const duoP = DUO.on && DUO.kind === 'practice', prac = (mode === 'practice' && PRAC_KIND !== 'arena') || duoP;   // 充氣場穿環＝跟比賽一樣的選手視角
   const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] : 0;   // 雙人練習：各自站在自己那個環的後方
   const side = prac ? -1 : (d.team === 'red' ? 1 : -1);           // 紅隊選手區在 +x 端、藍隊在 −x 端
   const yaw0 = -side*Math.PI/2;                                   // 正對場中央的方向
@@ -4627,7 +4756,7 @@ function pilotView(d, v){
     // 半場線一定要在畫面內（2026-12-04 業主）：地上 x=0 那條線在畫面中的高度不低於 −LINE_NDC（避開下方搖桿與數據列）→ 抬頭角有上限
     const lineAng = -Math.atan2(eye.y, Math.abs(eye.x) / Math.max(0.5, -side*Math.sin(y2)));
     const pMax = h => lineAng + Math.atan(VIEW_EYE.lineNdc*Math.tan(h));
-    const ring = prac && pracRings[0] ? pracRings[0] : null;                               // 練習的目標圓環頂端也要在畫面內（上方比分列之下）
+    const ring = prac ? (!duoP && PRAC_KIND === 'nine' ? NINE_AIM : pracRings[0] || null) : null;                               // 練習的目標圓環頂端也要在畫面內（上方比分列之下）
     const tPitch = ring ? Math.atan2(ring.y + RING.Ro - eye.y, Math.abs(eye.x - ring.x)) : -9;
     const pLow = h => Math.max(dPitch - h*0.76, tPitch - Math.atan(VIEW_EYE.ringNdc*Math.tan(h)));
     const fits = h => pLow(h) <= pMax(h);                                                  // 飛機、圓環、半場線能同時入鏡
@@ -5238,8 +5367,9 @@ function duoCleanup(){
   [0,1].forEach(v=>{ const m = document.getElementById('duoM'+v); if(m) m.style.opacity = 0; });
 }
 // ---- 雙人圓環練習（2026-10-21，業主：「圓環練習也可以分兩人」）----
-function duoStartPractice(){
+function duoStartPractice(fromExp){
   startPractice();                        // 共用單人練習的進場流程（藏計分板、清闖關、開音效…）
+  EXP.on = fromExp; EXP.counted = false; EXP.t = 0; expShow();
   mode = 'duo'; DUO.kind = 'practice'; DUO.on = true;
   document.getElementById('practiceHUD').style.display = 'none';   // 計數改在左右兩邊各自的面板
   document.body.classList.add('duo', 'duoPrac');
@@ -5303,7 +5433,7 @@ function duoCheckPracticePass(dt){
     if(dir < 0){ duoMsg(v, '方向相反，請由西往東（→）穿越', '#ffb454', 1.0); return; }
     if(DUO.pracNeed[v]){ duoMsg(v, '先退回半場（黃線後方）再穿越', '#ffb454', 1.0); return; }
     DUO.pracNeed[v] = true;
-    const n = ++DUO.pracCnt[v];
+    const n = ++DUO.pracCnt[v]; if(EXP.on) expAdd(0, 1);
     ring.passes = (ring.passes||0) + 1;
     const passed = PLAD.rows.filter(r=>r.kind === 'player' && r.c === n - 1).map(r=>r.n);
     if(n > DUO.pracCnt[1-v] && DUO.pracLead !== v){
@@ -5988,7 +6118,7 @@ const MF_SCENE_BG = {
   orbit:'radial-gradient(circle at 75% 85%,#3f7fd8 0 22%,#0a1a3a 23%,#000 70%)',
 };
 document.querySelectorAll('#menuFlow .mfCard').forEach(b=>{
-  const k = b.dataset.go ? 'go_' + b.dataset.go : 'mode_' + b.dataset.mode, ic = b.querySelector('.ic');
+  const k = b.dataset.go ? 'go_' + b.dataset.go : b.dataset.exp ? 'exp_' + b.dataset.exp : 'mode_' + b.dataset.mode, ic = b.querySelector('.ic');
   if(ic) ic.innerHTML = ico(k);
 });
 { const rh = document.querySelector('#rotateHint .ic'); if(rh) rh.innerHTML = ico('phone'); }
@@ -6050,12 +6180,37 @@ document.querySelectorAll('#menuFlow [data-go]').forEach(b=>b.addEventListener('
   if(g === 'referee'){ mfSoon('裁判訓練建置中，尚未開放'); return; }   // 裁判訓練先不開放（情境題程式 refOpen 保留，之後把這行改回 refOpen() 即可）
   MF.from = g;
   if(g === 'watch'){ MF.mode = 'demo'; mfShow('3'); }
-  else { MF.mode = null; mfShow('2' + g); }
+  else { MF.mode = null; mfShow('2' + g); if(g === 'exp') expOptSync(); }
 }));
 document.querySelectorAll('#menuFlow [data-mode]').forEach(b=>b.addEventListener('click', e=>{
   e.stopPropagation();
   if(b.closest('#mfS1')) MF.from = null;                 // 從主選單直接進入的項目（選手訓練）：上一步回主選單
   mfPickMode(b.dataset.mode);
+}));
+function expOptSync(){
+  document.querySelectorAll('.expOpt [data-et]').forEach(b=>b.classList.toggle('sel', +b.dataset.et === PRAC_TIME));
+  document.querySelectorAll('.expOpt [data-ep]').forEach(b=>b.classList.toggle('sel', (+b.dataset.ep === 1) === !!DUO.pracDuo));
+  expShow();
+}
+document.querySelectorAll('.expOpt button').forEach(b=>b.addEventListener('click', e=>{
+  e.stopPropagation();
+  if(b.dataset.et){ PRAC_TIME = +b.dataset.et; try{ localStorage.setItem(PRAC_TIME_KEY, b.dataset.et); }catch(err){} }
+  else { DUO.pracDuo = b.dataset.ep === '1'; duoSaveOpt(); }
+  expOptSync();
+}));
+document.getElementById('expReset').addEventListener('click', e=>{
+  e.stopPropagation();
+  const bt = e.currentTarget;      // 二次點擊確認（不用 confirm()，避免跳出全螢幕）
+  if(!bt.dataset.arm){ bt.dataset.arm = '1'; bt.textContent = '再按一次歸零'; setTimeout(()=>{ delete bt.dataset.arm; bt.textContent = '歸零'; }, 2500); return; }
+  delete bt.dataset.arm; bt.textContent = '歸零';
+  try{ localStorage.removeItem(EXP_KEY); }catch(err){} expShow();
+});
+document.querySelectorAll('#menuFlow [data-exp]').forEach(b=>b.addEventListener('click', e=>{
+  e.stopPropagation();
+  const k = b.dataset.exp;
+  MF.mode = null; MF.from = null; MF.stage = '2exp';       // 按 M 回到體驗專區
+  if(k !== 'arena' && curScene !== 'sky') setScene('sky');
+  if(k === 'ring' && DUO.pracDuo) duoStartPractice(true); else startPractice(k);
 }));
 document.getElementById('mfGo').addEventListener('click', e=>{
   e.stopPropagation();
@@ -6079,7 +6234,7 @@ document.getElementById('mfBack').addEventListener('click', e=>{
     mf.style.display = mr.style.display === 'none' ? 'none' : '';
     if(shown && wasShown !== true){                       // 回到選單：按 M 回來的還原到原本那一步，其他情況從第 1 步開始
       const rs = MF.resume; MF.resume = null;
-      if(rs){ MF.mode = rs.mode; MF.from = rs.from; mfShow(rs.stage); } else mfShow('1');
+      if(rs){ MF.mode = rs.mode; MF.from = rs.from; mfShow(rs.stage); if(rs.stage === '2exp') expOptSync(); } else mfShow('1');
     }
     wasShown = shown;
   };
@@ -6497,6 +6652,8 @@ function campRestart(){ if(campLevel){ document.getElementById('campResult').sty
                                        campBuildLevel(); setState('play'); } }
 // 離開闖關模式時的還原（其餘 5 台機恢復顯示、場上道具清掉、HUD 切回去）
 function campExitCleanup(){
+  if(nineGrp) nineGrp.visible = false;
+  if(EXP.prevField){ setFieldStyle(EXP.prevField); EXP.prevField = null; ringEast.grp.visible = true; }
   raceExitCleanup();                        // 飛行賽道也一起清（還原場地、邊界、HUD）；不在賽道時什麼都不做
   campClearScene();
   campLevel = null; campTasks = []; campMarkers = []; campPoles = [];
@@ -7587,7 +7744,7 @@ function pladSummary(){
 }
 function pladFrame(){
   const el = document.getElementById('pracLadder');
-  const show = mode==='practice' && !DUO.on && (state==='play' || state==='pause') && !menuUp();
+  const show = mode==='practice' && PRAC_KIND==='ring' && !DUO.on && (state==='play' || state==='pause') && !menuUp();
   const v = show ? 'block' : 'none';
   if(el.style.display !== v){ el.style.display = v; if(!show) document.getElementById('plPass').classList.remove('show'); }
 }
@@ -9422,18 +9579,21 @@ function loop(){
     acc += dt;
     while(acc >= H && state === 'play'){
       DUO.sides.forEach(s=>{ s.d.step(H); pracRings.forEach(r=>collideRing(s.d, r)); });
-      duoCheckPracticePass(H);
+      duoCheckPracticePass(H); expTick(H, 2);
       acc -= H;
     }
   }else if(mode==='practice' && state==='play'){
     // ---- 圓環練習：只有玩家機和一個電子環；可設定倒數時間 ----
     practiceTick(dt);
+    expTick(dt, 1);
     readPlayerInput();
     acc += dt;
     while(acc >= H){
       player.step(H);
-      collideRing(player, pracRings[0]);
+      if(PRAC_KIND === 'nine') collideNine(player);
+      else collideRing(player, PRAC_KIND === 'arena' ? ringWest : pracRings[0]);
       checkPracticePass(H);
+      if(state !== 'play') break;
       acc -= H;
     }
   }else if(mode==='campaign' && state==='play'){
