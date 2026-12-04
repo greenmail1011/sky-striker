@@ -843,6 +843,7 @@
 <button class="hud" id="rpBtn" style="display:none">回放</button>
 <button class="hud homeBtn" id="homeBtn" style="display:none;left:10px;top:98px">回起始區</button>
 <button class="hud homeBtn" id="tailBtn" style="display:none;left:10px;top:150px;font-size:14px;padding:7px 14px">尾燈顏色（O）</button>
+<button class="hud homeBtn" id="ringBtn" style="display:none;left:10px;top:196px;font-size:14px;padding:7px 14px">環燈 紅／藍／關（U）</button>
 <button class="hud homeBtn" id="homeBtn0" style="display:none;left:25%;top:118px;transform:translateX(-50%)">回起始區</button>
 <button class="hud homeBtn" id="homeBtn1" style="display:none;left:75%;top:118px;transform:translateX(-50%)">回起始區</button>
 <button class="hud" id="btnBackPage" style="display:none" title="回上一頁（M）">‹ 回上一頁</button>
@@ -2775,10 +2776,12 @@ function ledPaint(geos, hexes){      // hexes：一個顏色＝整圈同色；�
 }
 // 尾燈換色（2026-12-04 13:46 業主：「環形燈必須是一顆顆的 LED，尾燈 6 顆的顏色按 O 可以換七彩」）
 //   O 鍵／搖桿 ○ 鍵／畫面按鈕輪流：原色 → 紅橙黃綠藍靛紫 → 七彩 → 原色；只改自己操控的那台，記在這台裝置
-const TAIL_PICK = [['原色',null],['紅',[0xff1020]],['橙',[0xff7a00]],['黃',[0xffdd00]],['綠',[0x10e04a]],['藍',[0x1478ff]],['靛',[0x4430e0]],['紫',[0xc020ff]],
-  ['七彩',[0xff1020,0xff7a00,0xffdd00,0x10e04a,0x1478ff,0xc020ff]]];
-const TAIL_KEY = 'hsinchuDroneTailPickV1';
-const tailSel = [0,0];
+// 2026-12-04 13:57 業主補充：「七彩是指尾燈 6 顆同時相同顏色，能切換七種顏色；環形燈只有紅燈、藍燈、無開燈三種」
+//   tailSel：-1＝原本的尾燈色（還沒按過），0～6＝紅橙黃綠藍靛紫。ringSel：-1＝隊色，0 紅、1 藍、2 關（不記到下次開網頁）
+const TAIL_PICK = [['紅',0xff1020],['橙',0xff7a00],['黃',0xffdd00],['綠',0x10e04a],['藍',0x1478ff],['靛',0x4430e0],['紫',0xc020ff]];
+const TAIL_KEY = 'hsinchuDroneTailPickV2';
+const tailSel = [-1,-1], ringSel = [-1,-1];
+const RING_PICK = [['紅燈',0xff0a1e],['藍燈',0x0a55ff],['關燈',null]];
 try{ const a = JSON.parse(localStorage.getItem(TAIL_KEY)); if(Array.isArray(a)) a.slice(0,2).forEach((v,i)=>{ if(TAIL_PICK[v]) tailSel[i] = v|0; }); }catch(e){}
 function tailHuman(d){      // 這台是哪位玩家操控的（0／1），不是玩家的回 -1
   if(mode === 'duo') return duoSideOf(d);
@@ -2788,19 +2791,35 @@ function tailHuman(d){      // 這台是哪位玩家操控的（0／1），不�
   return d === player ? 0 : -1;
 }
 function tailSync(d){
-  const v = tailHuman(d), want = v >= 0 ? tailSel[v] : 0, m = d.mesh;
-  if(m.tailPick !== want){ m.tailPick = want; ledPaint(m.tailGeos, TAIL_PICK[want][1] || [m.tailDefault]); }
+  const v = tailHuman(d), want = v >= 0 ? tailSel[v] : -1, m = d.mesh;
+  if(m.tailPick !== want){ m.tailPick = want; ledPaint(m.tailGeos, [want < 0 ? m.tailDefault : TAIL_PICK[want][1]]); }
+  const r = v >= 0 ? ringSel[v] : -1;
+  if(m.ringPick !== r){
+    m.ringPick = r;
+    const off = r === 2;
+    m.ringMeshes.forEach(x=>x.visible = !off); m.ringOff.visible = off;
+    if(!off) ledPaint(m.ringGeos, [r < 0 ? m.ringDefault : RING_PICK[r][1]]);
+  }
+}
+function ringCycle(v){
+  const d = mode === 'duo' ? DUO.sides[v].d : mode === 'train' ? trainHuman() : mode === 'net' ? drones[NET.mySlot] : player;
+  if(!d) return;
+  const now = ringSel[v] >= 0 ? ringSel[v] : (d.team === 'red' ? 0 : 1);
+  ringSel[v] = (now + 1) % RING_PICK.length;
+  const text = '環燈：' + RING_PICK[ringSel[v]][0];
+  if(mode === 'duo') duoMsg(v, text, '#ffffff', 1.1); else flashMsg(text, '#ffffff', 0.9);
 }
 function tailCycle(v){
-  tailSel[v] = (tailSel[v] + 1) % TAIL_PICK.length;
+  tailSel[v] = (tailSel[v] + 1) % TAIL_PICK.length;     // 第一次按＝紅，之後橙黃綠藍靛紫循環
   try{ localStorage.setItem(TAIL_KEY, JSON.stringify(tailSel)); }catch(e){}
   const text = '尾燈：' + TAIL_PICK[tailSel[v]][0];
   if(mode === 'duo') duoMsg(v, text, '#ffffff', 1.1); else flashMsg(text, '#ffffff', 0.9);
 }
 addEventListener('keydown', e=>{
-  if(e.repeat || e.code !== 'KeyO' || state === 'menu' || menuUp()) return;
+  if(e.repeat || (e.code !== 'KeyO' && e.code !== 'KeyU') || state === 'menu' || menuUp()) return;
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
-  tailCycle(0); if(mode === 'duo') tailCycle(1);
+  const f = e.code === 'KeyU' ? ringCycle : tailCycle;
+  f(0); if(mode === 'duo') f(1);
 });
 
 // LED 燈珠材質（2026-12-04 13:28 業主：「尾燈、環形燈沒有燈的感覺」）：正對視線的中心燒成偏白、邊緣是飽和隊色＝燈管在發光；
@@ -2839,16 +2858,18 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   const ringLen = Math.PI*2 - tailSpan, ringFrom = -Math.PI/2 + tailSpan/2, tailFrom = -Math.PI/2 - tailSpan/2;
   arc(new THREE.MeshBasicMaterial({color:0x0a0c14, fog:false, toneMapped:false}), 0.0042, Math.PI*2, 0, DRONE_R - 0.012);   // 暗色燈條底板，燈珠一顆顆分得開
   const beads = (n, len, from, r, flow)=>{
-    const mats = [], geos = [];
+    const mats = [], geos = [], meshes = [];
     [false, true].forEach(isGlow=>{
       const geo = ledBeadGeo(n, from, len, DRONE_R - 0.0105, isGlow ? r*1.55 : r), mat = ledMaterial(isGlow, flow);
-      const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; grp.add(m); mats.push(mat); geos.push(geo);
+      const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; grp.add(m); mats.push(mat); geos.push(geo); meshes.push(m);
     });
-    return {mats, geos};
+    return {mats, geos, meshes};
   };
   const ringB = beads(isStriker ? 12 : 13, ringLen, ringFrom, 0.0102, false);
   const tailB = beads(6, tailSpan, tailFrom, isStriker ? 0.0118 : 0.0105, true);
   ledPaint(ringB.geos, [teamLed]); ledPaint(tailB.geos, [tailC]);
+  const ringOff = new THREE.Mesh(ringB.geos[0], new THREE.MeshBasicMaterial({color:0x14161f, fog:false}));   // 關燈：看得到沒亮的燈珠
+  ringOff.frustumCulled = false; ringOff.visible = false; grp.add(ringOff);
   // 機身
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.028,0.05),
     new THREE.MeshStandardMaterial({color:0xe2e2de, roughness:.55, metalness:.05}));   // S3：白色機身
@@ -2888,7 +2909,7 @@ function buildDroneMesh(teamColor, isStriker, tailHex){
   }
   grp.traverse(o=>{ if(o.isMesh) o.castShadow = true; });
   scene.add(grp);
-  return {grp, props, ringMat, ringBase:ringMat.color.clone(), ringLeds:ringB.mats, tailGeos:tailB.geos, tailDefault:tailC, tailPick:0, domeCore, domeBase:domeCore.material.color.clone(), tailLeds:tailB.mats, cage, ribbon, ribbonGeo};  // ringMat 供 Striker 得分權指示用
+  return {grp, props, ringMat, ringBase:ringMat.color.clone(), ringLeds:ringB.mats, ringGeos:ringB.geos, ringMeshes:ringB.meshes, ringOff, ringDefault:teamLed, ringPick:-1, tailGeos:tailB.geos, tailDefault:tailC, tailPick:-1, domeCore, domeBase:domeCore.material.color.clone(), tailLeds:tailB.mats, cage, ribbon, ribbonGeo};  // ringMat 供 Striker 得分權指示用
 }
 
 // ---------- 無人機物理實體 ----------
@@ -3700,7 +3721,7 @@ function homeTick(dt){     // 開闊場地的出界自動拉回（充氣場有�
   }
 }
 function homeFrame(){      // 按鈕顯示與出界倒數文字
-  { const tb = document.getElementById('tailBtn'); if(tb) tb.style.display = state === 'play' && !menuUp() && mode !== 'duo' && mode !== 'demo' && mode !== 'race' && mode !== 'campaign' ? 'block' : 'none'; }
+  ['tailBtn','ringBtn'].forEach(id=>{ const tb = document.getElementById(id); if(tb) tb.style.display = state === 'play' && !menuUp() && mode !== 'duo' && mode !== 'demo' && mode !== 'race' && mode !== 'campaign' ? 'block' : 'none'; });
   const on = homeActive(), duo = on && mode === 'duo';
   [['homeBtn', on && !duo, 0], ['homeBtn0', duo, 0], ['homeBtn1', duo, 1]].forEach(([id, show, v])=>{
     const el = document.getElementById(id); if(!el) return;
@@ -3713,6 +3734,7 @@ function homeFrame(){      // 按鈕顯示與出界倒數文字
 }
 ['homeBtn','homeBtn0','homeBtn1'].forEach(id=>{ const el = document.getElementById(id); el.addEventListener('click', e=>{ e.stopPropagation(); el.blur(); homeReturn(id === 'homeBtn1' ? 1 : 0); }); });
 document.getElementById('tailBtn').addEventListener('click', e=>{ e.stopPropagation(); e.currentTarget.blur(); tailCycle(0); });
+document.getElementById('ringBtn').addEventListener('click', e=>{ e.stopPropagation(); e.currentTarget.blur(); ringCycle(0); });
 addEventListener('keydown', e=>{
   if(e.repeat || (e.code !== 'KeyB' && e.code !== 'KeyN') || !homeActive()) return;
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
@@ -4664,6 +4686,7 @@ function pollPadButtons(){   // 每幀輪詢（含暫停中），邊緣觸發
   }
   if(btn(9) && !bgDemo()){ if(state==='play') setState('pause'); else if(state==='pause') setState('play'); } // OPTIONS=暫停
   if(btn(1) && state!=='menu') tailCycle(0);   // ○＝尾燈換色
+  if(btn(2) && state!=='menu') ringCycle(0);   // □＝環燈 紅／藍／關
   if(btn(3)) camNext();                  // △=切換視角
   if((btn(4) || btn(5)) && mode==='practice') homeReturn(0);     // L1／R1＝回起始區
   if(btn(8) && state!=='menu'){                        // SHARE=重賽
@@ -5596,6 +5619,7 @@ function duoPollButtons(){
     if(btn(9)){ if(state==='play') setState('pause'); else if(state==='pause') setState('play'); }
     if(btn(3)) camNext();
     if(btn(1)){ const v = DUO.cur.findIndex(c=>c.pad && c.pad.index === gp.index); if(v >= 0) tailCycle(v); }
+    if(btn(2)){ const v = DUO.cur.findIndex(c=>c.pad && c.pad.index === gp.index); if(v >= 0) ringCycle(v); }
     if(btn(8)) duoRestart();
     if(mode==='duo' && DUO.kind==='practice' && (btn(4) || btn(5))){ const v = DUO.cur.findIndex(c=>c.pad && c.pad.index === gp.index); if(v >= 0) homeReturn(v); }
   }
