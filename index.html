@@ -377,6 +377,12 @@
   .expOpt .gap{margin-left:18px}
   .expOpt button,#expReset{padding:7px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dfe7f7;font-size:14px;cursor:pointer;font-family:inherit}
   .expOpt button.sel{background:rgba(255,190,90,.22);border-color:#ffbe5a;color:#fff;font-weight:800}
+  /* 2026-12-04 14:05 業主：「單人雙人這些按鈕能否不要半透明、然後要很顯眼」→ 選項按鈕一律實色、白框；選中＝亮黃底深色字 */
+  .expOpt button,#mfDuoOpt button,#raceDuoOpt .sceneBtn{background:#1d3f86!important;border:2px solid #8fc4ff!important;color:#fff!important;font-weight:800!important;opacity:1!important;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .expOpt button.sel,#mfDuoOpt button.sel,#raceDuoOpt .sceneBtn.on{background:#ffc21a!important;border-color:#fff!important;color:#1b1200!important;box-shadow:0 0 0 3px rgba(255,194,26,.45),0 2px 8px rgba(0,0,0,.45)}
+  .expOpt.expPpl{margin:0 0 12px;font-size:19px;font-weight:900;color:#fff;gap:14px}
+  .expOpt.expPpl button{font-size:21px;padding:10px 38px}
+  @media (max-height:500px){ .expOpt.expPpl{margin:0 0 6px;font-size:14px} .expOpt.expPpl button{font-size:15px;padding:5px 24px} }
   .expStat{margin-top:12px;font-size:17px;color:#e6eeff} .expStat b{font-size:30px;color:#ffd75a;margin:0 4px;vertical-align:-3px}
   #expReset{font-size:12px;padding:4px 12px;margin-left:8px}
   #expCount{display:none;margin-top:4px;font-size:13px;color:#cdd8ee} #expCount b{font-size:20px;color:#ffd75a;margin:0 3px}
@@ -1022,13 +1028,13 @@
     </div>
     <div class="mfStage" id="mfS2exp">
       <div class="mfQ">體驗專區：按一下就開始</div>
+      <div class="expOpt expPpl">人數（圓環・九宮格）：<button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
       <div class="mfCards">
         <button class="mfCard c-train" data-exp="ring"><div class="ic"></div><b>圓環</b><span>開闊場地<br>穿越腳架圓環</span></button>
         <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>進充氣球場<br>穿越懸吊球門</span></button>
         <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>單人點亮九格<br>雙人搶連線</span></button>
       </div>
-      <div class="expOpt">時間：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button>
-        <span class="gap">人數（圓環・九宮格）：</span><button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
+      <div class="expOpt">時間：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button></div>
       <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
