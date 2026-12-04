@@ -1042,14 +1042,14 @@
       </div>
     </div>
     <div class="mfStage" id="mfS2exp">
-      <div class="mfQ">體驗專區：按一下就開始</div>
-      <div class="expOpt expPpl">人數（圓環・九宮格）：<button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
+      <div class="mfQ">體驗專區</div>
+      <div class="expOpt expPpl"><button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
       <div class="mfCards">
-        <button class="mfCard c-train" data-exp="ring"><div class="ic"></div><b>圓環</b><span>開闊場地<br>穿越腳架圓環</span></button>
-        <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>進充氣球場<br>穿越懸吊球門</span></button>
-        <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>單人一分鐘打魔鬼<br>雙人搶連線</span></button>
+        <button class="mfCard c-train" data-exp="ring"><div class="ic"></div><b>圓環</b><span>穿越圓環</span></button>
+        <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>穿越球門</span></button>
+        <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>打擊・連線</span></button>
       </div>
-      <div class="expOpt">時間（九宮格單人固定 1 分鐘）：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button></div>
+      <div class="expOpt">時間：<button data-et="30">30 秒</button><button data-et="60">1 分鐘</button><button data-et="120">2 分鐘</button><button data-et="180">3 分鐘</button></div>
       <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
@@ -3560,13 +3560,38 @@ const ARENA_LINE_X = 0;
 const NINE = { c:0.55, y0:0.75, x:0, bar:0.022 };
 const NINE_AIM = { x:NINE.x, y:NINE.y0 + NINE.c*3 - RING.Ro };    // 選手視角要把整面板子的頂端留在畫面內
 let nineGrp = null, nineCells = [];
-function nineTex(n, lit){
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
-  if(lit){ g.fillStyle = 'rgba(40,235,120,.78)'; g.fillRect(0,0,128,128); }
-  g.font = '900 74px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = lit ? '#ffffff' : 'rgba(255,255,255,.55)'; g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 6;
-  g.strokeText(n, 64, 68); g.fillText(n, 64, 68);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+// 2026-12-04 14:22 業主：「單人雙人九宮格，每一個各一個字：富志科技未來斑馬，中間就用我們的未來斑馬的 logo」
+//   順序由上到下、由左到右：富志科／技〔logo〕未／來斑馬。logo 圖檔＝assets/fzt-logo.png（還沒放檔案時中間先留白框）
+const NINE_CHARS = ['富','志','科','技','','未','來','斑','馬'];
+const nineTexCache = {};
+const nineLogo = new Image();
+nineLogo.onload = ()=> Object.keys(nineTexCache).forEach(k=>{ const t = nineTexCache[k]; if(t.userData.i === 4){ nineDraw(t.image, 4, t.userData.st); t.needsUpdate = true; } });
+nineLogo.src = 'assets/fzt-logo.png';
+function nineDraw(cv, i, st){          // st：'off' 站著、'down' 擊倒、0／1 雙人佔領（藍 ○／紅 ✕）
+  const g = cv.getContext('2d'), own = st === 0 || st === 1;
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,256,256);
+  const bg = own ? (st ? '#e0283a' : '#1b66ee') : st === 'down' ? '#ffd21a' : i === 4 ? '#ffffff' : ['#c0262e','#1d4fb8','#0f7d4a','#c2610c','#fff','#6a2fb0','#0d7b83','#b52573','#2b3a8c'][i];
+  g.fillStyle = bg; g.fillRect(0,0,256,256);
+  if(i === 4){
+    g.fillStyle = '#fff'; g.fillRect(18,18,220,220);
+    if(nineLogo.complete && nineLogo.naturalWidth){ const k = Math.min(212/nineLogo.naturalWidth, 212/nineLogo.naturalHeight), w = nineLogo.naturalWidth*k, h = nineLogo.naturalHeight*k; g.drawImage(nineLogo, 128-w/2, 128-h/2, w, h); }
+  }else{
+    g.font = '900 176px "PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = st === 'down' ? '#fff' : 'rgba(0,0,0,.45)'; g.strokeText(NINE_CHARS[i], 128, 138);
+    g.fillStyle = st === 'down' ? '#7a1500' : '#fff'; g.fillText(NINE_CHARS[i], 128, 138);
+  }
+  g.lineWidth = 12; g.strokeStyle = '#fff'; g.strokeRect(6,6,244,244);
+  if(own){                                                          // 右下角大記號
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(196,196,52,0,Math.PI*2); g.fill();
+    g.strokeStyle = bg; g.lineWidth = 17; g.lineCap = 'round'; g.beginPath();
+    if(st){ g.moveTo(173,173); g.lineTo(219,219); g.moveTo(219,173); g.lineTo(173,219); } else g.arc(196,196,27,0,Math.PI*2);
+    g.stroke();
+  }
+}
+function nineTex(i, st){
+  const key = i + ':' + st; if(nineTexCache[key]) return nineTexCache[key];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; nineDraw(cv, i, st);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.userData = {i, st}; return nineTexCache[key] = t;
 }
 function nineBuild(){
   if(nineGrp) return;
@@ -3579,7 +3604,7 @@ function nineBuild(){
   }
   [-W/2, W/2].forEach(z=>{ bar(.06, NINE.y0, .06, NINE.x, NINE.y0/2, z); bar(.7, .04, .08, NINE.x, .02, z); });
   for(let r=0;r<3;r++) for(let k=0;k<3;k++){     // 1～9：由上到下、由飛手的左到右（朝 +x 看，右手邊是 +z）
-    const n = r*3 + k + 1, off = nineTex(n,false), on = nineTex(n,true);
+    const n = r*3 + k + 1, off = nineTex(n-1,'off'), on = nineTex(n-1,'down');
     const m = new THREE.Mesh(new THREE.PlaneGeometry(C-.06, C-.06), new THREE.MeshBasicMaterial({map:off, transparent:true, depthWrite:false, side:THREE.DoubleSide, toneMapped:false, fog:false}));
     m.position.set(NINE.x, NINE.y0 + (2-r+.5)*C, (k-1)*C); m.rotation.y = -Math.PI/2; m.renderOrder = 20;   // 要畫在場景的雲層之後，下面兩排才不會被雲蓋掉
     nineGrp.add(m); nineCells.push({m, off, on, lit:false, r, k});
@@ -3590,38 +3615,13 @@ function nineReset(){
   nineCells.forEach((c,i)=>{
     c.lit = false; c.own = -1; c.fall = -1;
     c.m.position.set(NINE.x, NINE.y0 + (2-c.r+.5)*NINE.c, (c.k-1)*NINE.c); c.m.rotation.set(0, -Math.PI/2, 0);
-    c.m.visible = true; c.m.material.opacity = 1; c.m.material.map = devilMode() ? devilTex(i,false) : c.off;
+    c.m.visible = true; c.m.material.opacity = 1; c.m.material.map = c.off;
   });
 }
 // ---------- 九宮格打擊魔鬼（單人；2026-12-04 14:07 業主：「像夜市那種，九格打擊魔鬼，碰到就擊倒；明天體驗人數很多，不要讓每位太久」） ----------
 //   14:10「單人版可以一分鐘挑戰碰倒幾個」→ 一位固定 60 秒、算擊倒總數；九隻全倒就全部復活繼續打；推動飛機才開始倒數（換人時不會白扣）；碰到就倒（不用穿越、不用退回黃線），撞到後自動彈回方便再瞄準
 const DEVIL = { time:60, startX:-2.5, reach:DRONE_R + 0.055, started:false, home:V3(), endT:-1, overAt:0, last:0 };
 const devilMode = ()=> mode === 'practice' && PRAC_KIND === 'nine';
-const devilTexCache = {};
-function devilTex(i, down){
-  const key = i + (down ? 'x' : ''); if(devilTexCache[key]) return devilTexCache[key];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'); g.scale(2,2);
-  const body = ['#e8323c','#8b3fd6','#1f9e5a','#f07a12','#2463d8','#d6338a','#c0262e','#6a49d8','#0f8f96'][i % 9];
-  g.fillStyle = down ? '#ffd21a' : '#1a1230'; g.fillRect(0,0,128,128);
-  g.lineJoin = 'round'; g.lineCap = 'round';
-  g.fillStyle = '#fff2c4'; g.strokeStyle = '#000'; g.lineWidth = 3;          // 一對角
-  [-1,1].forEach(sx=>{ g.beginPath(); g.moveTo(64+sx*16,34); g.quadraticCurveTo(64+sx*46,30,64+sx*44,5); g.quadraticCurveTo(64+sx*56,34,64+sx*38,48); g.closePath(); g.fill(); g.stroke(); });
-  g.fillStyle = body; g.beginPath(); g.arc(64,72,45,0,Math.PI*2); g.fill(); g.stroke();
-  if(down){                                                                   // 打倒：叉叉眼、吐舌
-    g.strokeStyle = '#fff'; g.lineWidth = 7;
-    [44,84].forEach(x=>{ g.beginPath(); g.moveTo(x-9,55); g.lineTo(x+9,73); g.moveTo(x+9,55); g.lineTo(x-9,73); g.stroke(); });
-    g.fillStyle = '#3a0d14'; g.beginPath(); g.arc(64,93,13,0,Math.PI*2); g.fill();
-    g.fillStyle = '#ff8fa6'; g.beginPath(); g.arc(70,103,9,0,Math.PI*2); g.fill();
-  }else{                                                                      // 站著：兇眉、大眼、獠牙笑
-    g.fillStyle = '#fff';
-    [44,84].forEach(x=>{ g.beginPath(); g.arc(x,66,13,0,Math.PI*2); g.fill(); });
-    g.fillStyle = '#111'; [47,81].forEach(x=>{ g.beginPath(); g.arc(x,68,6,0,Math.PI*2); g.fill(); });
-    g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(28,44); g.lineTo(56,56); g.moveTo(100,44); g.lineTo(72,56); g.stroke();
-    g.fillStyle = '#3a0d14'; g.beginPath(); g.moveTo(36,86); g.quadraticCurveTo(64,122,92,86); g.quadraticCurveTo(64,96,36,86); g.fill();
-    g.fillStyle = '#fff'; [48,80].forEach(x=>{ g.beginPath(); g.moveTo(x-7,89); g.lineTo(x+7,90); g.lineTo(x,104); g.closePath(); g.fill(); });
-  }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return devilTexCache[key] = t;
-}
 function devilStart(){          // restartPractice 時呼叫：起點拉近一點，等飛機動了才倒數
   player.pos.x = DEVIL.startX; player.prevX = player.pos.x;
   DEVIL.started = false; DEVIL.endT = -1; DEVIL.last = 0; DEVIL.home.copy(player.pos);
@@ -3637,7 +3637,7 @@ function devilBegin(){
   if(DEVIL.started) return;
   DEVIL.started = true;
   if(EXP.on && !EXP.counted){ EXP.counted = true; expAdd(1, 0); }      // 開始飛才算一位
-  flashMsg('開始！碰到魔鬼就擊倒', '#ffd75a', 1.2);
+  flashMsg('開始！碰到就擊倒', '#ffd75a', 1.2);
 }
 function devilTick(dt){
   if(pracEnded) return;
@@ -3658,7 +3658,7 @@ function devilTick(dt){
     c.m.material.opacity = 1 - Math.max(0, u - 0.6)/0.4;
     if(u >= 1) c.m.visible = false;
   });
-  if(DEVIL.endT >= 0){ DEVIL.endT -= dt; if(DEVIL.endT < 0){ nineReset(); player.prevX = player.pos.x; flashMsg('魔鬼復活！繼續打', '#ff8a8a', 1.0); } }
+  if(DEVIL.endT >= 0){ DEVIL.endT -= dt; if(DEVIL.endT < 0){ nineReset(); player.prevX = player.pos.x; flashMsg('九格復位！繼續打', '#ff8a8a', 1.0); } }
   devilHUD();
 }
 function devilHit(){            // 碰到板面就擊倒（正面、背面都算）；撞到框邊也算在最近的那一格
@@ -3671,12 +3671,12 @@ function devilHit(){            // 碰到板面就擊倒（正面、背面都算
   if(c.lit) return;
   devilBegin();
   const dir = (a !== 0 ? a < 0 : d.vel.x > 0) ? 1 : -1;      // 飛機前進方向
-  c.lit = true; c.fall = 0; c.dir = dir; c.m.material.map = devilTex(i, true);
+  c.lit = true; c.fall = 0; c.dir = dir; c.m.material.map = c.on;
   d.pos.x = NINE.x - dir*(DEVIL.reach + 0.03); d.vel.x = -dir*Math.max(1.3, Math.abs(d.vel.x)*0.6); d.prevX = d.pos.x;
   practiceCount++; if(EXP.on) expAdd(0, 1);
   sfx.goal();
-  if(nineCells.every(x=>x.lit)){ DEVIL.endT = 0.9; flashMsg('九隻全倒！', '#ffd75a', 1.0); }
-  else flashMsg('擊倒 ' + practiceCount + ' 隻', '#7dffa9', 0.8);
+  if(nineCells.every(x=>x.lit)){ DEVIL.endT = 0.9; flashMsg('九格全倒！', '#ffd75a', 1.0); }
+  else flashMsg('擊倒 ' + practiceCount + ' 格', '#7dffa9', 0.8);
   devilHUD();
 }
 function devilFinish(){
@@ -3686,8 +3686,8 @@ function devilFinish(){
   const rec = n > best;
   if(rec) try{ localStorage.setItem('hsinchuDroneDevilDayV2', JSON.stringify({day, n})); }catch(e){}
   document.querySelector('#pracResult h3').textContent = '一分鐘到！';
-  document.getElementById('prBig').innerHTML = n + '<small>隻</small>';
-  document.getElementById('prSub').textContent = (n >= 18 ? '打鬼大師！' : n >= 9 ? '打鬼高手！' : n >= 3 ? '打鬼勇士！' : '勇敢挑戰成功！') + '　' + (rec && n > 0 ? '今日最高紀錄！' : '今日最高 ' + best + ' 隻');
+  document.getElementById('prBig').innerHTML = n + '<small>格</small>';
+  document.getElementById('prSub').textContent = (n >= 18 ? '打擊大師！' : n >= 9 ? '打擊高手！' : n >= 3 ? '打擊勇士！' : '勇敢挑戰成功！') + '　' + (rec && n > 0 ? '今日最高紀錄！' : '今日最高 ' + best + ' 格');
   document.getElementById('prPassed').textContent = '';
   document.getElementById('prLadder').textContent = '按「下一位」（Enter 或搖桿 ✕）換人';
   document.getElementById('prLadderBtn').style.display = 'none';
@@ -3700,15 +3700,6 @@ addEventListener('keydown', e=>{ if((e.code === 'Enter' || e.code === 'NumpadEnt
 // ---------- 九宮格雙人搶連線（2026-12-04 13:47 業主：「九宮格可以雙人搶連線，就像是 Tic-Tac-Toe」） ----------
 //   兩人共用一面板子：穿過空格就佔下（P1 藍 ○、P2 紅 ✕），佔過的不能搶；先連成三格者勝；九格滿或時間到沒人連線 → 格子多的贏
 const nineDuo = ()=> PRAC_KIND === 'nine' && DUO.on && DUO.kind === 'practice';
-let nineOwnTex = null;
-function nineMarkTex(v){
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
-  g.fillStyle = v ? 'rgba(235,40,55,.82)' : 'rgba(25,100,240,.82)'; g.fillRect(0,0,128,128);
-  g.strokeStyle = '#fff'; g.lineWidth = 17; g.lineCap = 'round'; g.beginPath();
-  if(v){ g.moveTo(32,32); g.lineTo(96,96); g.moveTo(96,32); g.lineTo(32,96); } else g.arc(64,64,35,0,Math.PI*2);
-  g.stroke();
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
 function nineCross(d){     // 由前往後穿過哪一格（0～8），沒有回 -1
   const a = d.prevX - NINE.x, b = d.pos.x - NINE.x;
   d.prevX = d.pos.x;
@@ -3717,7 +3708,6 @@ function nineCross(d){     // 由前往後穿過哪一格（0～8），沒有回
   return (k < 0 || k > 2 || up < 0 || up > 2) ? -1 : (2-up)*3 + k;
 }
 function duoNineCheck(){
-  if(!nineOwnTex) nineOwnTex = [nineMarkTex(0), nineMarkTex(1)];
   const who = ['P1 藍 ○','P2 紅 ✕'];
   DUO.sides.forEach((s,v)=>{
     if(pracEnded) return;
@@ -3728,13 +3718,13 @@ function duoNineCheck(){
     if(DUO.pracNeed[v]){ duoMsg(v, '先退回黃線後方再穿越', '#ffb454', 1.0); return; }
     DUO.pracNeed[v] = true;
     const c = nineCells[i];
-    if(c.own >= 0){ duoMsg(v, (i+1) + ' 號已經被佔了', '#ffb454', 1.1); return; }
-    c.own = v; c.lit = true; c.m.material.map = nineOwnTex[v]; DUO.pracCnt[v]++; if(EXP.on) expAdd(0, 1);
+    if(c.own >= 0){ duoMsg(v, (NINE_CHARS[i] || '中間') + ' 已經被佔了', '#ffb454', 1.1); return; }
+    c.own = v; c.lit = true; c.m.material.map = nineTex(i, v); DUO.pracCnt[v]++; if(EXP.on) expAdd(0, 1);
     sfx.goal(); duoPracHUD();
     if(NINE_LINES.some(L=>L.every(j=>nineCells[j].own === v))){ DUO.nineWin = v; duoPracFinish(); return; }
     if(nineCells.every(x=>x.own >= 0)){ duoPracFinish(); return; }
     const threat = NINE_LINES.some(L=>L.filter(j=>nineCells[j].own === v).length === 2 && L.some(j=>nineCells[j].own < 0));
-    duoMsg(v, threat ? '聽牌！再一格就連線' : '佔下 ' + (i+1) + ' 號，退回黃線後再搶', threat ? '#ffd75a' : '#7dffa9', 1.6);
+    duoMsg(v, threat ? '聽牌！再一格就連線' : '佔下 ' + (NINE_CHARS[i] || '中間') + '，退回黃線後再搶', threat ? '#ffd75a' : '#7dffa9', 1.6);
     if(threat) duoMsg(1-v, who[v] + ' 快連線了，快擋！', '#ff8a8a', 1.8);
   });
 }
@@ -3771,7 +3761,7 @@ function checkNinePass(){
 }
 function pracKindSetup(){     // HUD 文字
   const k = PRAC_KIND;
-  document.getElementById('pracTitle').textContent = k === 'nine' ? '九宮格打擊魔鬼（碰到就擊倒）' : k === 'arena' ? '充氣場穿環（穿越前方球門）' : '圓環練習（由西往東 → 穿越）';
+  document.getElementById('pracTitle').textContent = k === 'nine' ? '九宮格打擊' : k === 'arena' ? '充氣場穿環（穿越前方球門）' : '圓環練習（由西往東 → 穿越）';
   document.getElementById('pracUnit').textContent = k === 'nine' ? '擊倒' : '穿環';
   document.getElementById('pracReturn').textContent = k === 'arena' ? '回到半場線後方，再穿一次' : '回半場（黃線後方）';
   document.getElementById('expCount').style.display = EXP.on ? 'block' : 'none';
