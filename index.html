@@ -1120,7 +1120,7 @@
           <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>打擊・連線</span></button>
         </div>
         <div class="expOpt expPpl"><button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
-        <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
+        <div class="expStat" style="display:none">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
         </div>
         <div class="mfGroup g3"><button class="mfHead" aria-expanded="false"><b>訓練</b><small>基礎訓練・選手訓練・裁判訓練</small><i></i></button><div class="mfCards">
           <button class="mfCard c-train rec" data-go="train"><div class="ic"></div><b>基礎訓練</b><span>從零開始學操控<br>練習・闖關・賽道</span></button>
@@ -5299,13 +5299,14 @@ function camCycle(){ return DUO.on ? (DUO.kind === 'race' ? [0,1,2] : [4,0,1,2])
 const VIEW_EYE = { goalFar:3.6, goalNear:1.4, goalFov:44, deadYaw:0.16, deadPitch:0.09, deadFov:4, follow:4, zoomFollow:2.5, zoomFrom:3.6, zoomRate:9, minFov:28, ringNdc:0.74, y:1.5, matchX:4.25, pracX:6.4, lineNdc:0.55, droneNdc:0.5 };
 function pilotView(d, v){
   const duoP = DUO.on && DUO.kind === 'practice', prac = (mode === 'practice' && PRAC_KIND !== 'arena') || duoP;   // 充氣場穿環＝跟比賽一樣的選手視角
-  const lane = duoP ? PRAC_DUO_Z[Math.max(0, duoSideOf(d))] * (PRAC_KIND === 'nine' ? 0.45 : 1) : 0;   // 雙人練習：各自站在自己那個環的後方
+  const sIdx = Math.max(0, duoSideOf(d));                         // 雙人練習：自己是左邊（P1）還是右邊（P2）
+  const lane = duoP ? PRAC_DUO_Z[sIdx] * (PRAC_KIND === 'nine' ? 0.45 : 1) : 0;   // 雙人練習：各自站在自己那個環的後方
   const side = prac ? -1 : (d.team === 'red' ? 1 : -1);           // 紅隊選手區在 +x 端、藍隊在 −x 端
   const yaw0 = -side*Math.PI/2;                                   // 正對場中央的方向
   // 自己的球不能掉到畫面最下面或被下方數據列蓋住（2026-12-04 業主：「圓環練習一開始看不到球」）；雙人畫面依數據列實際高度算
   let dNdc = VIEW_EYE.droneNdc;
   if(DUO.on){
-    const el = document.getElementById('duoP' + Math.max(0, duoSideOf(d))), top = el ? el.getBoundingClientRect().top : 0;
+    const el = document.getElementById('duoP' + sIdx), top = el ? el.getBoundingClientRect().top : 0;
     if(top > 0) dNdc = clamp(2*(top - 26)/innerHeight - 1, 0.08, dNdc);
   }
   const baseX = prac ? VIEW_EYE.pracX : VIEW_EYE.matchX, ahead = baseX - side*d.pos.x;   // ahead＝飛機在原站位前方多遠
@@ -5326,7 +5327,7 @@ function pilotView(d, v){
     // 半場線一定要在畫面內（2026-12-04 業主）：地上 x=0 那條線在畫面中的高度不低於 −LINE_NDC（避開下方搖桿與數據列）→ 抬頭角有上限
     const lineAng = -Math.atan2(eye.y, Math.abs(eye.x) / Math.max(0.5, -side*Math.sin(y2)));
     const pMax = h => lineAng + Math.atan((VIEW_EYE.lineNdc + (0.93 - VIEW_EYE.lineNdc)*goalW)*Math.tan(h));
-    const ring = prac ? (PRAC_KIND === 'nine' ? NINE_AIM : pracRings[0] || null) : null;                               // 練習的目標圓環頂端也要在畫面內（上方比分列之下）
+    const ring = prac ? (PRAC_KIND === 'nine' ? NINE_AIM : pracRings[duoP ? sIdx : 0] || null) : null;                 // 練習的目標圓環頂端也要在畫面內（上方比分列之下）；雙人練習各自看自己那個環，原本固定看 pracRings[0] 導致 P2 視角對不準
     const tPitch = ring ? Math.atan2(ring.y + RING.Ro - eye.y, Math.abs(eye.x - ring.x)) : -9;
     const pLow = h => Math.max(dPitch - h*0.76, tPitch - Math.atan(VIEW_EYE.ringNdc*Math.tan(h)));
     const fits = h => pLow(h) <= pMax(h);                                                  // 飛機、圓環、半場線能同時入鏡
