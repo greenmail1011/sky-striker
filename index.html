@@ -4004,7 +4004,7 @@ function homeReturn(v){
   const duo = mode === 'duo', d = duo ? DUO.sides[v].d : player;
   d.reset();
   if(duo){
-    if(PRAC_KIND === 'arena'){ d.pos.x = player.spawn.x; d.pos.z = ARENA_DUO_Z[v]; d.prevX = d.pos.x; } else pracPlace(d, PRAC_DUO_Z[v]);
+    if(PRAC_KIND === 'arena'){ d.pos.x = player.spawn.x; d.pos.z = ARENA_DUO_Z[v]; d.prevX = d.pos.x; d.yaw = player.yaw0; } else pracPlace(d, PRAC_DUO_Z[v]);
     DUO.pracNeed[v] = false; duoMsg(v, '已回到起始區', '#9fd0ff', 1.2); DUO.snap = true;
   }
   else{
@@ -6010,7 +6010,9 @@ function duoPracReset(){
   const dk = document.getElementById('dpKind');
   if(dk) dk.textContent = PRAC_KIND === 'nine' ? '九宮格搶連線' : PRAC_KIND === 'arena' ? '充氣場穿環' : '圓環練習';
   // 2026-12-05 現場：充氣場雙人＝同一個球門、同一塊場地，只用很小的起飛點間距，不像圓環練習各自一條跑道（下方 PRAC_DUO_Z）
-  if(PRAC_KIND === 'arena') DUO.sides.forEach((s,v)=>{ s.d.pos.x = player.spawn.x; s.d.pos.z = ARENA_DUO_Z[v]; s.d.prevX = s.d.pos.x; });   // 2026-12-05 現場：「可以從同一條線起飛」→ 兩人共用同一個 X 起飛線，只用 Z 區分左右
+  // 2026-12-05 現場：「藍隊的尾燈應該要朝向操作者，紅隊是正確的」→ 藍隊預設 yaw0（比賽用、面對紅隊）跟充氣場共用鏡頭
+  //   需要的朝向（尾燈朝操作者＝跟單人充氣場的紅隊 player.yaw0 一樣）方向相反，這裡兩邊都強制改成 player.yaw0
+  if(PRAC_KIND === 'arena') DUO.sides.forEach((s,v)=>{ s.d.pos.x = player.spawn.x; s.d.pos.z = ARENA_DUO_Z[v]; s.d.prevX = s.d.pos.x; s.d.yaw = player.yaw0; });   // 2026-12-05 現場：「可以從同一條線起飛」→ 兩人共用同一個 X 起飛線，只用 Z 區分左右
   else DUO.sides.forEach((s,v)=>pracPlace(s.d, PRAC_DUO_Z[v]));
   pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
   pladReset();                                       // 取得天梯名單：兩人各自超越榜上的人時跳提示
@@ -6114,9 +6116,12 @@ function duoFrame(dt){
     //   鏡頭站位（甚至繞到後面），不管視野加多大那台都會太大甚至整個跑出畫面。改成「站位」本身也會自動往後退：
     //   先算兩台機投影在視線方向上的「景深」與垂直視線的「偏移角」，哪一台偏移角太大（視野塞不下）就後退站位，
     //   直到視野上限（80°）內兩台都塞得下，概念跟選手視角 pilotView() 的 bisection 拉遠邏輯一樣，只是同時顧兩個目標。
+    // 2026-12-05 現場（再修正）：「一開始應該要看到環，不然不知道要幹麻」→ 之前鏡頭只對準兩台機的中點，
+    //   一開始兩台都貼地起飛，視線整個壓低，環（在遠處、高處）直接被擠出畫面外。把球門環也當作第三個「必須
+    //   入鏡」的目標一起算（取代只看兩台機），視線會自然往環的方向抬高一些，兩台機跟環都顧到。
     {
-      const d0 = DUO.sides[0].d, d1 = DUO.sides[1].d;
-      const mid = d0.pos.clone().add(d1.pos).multiplyScalar(0.5);
+      const d0 = DUO.sides[0].d, d1 = DUO.sides[1].d, ringPt = V3(ringWest.x, RING.y, 0);
+      const mid = d0.pos.clone().add(d1.pos).add(ringPt).divideScalar(3);
       const solve = bx => {
         const eye = V3(bx, VIEW_EYE.y, 0);
         const dx = mid.x - eye.x, dy = mid.y - eye.y, dz = mid.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
@@ -6126,9 +6131,9 @@ function duoFrame(dt){
           const r = p.clone().sub(eye), dist = r.length(), along = r.dot(fwd);
           return { along, lat: Math.sqrt(Math.max(0, dist*dist - along*along)) };
         };
-        const p0 = proj(d0.pos), p1 = proj(d1.pos), minAlong = Math.min(p0.along, p1.along);
+        const p0 = proj(d0.pos), p1 = proj(d1.pos), pr = proj(ringPt), minAlong = Math.min(p0.along, p1.along, pr.along);
         if(minAlong < 0.6) return { ok:false, eye, yaw, pitch, fov:62 };                 // 有人太靠近或繞到鏡頭後面，先判不過關，繼續往後退
-        const halfNeeded = Math.max(Math.atan(p0.lat/p0.along), Math.atan(p1.lat/p1.along));
+        const halfNeeded = Math.max(Math.atan(p0.lat/p0.along), Math.atan(p1.lat/p1.along), Math.atan(pr.lat/pr.along));
         const fov = clamp(halfNeeded*2*180/Math.PI*1.25, VIEW_EYE.minFov, 80);           // 1.25＝留一點邊界餘裕，避免剛好卡在畫面邊緣
         return { ok: fov < 80, eye, yaw, pitch, fov };
       };
