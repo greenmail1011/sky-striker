@@ -3687,6 +3687,7 @@ function expTutStart(){
 }
 function expTutSetupStep(){
   const t = EXP.tut; t.y0 = player.pos.y; t.yaw0 = player.yaw; t.x0 = player.pos.x; t.z0 = player.pos.z;
+  t.yawPos = false; t.yawNeg = false;   // 2026-12-06 現場：「轉彎只要有左右來回操作到就好」用這兩個旗標
   const s = EXP_TUT_STEPS[t.step];
   document.getElementById('etNo').textContent = s.no;
   document.getElementById('etTxt').textContent = s.tx;
@@ -3698,7 +3699,9 @@ function expTutTick(){
   const s = EXP_TUT_STEPS[t.step];
   let done = false;
   if(s.key === 'up') done = player.pos.y - t.y0 > 0.4;
-  else if(s.key === 'yaw'){ let d = player.yaw - t.yaw0; d = ((d + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI; done = Math.abs(d) > 2.4; }
+  // 2026-12-06 現場：「轉彎只要有左右來回操作到就好，不侷限一定要到轉多少」→ 不再看累積轉了幾度，
+  //   只看搖桿左、右兩個方向是不是都「有推過」（各自超過一點點死區），兩邊都碰過就算完成
+  else if(s.key === 'yaw'){ const yr = (player.input||{}).yawRate || 0; if(yr > YAW_RATE*0.2) t.yawPos = true; else if(yr < -YAW_RATE*0.2) t.yawNeg = true; done = t.yawPos && t.yawNeg; }
   else if(s.key === 'fwd') done = Math.hypot(player.pos.x - t.x0, player.pos.z - t.z0) > 1.1;
   if(!done) return;
   flashMsg('✓ ' + s.tx, '#7dffa9', 1.0);
