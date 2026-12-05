@@ -402,12 +402,25 @@
   #expTut{display:none;position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:40;text-align:center;color:#fff;background:rgba(8,14,30,.82);border:2px solid #ffd75a;border-radius:18px;padding:14px 30px 16px;box-shadow:0 0 26px rgba(255,210,40,.3)}
   body.expTutOn #expTut{display:block}
   #expTut .etNo{font-size:14px;font-weight:900;color:#ffd75a;letter-spacing:2px}
-  #expTut .etIc{font-size:40px;line-height:1.1;margin:2px 0}
-  #expTut .etTxt{font-size:24px;font-weight:900}
+  #expTut .etTxt{font-size:26px;font-weight:900;margin-top:2px}
   #expTut .etSub{font-size:13px;color:#9fb0d8;margin-top:4px}
-  @keyframes tutPulse{from{box-shadow:0 0 0 rgba(255,215,90,.9)}to{box-shadow:0 0 0 16px rgba(255,215,90,0)}}
-  body.tutL #joyL .joyBase,body.tutL #stickViz .svPad:first-child{animation:tutPulse 1s ease-out infinite}
-  body.tutR #joyR .joyBase,body.tutR #stickViz .svPad:last-child{animation:tutPulse 1s ease-out infinite}
+  /* 2026-12-05 現場：「其實可以用下方搖桿的波動狀態大力提示」→ 不另外畫示意圖，直接把該推的那支搖桿做得很顯眼：
+     外圈大範圍發光波動＋整支搖桿放大縮小，並在搖桿正中央疊一個方向箭頭（往上／往左右），不用任何術語文字 */
+  @keyframes tutPulseRing{0%{box-shadow:0 0 0 0 rgba(255,215,90,.95)}70%{box-shadow:0 0 0 30px rgba(255,215,90,0)}100%{box-shadow:0 0 0 0 rgba(255,215,90,0)}}
+  @keyframes tutPulseScale{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  body.tutL #joyL .joyBase,body.tutR #joyR .joyBase{animation:tutPulseRing .9s ease-out infinite}
+  body.tutL #joyL .joyKnob,body.tutR #joyR .joyKnob{animation:tutPulseScale .9s ease-in-out infinite}
+  body.tutL #stickViz .svPad:first-child,body.tutR #stickViz .svPad:last-child{animation:tutPulseRing .9s ease-out infinite}
+  body.tutL #stickViz .svPad:first-child b,body.tutR #stickViz .svPad:last-child b{animation:tutPulseScale .9s ease-in-out infinite}
+  body.tutL #joyL .joyBase::after,body.tutR #joyR .joyBase::after,
+  body.tutL #stickViz .svPad:first-child::after,body.tutR #stickViz .svPad:last-child::after{
+    content:''; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:34px; color:#2a1900; text-shadow:0 0 6px #fff, 0 0 2px #fff; pointer-events:none; font-weight:900;
+  }
+  body.tutUp #joyL .joyBase::after, body.tutUp #joyR .joyBase::after,
+  body.tutUp #stickViz .svPad:first-child::after, body.tutUp #stickViz .svPad:last-child::after{ content:'⬆'; }
+  body.tutLR #joyL .joyBase::after, body.tutLR #joyR .joyBase::after,
+  body.tutLR #stickViz .svPad:first-child::after, body.tutLR #stickViz .svPad:last-child::after{ content:'↔'; }
 
   .expOpt.expPpl button{font-size:21px;padding:10px 38px}
   @media (max-height:500px){ .expOpt.expPpl{margin:0 0 6px;font-size:14px} .expOpt.expPpl button{font-size:15px;padding:5px 24px} }
@@ -965,7 +978,7 @@
 <div class="hud" id="plPass"><div class="ppTop"></div><div class="ppName"></div><div class="ppSub"></div></div>
 <div class="hud" id="pracReturn" style="display:none;top:30%;left:50%;transform:translateX(-50%);padding:10px 28px;border-radius:14px;background:rgba(20,14,0,.85);border:2px solid #ffb800;color:#ffe066;font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:2px;pointer-events:none">回半場！退到黃線後方才能再穿環</div>
 <div class="hud" id="raceOff" style="display:none;top:24%;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:14px;background:rgba(40,8,0,.88);border:2px solid #ff6a3a;color:#ffd0bd;font-size:clamp(18px,2.8vw,28px);font-weight:900;letter-spacing:1px;pointer-events:none;text-align:center">偏離航線</div>
-<div id="expTut"><div class="etNo" id="etNo"></div><div class="etIc" id="etIc"></div><div class="etTxt" id="etTxt"></div><div class="etSub">完成才會開始計時</div></div>
+<div id="expTut"><div class="etNo" id="etNo"></div><div class="etTxt" id="etTxt"></div><div class="etSub">完成才會開始計時</div></div>
 <div id="pracResult"><div class="prBox"><h3>時間到！</h3><div id="prBig"></div><div id="prSub"></div><div id="prPassed" style="font-size:13px;color:#7dffa9;margin-top:4px;max-width:420px"></div><div id="prLadder" style="margin:6px 0 10px;font-size:14px;color:#ffd75a;min-height:1.2em"></div>
   <div class="prRow"><button class="modeBtn" id="prAgain">再來一次</button><button class="modeBtn" id="prLadderBtn">天梯排行</button><button class="modeBtn" id="prMenu">回選單</button></div></div></div>
 <div class="hud" id="campGoal" style="display:none"></div>
@@ -3598,10 +3611,13 @@ let PRAC_KIND = 'ring';
 const EXP = { on:false, counted:false, t:0, prevField:null };
 
 // ---------- 圓環練習教學關卡（2026-12-05 現場：「可以加入教學模式，才開始」→ 起飛／轉頭／移動各一小關，完成才開始計時）----------
+// 2026-12-05 現場：「小朋友不會知道油門，無人機也沒有油門只有電門」「其實可以用下方搖桿的波動狀態大力提示」
+//   → 不講術語文字，直接把該推的那支搖桿做得很顯眼（放大縮小＋外圈發光波動＋中間疊方向箭頭），
+//     桌機／平板的觸控搖桿、鍵盤與搖桿玩家畫面下方的搖桿視覺化（#stickViz）都一起亮
 const EXP_TUT_STEPS = [
-  {key:'up',  no:'教學 1/3', ic:'⬆️', tx:'推油門　起飛', side:'L'},
-  {key:'yaw', no:'教學 2/3', ic:'↩️', tx:'轉頭　看看四周', side:'L'},
-  {key:'fwd', no:'教學 3/3', ic:'➡️', tx:'往前飛　一小段', side:'R'},
+  {key:'up',  no:'教學 1/3', dir:'up', tx:'起飛', side:'L'},
+  {key:'yaw', no:'教學 2/3', dir:'lr', tx:'轉彎', side:'L'},
+  {key:'fwd', no:'教學 3/3', dir:'up', tx:'往前飛', side:'R'},
 ];
 function expTutStart(){
   EXP.tut = {step:0};
@@ -3612,9 +3628,9 @@ function expTutSetupStep(){
   const t = EXP.tut; t.y0 = player.pos.y; t.yaw0 = player.yaw; t.x0 = player.pos.x; t.z0 = player.pos.z;
   const s = EXP_TUT_STEPS[t.step];
   document.getElementById('etNo').textContent = s.no;
-  document.getElementById('etIc').textContent = s.ic;
   document.getElementById('etTxt').textContent = s.tx;
   document.body.classList.toggle('tutL', s.side === 'L'); document.body.classList.toggle('tutR', s.side === 'R');
+  document.body.classList.toggle('tutUp', s.dir === 'up'); document.body.classList.toggle('tutLR', s.dir === 'lr');
 }
 function expTutTick(){
   const t = EXP.tut; if(!t) return;
@@ -3630,7 +3646,7 @@ function expTutTick(){
 }
 function expTutEnd(){
   EXP.tut = null;
-  document.body.classList.remove('expTutOn', 'tutL', 'tutR');
+  document.body.classList.remove('expTutOn', 'tutL', 'tutR', 'tutUp', 'tutLR');
   pracTimeLeft = PRAC_TIME; pracElapsed = 0;
   flashMsg('開始！' + pracFmt(PRAC_TIME) + ' 計時', '#ffd75a', 1.4);
 }
@@ -4077,7 +4093,7 @@ function restartPractice(){
   if(devilMode()) devilStart();
   setState('play');
   if(EXP.on && PRAC_KIND === 'ring') expTutStart();
-  else{ EXP.tut = null; document.body.classList.remove('expTutOn', 'tutL', 'tutR'); }
+  else{ EXP.tut = null; document.body.classList.remove('expTutOn', 'tutL', 'tutR', 'tutUp', 'tutLR'); }
 }
 function startPractice(kind){
   const fromExp = typeof kind === 'string';
@@ -5332,6 +5348,7 @@ const menuUp = () => document.getElementById('overlay').style.display !== 'none'
 const bgDemo = () => state === 'play' && menuUp();
 function bgStop(){ if(bgStop.skip || !bgDemo()) return; mode = 'player'; setState('menu'); }
 function camNext(){
+  if(EXP.on && EXP.tut) return;   // 2026-12-05 現場：教學關卡進行中不能切視角，以免孩子按亂、看不到搖桿示意圖對應的畫面
   const order = camCycle();
   camMode = order[(order.indexOf(camMode) + 1) % order.length];
   if(mode === 'race') camRace = camMode;
