@@ -6110,20 +6110,37 @@ function duoFrame(dt){
     // 2026-12-05 現場（追焦）：「不能像單人一樣追焦是嗎？」→ 人（鏡頭站位）不動，但視線跟縮放改成「追」兩台機：
     //   朝兩機中點看、兩機飛遠了自動拉近、兩機分得比較開（左右或一高一低）也會自動拉遠確保兩台都在畫面裡，
     //   概念跟單人選手視角的自動追焦一樣，只是改成同時盯兩個目標而不是一個。
+    // 2026-12-05 現場（再修正）：「如果兩台分很開，我就會看不到」→ 單純加大視野（fov）不夠：如果有一台飛到很靠近
+    //   鏡頭站位（甚至繞到後面），不管視野加多大那台都會太大甚至整個跑出畫面。改成「站位」本身也會自動往後退：
+    //   先算兩台機投影在視線方向上的「景深」與垂直視線的「偏移角」，哪一台偏移角太大（視野塞不下）就後退站位，
+    //   直到視野上限（80°）內兩台都塞得下，概念跟選手視角 pilotView() 的 bisection 拉遠邏輯一樣，只是同時顧兩個目標。
     {
-      const eye = V3(VIEW_EYE.matchX, VIEW_EYE.y, 0);
       const d0 = DUO.sides[0].d, d1 = DUO.sides[1].d;
       const mid = d0.pos.clone().add(d1.pos).multiplyScalar(0.5);
-      const dx = mid.x - eye.x, dy = mid.y - eye.y, dz = mid.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
-      const yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, flat);
-      const farD = Math.max(Math.hypot(d0.pos.x-eye.x, d0.pos.y-eye.y, d0.pos.z-eye.z), Math.hypot(d1.pos.x-eye.x, d1.pos.y-eye.y, d1.pos.z-eye.z));
-      let fov = clamp(62 - (farD - VIEW_EYE.zoomFrom)*VIEW_EYE.zoomRate, VIEW_EYE.minFov, 62);
-      const a0 = Math.atan2(d0.pos.x-eye.x, d0.pos.z-eye.z), a1 = Math.atan2(d1.pos.x-eye.x, d1.pos.z-eye.z);
-      fov = clamp(Math.max(fov, Math.abs(angDiff(a0,a1))*360/Math.PI*1.4), VIEW_EYE.minFov, 80);
-      const dp = eye, dl = eye.clone().add(V3(Math.sin(yaw)*Math.cos(pitch)*4, Math.sin(pitch)*4, Math.cos(yaw)*Math.cos(pitch)*4));
+      const solve = bx => {
+        const eye = V3(bx, VIEW_EYE.y, 0);
+        const dx = mid.x - eye.x, dy = mid.y - eye.y, dz = mid.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
+        const yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, flat);
+        const fwd = V3(Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch));
+        const proj = p => {
+          const r = p.clone().sub(eye), dist = r.length(), along = r.dot(fwd);
+          return { along, lat: Math.sqrt(Math.max(0, dist*dist - along*along)) };
+        };
+        const p0 = proj(d0.pos), p1 = proj(d1.pos), minAlong = Math.min(p0.along, p1.along);
+        if(minAlong < 0.6) return { ok:false, eye, yaw, pitch, fov:62 };                 // 有人太靠近或繞到鏡頭後面，先判不過關，繼續往後退
+        const halfNeeded = Math.max(Math.atan(p0.lat/p0.along), Math.atan(p1.lat/p1.along));
+        const fov = clamp(halfNeeded*2*180/Math.PI*1.25, VIEW_EYE.minFov, 80);           // 1.25＝留一點邊界餘裕，避免剛好卡在畫面邊緣
+        return { ok: fov < 80, eye, yaw, pitch, fov };
+      };
+      let bx = VIEW_EYE.matchX, r = solve(bx);
+      if(!r.ok){
+        let lo = bx, hi = bx + 30; r = solve(hi);                                        // 最多往後退到 30m 外，確保一定收斂
+        if(r.ok) for(let k=0;k<16;k++){ const m=(lo+hi)/2, t=solve(m); if(t.ok){ hi=m; r=t; } else lo=m; }
+      }
+      const dp = r.eye, dl = r.eye.clone().add(V3(Math.sin(r.yaw)*Math.cos(r.pitch)*4, Math.sin(r.pitch)*4, Math.cos(r.yaw)*Math.cos(r.pitch)*4));
       const k = DUO.snap ? 1 : Math.min(1, dt*VIEW_EYE.follow);
       camPos.lerp(dp, k); camLook.lerp(dl, k);
-      camFov(camera, fov, Math.min(1, dt*VIEW_EYE.zoomFollow));
+      camFov(camera, r.fov, Math.min(1, dt*VIEW_EYE.zoomFollow));
       camera.position.copy(camPos); camera.lookAt(camLook);
       DUO.lisPos.copy(camera.position); DUO.lisLook.copy(camLook);
     }
