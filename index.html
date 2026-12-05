@@ -4001,7 +4001,7 @@ function homeReturn(v){
   const duo = mode === 'duo', d = duo ? DUO.sides[v].d : player;
   d.reset();
   if(duo){
-    if(PRAC_KIND === 'arena'){ d.pos.z = ARENA_DUO_Z[v]; d.prevX = d.pos.x; } else pracPlace(d, PRAC_DUO_Z[v]);
+    if(PRAC_KIND === 'arena'){ d.pos.x = player.spawn.x; d.pos.z = ARENA_DUO_Z[v]; d.prevX = d.pos.x; } else pracPlace(d, PRAC_DUO_Z[v]);
     DUO.pracNeed[v] = false; duoMsg(v, '已回到起始區', '#9fd0ff', 1.2); DUO.snap = true;
   }
   else{
@@ -6006,7 +6006,7 @@ function duoPracReset(){
   const dk = document.getElementById('dpKind');
   if(dk) dk.textContent = PRAC_KIND === 'nine' ? '九宮格搶連線' : PRAC_KIND === 'arena' ? '充氣場穿環' : '圓環練習';
   // 2026-12-05 現場：充氣場雙人＝同一個球門、同一塊場地，只用很小的起飛點間距，不像圓環練習各自一條跑道（下方 PRAC_DUO_Z）
-  if(PRAC_KIND === 'arena') DUO.sides.forEach((s,v)=>{ s.d.pos.z = ARENA_DUO_Z[v]; s.d.prevX = s.d.pos.x; });
+  if(PRAC_KIND === 'arena') DUO.sides.forEach((s,v)=>{ s.d.pos.x = player.spawn.x; s.d.pos.z = ARENA_DUO_Z[v]; s.d.prevX = s.d.pos.x; });   // 2026-12-05 現場：「可以從同一條線起飛」→ 兩人共用同一個 X 起飛線，只用 Z 區分左右
   else DUO.sides.forEach((s,v)=>pracPlace(s.d, PRAC_DUO_Z[v]));
   pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
   pladReset();                                       // 取得天梯名單：兩人各自超越榜上的人時跳提示
@@ -6092,6 +6092,17 @@ const CAMV_DUO = {yaw:0, pitch:0, zoom:1};
 function duoFrame(dt){
   duoAssign();
   DUO.lisPos.set(0,0,0); DUO.lisLook.set(0,0,0);
+  const arenaShared = DUO.kind === 'practice' && PRAC_KIND === 'arena';
+  if(arenaShared){
+    // 2026-12-05 現場：「充氣球場雙人可以從同一條線起飛，但不用分左右畫面，兩台都在同個充氣場」
+    //   → 固定站在球門後方看出去的「全場」鏡頭，兩台機都在同一個畫面裡，不切割、不用選手視角切換
+    const dp = V3(-5.0, 3.0, 0), dl = V3(0.6, 0.9, 0);
+    const k = DUO.snap ? 1 : Math.min(1, dt*5.5);
+    camPos.lerp(dp, k); camLook.lerp(dl, k);
+    camFov(camera, 62, Math.min(1, dt*4));
+    camera.position.copy(camPos); camera.lookAt(camLook);
+    DUO.lisPos.copy(camera.position); DUO.lisLook.copy(camLook);
+  }
   DUO.sides.forEach((s,v)=>{
     // ---- 鏡頭（與單人 updateCamera 相同的三種視角，C 鍵／△ 共用切換）----
     const d = s.d, fwd = V3(Math.sin(d.yaw),0,Math.cos(d.yaw));
@@ -10404,15 +10415,18 @@ function loop(){
   }
   if(msgTimer>0){ msgTimer-=dt; if(msgTimer<=0) msgEl.style.opacity=0; }
   const duoOn = DUO.on && state!=='menu' && !REPLAY.on;   // 回放中一律全螢幕單一鏡頭
+  // 2026-12-05 現場：「充氣球場雙人...不用分左右畫面，兩台都在同個充氣場」→ 充氣場雙人不分割、共用一個鏡頭
+  const arenaShared = duoOn && DUO.kind === 'practice' && PRAC_KIND === 'arena';
   if(!duoOn) updateOccluders(dt, REPLAY.on ? rpFocus() : null);
+  else if(arenaShared) for(const o of occluders){ const m=o.material; m.opacity=1; m.transparent=false; m.depthWrite=true; }
   updateHUD();
   trainUpdateHUD();
-  updateCamera(dt);
+  if(!arenaShared) updateCamera(dt);             // 共用鏡頭的位置改由 duoFrame() 自己算，不要被這裡蓋掉
   if(REPLAY.on) rpCamera(dt);
-  if(duoOn) duoFrame(dt);                       // 左右兩個鏡頭＋各自的遮擋半透明／HUD
+  if(duoOn) duoFrame(dt);                       // 左右兩個鏡頭＋各自的遮擋半透明／HUD（充氣場雙人則是共用一個鏡頭）
   sfx.updateEngines(drones, duoOn ? DUO.lisPos : camera.position, duoOn ? DUO.lisLook : camLook, state==='play' && !bgDemo(),
                     state==='play' && SHOW_CROWD && sceneById(curScene).stands);   // 觀眾聲：只有比賽中＋有看台的場景   // 各機依與鏡頭的距離/方位即時調整音量與定位
-  if(duoOn) duoRender(); else renderer.render(scene, camera);
+  if(duoOn && !arenaShared) duoRender(); else renderer.render(scene, camera);
 }
 
 // ---------- 離線使用（2026-11-05） ----------
