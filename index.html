@@ -428,9 +428,26 @@
   body.tutL #joyL .joyBase,body.tutR #joyR .joyBase{animation:tutPulseRing .9s ease-out infinite}
   body.tutL #stickViz .svPad:first-child,body.tutR #stickViz .svPad:last-child{animation:tutPulseRing .9s ease-out infinite}
   body.tutL.tutUp #joyL .joyKnob,body.tutR.tutUp #joyR .joyKnob,
-  body.tutL.tutUp #stickViz .svPad:first-child b,body.tutR.tutUp #stickViz .svPad:last-child b{animation:tutKnobUp .5s ease-in-out infinite}
+  body.tutL.tutUp #stickViz .svPad:first-child b,body.tutR.tutUp #stickViz .svPad:last-child b,
+  body.tutL.tutUp #joyL .tutFinger,body.tutR.tutUp #joyR .tutFinger,
+  body.tutL.tutUp #stickViz .svPad:first-child .tutFinger,body.tutR.tutUp #stickViz .svPad:last-child .tutFinger{animation:tutKnobUp .5s ease-in-out infinite}
   body.tutL.tutLR #joyL .joyKnob,body.tutR.tutLR #joyR .joyKnob,
-  body.tutL.tutLR #stickViz .svPad:first-child b,body.tutR.tutLR #stickViz .svPad:last-child b{animation:tutKnobLR .6s ease-in-out infinite}
+  body.tutL.tutLR #stickViz .svPad:first-child b,body.tutR.tutLR #stickViz .svPad:last-child b,
+  body.tutL.tutLR #joyL .tutFinger,body.tutR.tutLR #joyR .tutFinger,
+  body.tutL.tutLR #stickViz .svPad:first-child .tutFinger,body.tutR.tutLR #stickViz .svPad:last-child .tutFinger{animation:tutKnobLR .6s ease-in-out infinite}
+  /* 2026-12-06 現場：「下方的搖桿要有遙控器的輪廓，然後3D手指快速來回撥動」→ 幫真正要操作的那顆搖桿疊一個
+     簡化遙控器外殼（握把，往下延伸像從手把上長出來的搖桿座）＋一個立體手（跟彈出卡片同一套畫風），
+     手跟著搖桿鈕做一樣的來回撥動動畫，沒在用的那一邊不顯示 */
+  .tutShell{display:none;position:absolute;left:-20%;right:-20%;top:-10%;bottom:-60%;z-index:-1;
+    background:linear-gradient(180deg,#1f2c54,#0c1226);border:2px solid #46568c;
+    border-radius:50% 50% 30% 30%/58% 58% 24% 24%;box-shadow:0 10px 22px rgba(0,0,0,.5)}
+  .tutFinger{display:none;position:absolute;left:50%;top:50%;width:56%;height:56%;margin:-32% 0 0 -28%;
+    z-index:3;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+  .tutFinger svg{width:100%;height:100%;display:block;overflow:visible}
+  body.tutL #joyL .tutShell,body.tutR #joyR .tutShell,
+  body.tutL #stickViz .svPad:first-child .tutShell,body.tutR #stickViz .svPad:last-child .tutShell,
+  body.tutL #joyL .tutFinger,body.tutR #joyR .tutFinger,
+  body.tutL #stickViz .svPad:first-child .tutFinger,body.tutR #stickViz .svPad:last-child .tutFinger{display:block}
 
   .expOpt.expPpl button{font-size:21px;padding:10px 38px}
   @media (max-height:500px){ .expOpt.expPpl{margin:0 0 6px;font-size:14px} .expOpt.expPpl button{font-size:15px;padding:5px 24px} }
@@ -1062,10 +1079,15 @@
   <div class="duoPos" id="duoPos0"></div><div class="duoPos" id="duoPos1"></div>
 </div>
 <div id="raceLights" style="display:none"><i></i><i></i><i></i></div>
-<div class="hud" id="stickViz"><div class="svPad"><i></i><b id="svL"></b><span>油門／旋轉</span></div><div class="svPad"><i></i><b id="svR"></b><span>前後／側飛</span></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="tutFingerGrad" cx="35%" cy="25%" r="75%">
+    <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#eef1fb"/><stop offset="100%" stop-color="#b9c3e0"/>
+  </radialGradient>
+</defs></svg>
+<div class="hud" id="stickViz"><div class="svPad"><div class="tutShell"></div><i></i><b id="svL"></b><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="20" rx="29" ry="20" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="35" y="30" width="12" height="36" rx="6" transform="rotate(-9 41 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="46" y="33" width="13" height="42" rx="6.5" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="60" y="30" width="12" height="36" rx="6" transform="rotate(9 65 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/></svg></div><span>油門／旋轉</span></div><div class="svPad"><div class="tutShell"></div><i></i><b id="svR"></b><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="20" rx="29" ry="20" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="35" y="30" width="12" height="36" rx="6" transform="rotate(-9 41 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="46" y="33" width="13" height="42" rx="6.5" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="60" y="30" width="12" height="36" rx="6" transform="rotate(9 65 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/></svg></div><span>前後／側飛</span></div></div>
 <div id="touchUI">
-  <div class="joy" id="joyL"><span class="joyLbl">油門／旋轉</span><div class="joyBase"></div><div class="joyKnob"></div></div>
-  <div class="joy" id="joyR"><span class="joyLbl">前後／側飛</span><div class="joyBase"></div><div class="joyKnob"></div></div>
+  <div class="joy" id="joyL"><span class="joyLbl">油門／旋轉</span><div class="tutShell"></div><div class="joyBase"></div><div class="joyKnob"></div><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="20" rx="29" ry="20" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="35" y="30" width="12" height="36" rx="6" transform="rotate(-9 41 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="46" y="33" width="13" height="42" rx="6.5" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="60" y="30" width="12" height="36" rx="6" transform="rotate(9 65 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/></svg></div></div>
+  <div class="joy" id="joyR"><span class="joyLbl">前後／側飛</span><div class="tutShell"></div><div class="joyBase"></div><div class="joyKnob"></div><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="20" rx="29" ry="20" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="35" y="30" width="12" height="36" rx="6" transform="rotate(-9 41 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="46" y="33" width="13" height="42" rx="6.5" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="60" y="30" width="12" height="36" rx="6" transform="rotate(9 65 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/></svg></div></div>
   <div id="touchBtns">
     <button data-k="KeyC" title="切換視角">視角</button>
     <button data-k="KeyP" title="暫停">❚❚</button>
@@ -4156,7 +4178,9 @@ function startPractice(kind){
   document.getElementById('campMapPanel').style.display = 'none';
   document.getElementById('overlay').style.display = 'none';
   sfx.init();
-  camMode = camHome();
+  // 2026-12-06 現場：「穿越圓環，單人、雙人都預設改為追視視角」→ 圓環練習（PRAC_KIND==='ring'）進場預設鏡頭
+  //   改成追視（camMode 0），不再是選手視角；其他模式（充氣場／九宮格／比賽／賽道）維持原本 camHome() 邏輯
+  camMode = PRAC_KIND === 'ring' ? 0 : camHome();
   pracKindSetup(); expShow();
   document.querySelector('#telemetry b').textContent = '你的 Striker（練習）';
   document.getElementById('scoreboard').style.display = 'none';
