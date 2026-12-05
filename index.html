@@ -4872,6 +4872,8 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyV' && document.getElementById('rpBtn').style.display !== 'none'){ rpOpen(); return; }
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  // 2026-12-05 現場：「按空白鍵，體驗就能繼續下一場從頭開始」→ 結算畫面顯示中按空白鍵＝點「下一位／再來一次」，不用每次伸手點按鈕
+  if(e.code==='Space' && !e.repeat && document.getElementById('pracResult').style.display !== 'none') document.getElementById('prAgain').click();
   if(e.code==='KeyC') camNext();
   if(mode==='net'){
     // 網路對戰：比賽流程只能由房主操作（P/R），避免雙方狀態互相搶權；
