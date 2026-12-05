@@ -6107,12 +6107,26 @@ function duoFrame(dt){
     //   → 單人充氣場用的是「選手視角」：人站在 VIEW_EYE.y（眼睛高度 1.5m）、x＝VIEW_EYE.matchX（選手站位），
     //     幾乎平視、沒有從高處往下看的俯角；雙人這裡沿用同樣的站位高度與站法，只是鏡頭固定、兩人共用，
     //     不用每台機各自的選手視角（不然又要切回左右兩套）。
-    const dp = V3(VIEW_EYE.matchX, VIEW_EYE.y, 0), dl = V3(-1.5, 0.9, 0);
-    const k = DUO.snap ? 1 : Math.min(1, dt*5.5);
-    camPos.lerp(dp, k); camLook.lerp(dl, k);
-    camFov(camera, 62, Math.min(1, dt*4));
-    camera.position.copy(camPos); camera.lookAt(camLook);
-    DUO.lisPos.copy(camera.position); DUO.lisLook.copy(camLook);
+    // 2026-12-05 現場（追焦）：「不能像單人一樣追焦是嗎？」→ 人（鏡頭站位）不動，但視線跟縮放改成「追」兩台機：
+    //   朝兩機中點看、兩機飛遠了自動拉近、兩機分得比較開（左右或一高一低）也會自動拉遠確保兩台都在畫面裡，
+    //   概念跟單人選手視角的自動追焦一樣，只是改成同時盯兩個目標而不是一個。
+    {
+      const eye = V3(VIEW_EYE.matchX, VIEW_EYE.y, 0);
+      const d0 = DUO.sides[0].d, d1 = DUO.sides[1].d;
+      const mid = d0.pos.clone().add(d1.pos).multiplyScalar(0.5);
+      const dx = mid.x - eye.x, dy = mid.y - eye.y, dz = mid.z - eye.z, flat = Math.max(0.3, Math.hypot(dx, dz));
+      const yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, flat);
+      const farD = Math.max(Math.hypot(d0.pos.x-eye.x, d0.pos.y-eye.y, d0.pos.z-eye.z), Math.hypot(d1.pos.x-eye.x, d1.pos.y-eye.y, d1.pos.z-eye.z));
+      let fov = clamp(62 - (farD - VIEW_EYE.zoomFrom)*VIEW_EYE.zoomRate, VIEW_EYE.minFov, 62);
+      const a0 = Math.atan2(d0.pos.x-eye.x, d0.pos.z-eye.z), a1 = Math.atan2(d1.pos.x-eye.x, d1.pos.z-eye.z);
+      fov = clamp(Math.max(fov, Math.abs(angDiff(a0,a1))*360/Math.PI*1.4), VIEW_EYE.minFov, 80);
+      const dp = eye, dl = eye.clone().add(V3(Math.sin(yaw)*Math.cos(pitch)*4, Math.sin(pitch)*4, Math.cos(yaw)*Math.cos(pitch)*4));
+      const k = DUO.snap ? 1 : Math.min(1, dt*VIEW_EYE.follow);
+      camPos.lerp(dp, k); camLook.lerp(dl, k);
+      camFov(camera, fov, Math.min(1, dt*VIEW_EYE.zoomFollow));
+      camera.position.copy(camPos); camera.lookAt(camLook);
+      DUO.lisPos.copy(camera.position); DUO.lisLook.copy(camLook);
+    }
   }
   DUO.sides.forEach((s,v)=>{
     // ---- 鏡頭（與單人 updateCamera 相同的三種視角，C 鍵／△ 共用切換）----
