@@ -399,6 +399,16 @@
   .expOpt button,#mfDuoOpt button,#raceDuoOpt .sceneBtn{background:#1d3f86!important;border:2px solid #8fc4ff!important;color:#fff!important;font-weight:800!important;opacity:1!important;box-shadow:0 2px 8px rgba(0,0,0,.45)}
   .expOpt button.sel,#mfDuoOpt button.sel,#raceDuoOpt .sceneBtn.on{background:#ffc21a!important;border-color:#fff!important;color:#1b1200!important;box-shadow:0 0 0 3px rgba(255,194,26,.45),0 2px 8px rgba(0,0,0,.45)}
   .expOpt.expPpl{margin:0 0 12px;font-size:19px;font-weight:900;color:#fff;gap:14px}
+  #expTut{display:none;position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:40;text-align:center;color:#fff;background:rgba(8,14,30,.82);border:2px solid #ffd75a;border-radius:18px;padding:14px 30px 16px;box-shadow:0 0 26px rgba(255,210,40,.3)}
+  body.expTutOn #expTut{display:block}
+  #expTut .etNo{font-size:14px;font-weight:900;color:#ffd75a;letter-spacing:2px}
+  #expTut .etIc{font-size:40px;line-height:1.1;margin:2px 0}
+  #expTut .etTxt{font-size:24px;font-weight:900}
+  #expTut .etSub{font-size:13px;color:#9fb0d8;margin-top:4px}
+  @keyframes tutPulse{from{box-shadow:0 0 0 rgba(255,215,90,.9)}to{box-shadow:0 0 0 16px rgba(255,215,90,0)}}
+  body.tutL #joyL .joyBase,body.tutL #stickViz .svPad:first-child{animation:tutPulse 1s ease-out infinite}
+  body.tutR #joyR .joyBase,body.tutR #stickViz .svPad:last-child{animation:tutPulse 1s ease-out infinite}
+
   .expOpt.expPpl button{font-size:21px;padding:10px 38px}
   @media (max-height:500px){ .expOpt.expPpl{margin:0 0 6px;font-size:14px} .expOpt.expPpl button{font-size:15px;padding:5px 24px} }
   .expStat{margin-top:12px;font-size:17px;color:#e6eeff} .expStat b{font-size:30px;color:#ffd75a;margin:0 4px;vertical-align:-3px}
@@ -955,6 +965,7 @@
 <div class="hud" id="plPass"><div class="ppTop"></div><div class="ppName"></div><div class="ppSub"></div></div>
 <div class="hud" id="pracReturn" style="display:none;top:30%;left:50%;transform:translateX(-50%);padding:10px 28px;border-radius:14px;background:rgba(20,14,0,.85);border:2px solid #ffb800;color:#ffe066;font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:2px;pointer-events:none">回半場！退到黃線後方才能再穿環</div>
 <div class="hud" id="raceOff" style="display:none;top:24%;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:14px;background:rgba(40,8,0,.88);border:2px solid #ff6a3a;color:#ffd0bd;font-size:clamp(18px,2.8vw,28px);font-weight:900;letter-spacing:1px;pointer-events:none;text-align:center">偏離航線</div>
+<div id="expTut"><div class="etNo" id="etNo"></div><div class="etIc" id="etIc"></div><div class="etTxt" id="etTxt"></div><div class="etSub">完成才會開始計時</div></div>
 <div id="pracResult"><div class="prBox"><h3>時間到！</h3><div id="prBig"></div><div id="prSub"></div><div id="prPassed" style="font-size:13px;color:#7dffa9;margin-top:4px;max-width:420px"></div><div id="prLadder" style="margin:6px 0 10px;font-size:14px;color:#ffd75a;min-height:1.2em"></div>
   <div class="prRow"><button class="modeBtn" id="prAgain">再來一次</button><button class="modeBtn" id="prLadderBtn">天梯排行</button><button class="modeBtn" id="prMenu">回選單</button></div></div></div>
 <div class="hud" id="campGoal" style="display:none"></div>
@@ -1340,7 +1351,7 @@ const REST_WALL = 0.42;         // 撞牆/網恢復係數
 const FIELD = { hx: 3, hz: 1.5, h: 3 };  // 場地 6×3×3 m（半長3、半寬1.5、高3）
 // 飛行邊界（Drone.step 用）：平常＝場地；飛行賽道模式會暫時放大成開放空間（raceSetArena）
 const ARENA = { hx: FIELD.hx, hz: FIELD.hz, h: FIELD.h };
-const RING = { R: 0.20, Ro: 0.35, depth: 0.10, y: 2.25, x: 2.2 }; // 2026-10-21 業主比賽規格：內徑 40cm（R＝開口半徑，球的 2 倍）、外徑 70cm；2026-10-31 業主指定厚度改 10cm（原 20cm）；中心高 1.6 → 2.25m（業主給的比賽照片：球門吊在頂部橫管正下方，框頂離橫管很近）
+const RING = { R: 0.27, Ro: 0.35, depth: 0.10, y: 2.25, x: 2.2 };  // 2026-12-05 現場：「體驗的穿越環要更大，更容易進」→ 開口 R 由 0.20 調到 0.27（外徑/厚度不變，框變細但照原本機制自動套用到比賽、圓環練習、充氣場穿環） // 2026-10-21 業主比賽規格：內徑 40cm（R＝開口半徑，球的 2 倍）、外徑 70cm；2026-10-31 業主指定厚度改 10cm（原 20cm）；中心高 1.6 → 2.25m（業主給的比賽照片：球門吊在頂部橫管正下方，框頂離橫管很近）
 // 2026-07-22 業主要求「球門可以大一些」：R 由 0.2（40cm 開口，Class 20 官方規格）調到 0.26（52cm 開口）。
 // 機體半徑 DRONE_R=0.10，可容許的偏心量（checkGoals/checkPracticePass 的 radial 判定）從 0.1m 提高到
 // 0.16m，穿框明顯好瞄；視覺網環（torus）、吊掛織帶、剛體碰撞都直接讀這個常數，不用另外改。
@@ -3585,6 +3596,44 @@ let pracRings = [];
 //   ring＝原本的靶場圓環；arena＝充氣球場裡穿紅隊球門（−x 方向，回己方半場後可再穿）；nine＝靶場九宮格（穿過的格子點亮，九格全亮完成）
 let PRAC_KIND = 'ring';
 const EXP = { on:false, counted:false, t:0, prevField:null };
+
+// ---------- 圓環練習教學關卡（2026-12-05 現場：「可以加入教學模式，才開始」→ 起飛／轉頭／移動各一小關，完成才開始計時）----------
+const EXP_TUT_STEPS = [
+  {key:'up',  no:'教學 1/3', ic:'⬆️', tx:'推油門　起飛', side:'L'},
+  {key:'yaw', no:'教學 2/3', ic:'↩️', tx:'轉頭　看看四周', side:'L'},
+  {key:'fwd', no:'教學 3/3', ic:'➡️', tx:'往前飛　一小段', side:'R'},
+];
+function expTutStart(){
+  EXP.tut = {step:0};
+  document.body.classList.add('expTutOn');
+  expTutSetupStep();
+}
+function expTutSetupStep(){
+  const t = EXP.tut; t.y0 = player.pos.y; t.yaw0 = player.yaw; t.x0 = player.pos.x; t.z0 = player.pos.z;
+  const s = EXP_TUT_STEPS[t.step];
+  document.getElementById('etNo').textContent = s.no;
+  document.getElementById('etIc').textContent = s.ic;
+  document.getElementById('etTxt').textContent = s.tx;
+  document.body.classList.toggle('tutL', s.side === 'L'); document.body.classList.toggle('tutR', s.side === 'R');
+}
+function expTutTick(){
+  const t = EXP.tut; if(!t) return;
+  const s = EXP_TUT_STEPS[t.step];
+  let done = false;
+  if(s.key === 'up') done = player.pos.y - t.y0 > 0.4;
+  else if(s.key === 'yaw'){ let d = player.yaw - t.yaw0; d = ((d + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI; done = Math.abs(d) > 2.4; }
+  else if(s.key === 'fwd') done = Math.hypot(player.pos.x - t.x0, player.pos.z - t.z0) > 1.1;
+  if(!done) return;
+  flashMsg('✓ ' + s.tx, '#7dffa9', 1.0);
+  t.step++;
+  if(t.step >= EXP_TUT_STEPS.length) expTutEnd(); else expTutSetupStep();
+}
+function expTutEnd(){
+  EXP.tut = null;
+  document.body.classList.remove('expTutOn', 'tutL', 'tutR');
+  pracTimeLeft = PRAC_TIME; pracElapsed = 0;
+  flashMsg('開始！' + pracFmt(PRAC_TIME) + ' 計時', '#ffd75a', 1.4);
+}
 let expAutoT = null;   // 2026-12-05 現場：「圓環練習人多，跳出結果自動 3 秒換下一位，關主不用每次按」
 const EXP_KEY = 'hsinchuDroneExpDayV1';
 const expToday = () => new Date().toLocaleDateString('sv-SE');
@@ -3955,6 +4004,7 @@ function updatePracticeHUD(){
 }
 function practiceTick(dt){        // 每幀呼叫一次：倒數（或不限時的計時），時間到就結束
   if(devilMode()){ devilTick(dt); return; }
+  if(EXP.on && PRAC_KIND === 'ring' && EXP.tut){ expTutTick(); return; }
   if(pracEnded) return;
   if(PRAC_TIME > 0){ pracTimeLeft -= dt; if(pracTimeLeft <= 0){ pracTimeLeft = 0; updatePracticeHUD(); pracFinish(); return; } }
   else pracElapsed += dt;
@@ -3981,6 +4031,7 @@ function pracFinish(){
   document.getElementById('pracResult').style.display = 'flex'; document.getElementById('pracReturn').style.display = 'none';
 }
 function checkPracticePass(dt){
+  if(EXP.on && EXP.tut) return;   // 教學關卡進行中，先不算穿越次數
   const d = player;
   const rb = document.getElementById('pracReturn');
   const arena = PRAC_KIND === 'arena';
@@ -4025,6 +4076,8 @@ function restartPractice(){
   pladReset();
   if(devilMode()) devilStart();
   setState('play');
+  if(EXP.on && PRAC_KIND === 'ring') expTutStart();
+  else{ EXP.tut = null; document.body.classList.remove('expTutOn', 'tutL', 'tutR'); }
 }
 function startPractice(kind){
   const fromExp = typeof kind === 'string';
