@@ -419,23 +419,18 @@
   @keyframes tutHandLR{0%,50%,100%{transform:translateX(0)}22%{transform:translateX(-15px)}72%{transform:translateX(15px)}}
   body.tutL.tutUp #gripL,body.tutR.tutUp #gripR{animation:tutHandUp 1s ease-in-out infinite}
   body.tutL.tutLR #gripL,body.tutR.tutLR #gripR{animation:tutHandLR 1.6s ease-in-out infinite}
-  /* 2026-12-05 現場：「其實可以用下方搖桿的波動狀態大力提示」→ 畫面下方真正的搖桿也一起做同樣的大力提示（第二層加強）：
-     外圈大範圍發光波動＋整支搖桿放大縮小，並在搖桿正中央疊一個方向箭頭（往上／往左右），不用任何術語文字 */
+  /* 2026-12-05 現場：「其實可以用下方搖桿的波動狀態大力提示」→ 畫面下方真正的搖桿也一起做同樣的大力提示（第二層加強）：外圈大範圍發光波動
+     2026-12-05 現場（後續修正）：「我希望下方的操作桿不要用箭頭，而是透過快速來回撥動，讓使用者能更清楚」→ 拿掉方向箭頭文字，
+       改成搖桿「真的」快速來回撥動（上下／左右位移），用實際動作示範，比符號更直覺 */
   @keyframes tutPulseRing{0%{box-shadow:0 0 0 0 rgba(255,215,90,.95)}70%{box-shadow:0 0 0 30px rgba(255,215,90,0)}100%{box-shadow:0 0 0 0 rgba(255,215,90,0)}}
-  @keyframes tutPulseScale{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  @keyframes tutKnobUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-65%)}}
+  @keyframes tutKnobLR{0%,100%{transform:translateX(0)}25%{transform:translateX(-65%)}75%{transform:translateX(65%)}}
   body.tutL #joyL .joyBase,body.tutR #joyR .joyBase{animation:tutPulseRing .9s ease-out infinite}
-  body.tutL #joyL .joyKnob,body.tutR #joyR .joyKnob{animation:tutPulseScale .9s ease-in-out infinite}
   body.tutL #stickViz .svPad:first-child,body.tutR #stickViz .svPad:last-child{animation:tutPulseRing .9s ease-out infinite}
-  body.tutL #stickViz .svPad:first-child b,body.tutR #stickViz .svPad:last-child b{animation:tutPulseScale .9s ease-in-out infinite}
-  body.tutL #joyL .joyBase::after,body.tutR #joyR .joyBase::after,
-  body.tutL #stickViz .svPad:first-child::after,body.tutR #stickViz .svPad:last-child::after{
-    content:''; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-size:34px; color:#2a1900; text-shadow:0 0 6px #fff, 0 0 2px #fff; pointer-events:none; font-weight:900;
-  }
-  body.tutUp #joyL .joyBase::after, body.tutUp #joyR .joyBase::after,
-  body.tutUp #stickViz .svPad:first-child::after, body.tutUp #stickViz .svPad:last-child::after{ content:'⬆'; }
-  body.tutLR #joyL .joyBase::after, body.tutLR #joyR .joyBase::after,
-  body.tutLR #stickViz .svPad:first-child::after, body.tutLR #stickViz .svPad:last-child::after{ content:'↔'; }
+  body.tutL.tutUp #joyL .joyKnob,body.tutR.tutUp #joyR .joyKnob,
+  body.tutL.tutUp #stickViz .svPad:first-child b,body.tutR.tutUp #stickViz .svPad:last-child b{animation:tutKnobUp .5s ease-in-out infinite}
+  body.tutL.tutLR #joyL .joyKnob,body.tutR.tutLR #joyR .joyKnob,
+  body.tutL.tutLR #stickViz .svPad:first-child b,body.tutR.tutLR #stickViz .svPad:last-child b{animation:tutKnobLR .6s ease-in-out infinite}
 
   .expOpt.expPpl button{font-size:21px;padding:10px 38px}
   @media (max-height:500px){ .expOpt.expPpl{margin:0 0 6px;font-size:14px} .expOpt.expPpl button{font-size:15px;padding:5px 24px} }
