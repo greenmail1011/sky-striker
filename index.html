@@ -3701,6 +3701,8 @@ function expTime(on){
 }
 function expTick(dt, n){ if(EXP.on && !EXP.counted && !devilMode()){ EXP.t += dt; if(EXP.t > 5){ EXP.counted = true; expAdd(n, 0); } } }   // 飛超過 5 秒才算一位（連按重來不灌水）
 const ARENA_LINE_X = 0;
+const ARENA_DUO_Z = [-0.6, 0.6];   // 2026-12-05 現場：「充氣場穿越可以像圓環練習左右分割，但是同一個球場」→ 兩人共用同一個球門、同一塊場地，
+                                    // 只用很小的起飛點間距避免疊在一起，不像圓環練習那樣各自一條分開的跑道
 const NINE = { c:0.55, y0:0.75, x:0, bar:0.022 };
 const NINE_AIM = { x:NINE.x, y:NINE.y0 + NINE.c*3 - RING.Ro };    // 選手視角要把整面板子的頂端留在畫面內
 let nineGrp = null, nineCells = [];
@@ -3996,16 +3998,19 @@ function homeReturn(v){
   if(!homeActive()) return;
   const duo = mode === 'duo', d = duo ? DUO.sides[v].d : player;
   d.reset();
-  if(duo){ pracPlace(d, PRAC_DUO_Z[v]); DUO.pracNeed[v] = false; duoMsg(v, '已回到起始區', '#9fd0ff', 1.2); DUO.snap = true; }
+  if(duo){
+    if(PRAC_KIND === 'arena'){ d.pos.z = ARENA_DUO_Z[v]; d.prevX = d.pos.x; } else pracPlace(d, PRAC_DUO_Z[v]);
+    DUO.pracNeed[v] = false; duoMsg(v, '已回到起始區', '#9fd0ff', 1.2); DUO.snap = true;
+  }
   else{
     if(PRAC_KIND === 'arena'){ d.pos.z = 0; d.prevX = d.pos.x; } else pracPlace(d, 0);
     pracNeedReturn = false; flashMsg('已回到起始區', '#9fd0ff', 1.1);
   }
   homeT[v] = 0;
 }
-function homeTick(dt){     // 開闊場地的出界自動拉回（充氣場有網子，不需要）
+function homeTick(dt){     // 開闊場地的出界自動拉回（充氣場有網子，不需要，雙人也一樣）
   const duo = mode === 'duo';
-  if(!duo && PRAC_KIND === 'arena'){ homeT[0] = 0; return; }
+  if(PRAC_KIND === 'arena'){ homeT[0] = 0; homeT[1] = 0; return; }
   for(let v=0; v<(duo?2:1); v++){
     const d = duo ? DUO.sides[v].d : player, lane = duo ? PRAC_DUO_Z[v] : 0, Z = HOME_ZONE;
     const out = d.pos.x < Z.xMin || d.pos.x > Z.xMax || Math.abs(d.pos.z - lane) > Z.z || d.pos.y > Z.y;
@@ -5311,7 +5316,7 @@ const VIEW_EYE = { goalFar:3.6, goalNear:1.4, goalFov:44, deadYaw:0.16, deadPitc
 function pilotView(d, v){
   const duoP = DUO.on && DUO.kind === 'practice', prac = (mode === 'practice' && PRAC_KIND !== 'arena') || duoP;   // 充氣場穿環＝跟比賽一樣的選手視角
   const sIdx = Math.max(0, duoSideOf(d));                         // 雙人練習：自己是左邊（P1）還是右邊（P2）
-  const lane = duoP ? PRAC_DUO_Z[sIdx] * (PRAC_KIND === 'nine' ? 0.45 : 1) : 0;   // 雙人練習：各自站在自己那個環的後方
+  const lane = duoP ? (PRAC_KIND === 'arena' ? ARENA_DUO_Z[sIdx] : PRAC_DUO_Z[sIdx] * (PRAC_KIND === 'nine' ? 0.45 : 1)) : 0;   // 雙人練習：各自站在自己那個環（或充氣場共用球門）的後方
   const side = prac ? -1 : (d.team === 'red' ? 1 : -1);           // 紅隊選手區在 +x 端、藍隊在 −x 端
   const yaw0 = -side*Math.PI/2;                                   // 正對場中央的方向
   // 自己的球不能掉到畫面最下面或被下方數據列蓋住（2026-12-04 業主：「圓環練習一開始看不到球」）；雙人畫面依數據列實際高度算
@@ -5338,7 +5343,7 @@ function pilotView(d, v){
     // 半場線一定要在畫面內（2026-12-04 業主）：地上 x=0 那條線在畫面中的高度不低於 −LINE_NDC（避開下方搖桿與數據列）→ 抬頭角有上限
     const lineAng = -Math.atan2(eye.y, Math.abs(eye.x) / Math.max(0.5, -side*Math.sin(y2)));
     const pMax = h => lineAng + Math.atan((VIEW_EYE.lineNdc + (0.93 - VIEW_EYE.lineNdc)*goalW)*Math.tan(h));
-    const ring = prac ? (PRAC_KIND === 'nine' ? NINE_AIM : pracRings[duoP ? sIdx : 0] || null) : null;                 // 練習的目標圓環頂端也要在畫面內（上方比分列之下）；雙人練習各自看自己那個環，原本固定看 pracRings[0] 導致 P2 視角對不準
+    const ring = prac ? (PRAC_KIND === 'nine' ? NINE_AIM : PRAC_KIND === 'arena' ? ringWest : pracRings[duoP ? sIdx : 0] || null) : null;   // 練習的目標圓環頂端也要在畫面內；圓環雙人各自看自己那環，充氣場雙人共用同一個球門
     const tPitch = ring ? Math.atan2(ring.y + RING.Ro - eye.y, Math.abs(eye.x - ring.x)) : -9;
     const pLow = h => Math.max(dPitch - h*0.76, tPitch - Math.atan(VIEW_EYE.ringNdc*Math.tan(h)));
     const fits = h => pLow(h) <= pMax(h);                                                  // 飛機、圓環、半場線能同時入鏡
@@ -5971,7 +5976,9 @@ function duoCleanup(){
 }
 // ---- 雙人圓環練習（2026-10-21，業主：「圓環練習也可以分兩人」）----
 function duoStartPractice(fromExp, kind){
-  startPractice(kind === 'nine' ? 'nine' : undefined);                        // 共用單人練習的進場流程（藏計分板、清闖關、開音效…）
+  // 2026-12-05 現場：原本只把 'nine' 往下傳，'arena'（充氣場穿環）一律被當成 undefined → 變成圓環；
+  //   現在把三種都原樣傳下去，startPractice() 才會正確設定 PRAC_KIND==='arena'（隱藏東邊球門、換成充氣場地）
+  startPractice(kind === 'nine' || kind === 'arena' ? kind : undefined);       // 共用單人練習的進場流程（藏計分板、清闖關、開音效…）
   EXP.on = fromExp; EXP.counted = false; EXP.t = 0; expShow();
   expTime(fromExp);
   mode = 'duo'; DUO.kind = 'practice'; DUO.on = true;
@@ -5989,9 +5996,13 @@ function duoPracReset(){
   });
   DUO.pracCnt = [0,0]; DUO.pracCD = [0,0]; DUO.pracNeed = [false,false]; DUO.pracLead = -1;
   pracLayout(true);
-  if(PRAC_KIND === 'nine'){ pracRings.forEach(r=>r.grp.visible = false); nineReset(); DUO.nineWin = -1; }
-  const dk = document.getElementById('dpKind'); if(dk) dk.textContent = PRAC_KIND === 'nine' ? '九宮格搶連線' : '圓環練習';
-  DUO.sides.forEach((s,v)=>pracPlace(s.d, PRAC_DUO_Z[v]));
+  if(PRAC_KIND !== 'ring') pracRings.forEach(r=>r.grp.visible = false);
+  if(PRAC_KIND === 'nine'){ nineReset(); DUO.nineWin = -1; }
+  const dk = document.getElementById('dpKind');
+  if(dk) dk.textContent = PRAC_KIND === 'nine' ? '九宮格搶連線' : PRAC_KIND === 'arena' ? '充氣場穿環' : '圓環練習';
+  // 2026-12-05 現場：充氣場雙人＝同一個球門、同一塊場地，只用很小的起飛點間距，不像圓環練習各自一條跑道（下方 PRAC_DUO_Z）
+  if(PRAC_KIND === 'arena') DUO.sides.forEach((s,v)=>{ s.d.pos.z = ARENA_DUO_Z[v]; s.d.prevX = s.d.pos.x; });
+  else DUO.sides.forEach((s,v)=>pracPlace(s.d, PRAC_DUO_Z[v]));
   pracTimeLeft = PRAC_TIME; pracElapsed = 0; pracEnded = false;
   pladReset();                                       // 取得天梯名單：兩人各自超越榜上的人時跳提示
   document.getElementById('pracResult').style.display = 'none';
@@ -6009,9 +6020,10 @@ function duoPracHUD(){
   document.getElementById('dpC0').textContent = c[0]; document.getElementById('dpC1').textContent = c[1];
   [0,1].forEach(v=>document.getElementById('dpS'+v).classList.toggle('lead', c[v] > c[1-v]));
 }
-function duoNextTxt(v){   // 左右下方面板：距離超越天梯上的下一位還差幾顆
+function duoNextTxt(v){   // 左右下方面板：距離超越天梯上的下一位還差幾顆（充氣場不計入天梯，顯示進球數就好）
   const el = document.getElementById('duoNext'+v), c = DUO.pracCnt[v];
   if(PRAC_KIND === 'nine'){ el.textContent = '你是 ' + (v ? '紅 ✕' : '藍 ○') + '，先連成三格就贏'; return; }
+  if(PRAC_KIND === 'arena'){ el.textContent = '已進 ' + c + ' 球'; return; }
   const up = PLAD.rows.filter(r=>r.c >= c && r.c > 0).pop();
   el.textContent = up ? '再 ' + (up.c - c + 1) + ' 顆超越「' + up.n + '」' : '已超越天梯全部';
 }
@@ -6038,26 +6050,28 @@ function duoRestart(){ if(DUO.kind === 'practice') duoPracReset(); else if(DUO.k
 function duoCheckPracticePass(dt){
   if(pracEnded) return;
   if(PRAC_KIND === 'nine'){ duoNineCheck(); return; }
+  const arena = PRAC_KIND === 'arena';
   DUO.sides.forEach((s,v)=>{
-    const d = s.d, ring = pracRings[v];               // 一人一個環，只算自己的
-    if(DUO.pracNeed[v] && d.pos.x < PRAC_HALF_X){ DUO.pracNeed[v] = false; duoMsg(v, '可以再穿一次', '#7dffa9', 0.9); }
+    const d = s.d, ring = arena ? ringWest : pracRings[v];   // 充氣場：兩人共用同一個球門；圓環：一人一個環，只算自己的
+    const backHalf = arena ? d.pos.x > ARENA_LINE_X : d.pos.x < PRAC_HALF_X;
+    if(DUO.pracNeed[v] && backHalf){ DUO.pracNeed[v] = false; duoMsg(v, '可以再穿一次', '#7dffa9', 0.9); }
     DUO.pracCD[v] = Math.max(0, DUO.pracCD[v] - dt);
     if(DUO.pracCD[v] > 0) return;
-    const dir = pracPassDir(d, ring);
+    const dir = pracPassDir(d, ring) * (arena ? -1 : 1);
     if(!dir) return;
     DUO.pracCD[v] = 0.6;
-    if(dir < 0){ duoMsg(v, '方向相反，請由西往東（→）穿越', '#ffb454', 1.0); return; }
-    if(DUO.pracNeed[v]){ duoMsg(v, '先退回半場（黃線後方）再穿越', '#ffb454', 1.0); return; }
+    if(dir < 0){ duoMsg(v, arena ? '方向相反，要從自己半場往球門穿' : '方向相反，請由西往東（→）穿越', '#ffb454', 1.0); return; }
+    if(DUO.pracNeed[v]){ duoMsg(v, arena ? '先退回自己半場再穿越' : '先退回半場（黃線後方）再穿越', '#ffb454', 1.0); return; }
     DUO.pracNeed[v] = true;
     const n = ++DUO.pracCnt[v]; if(EXP.on) expAdd(0, 1);
     ring.passes = (ring.passes||0) + 1;
-    const passed = PLAD.rows.filter(r=>r.kind === 'player' && r.c === n - 1).map(r=>r.n);
+    const passed = arena ? [] : PLAD.rows.filter(r=>r.kind === 'player' && r.c === n - 1).map(r=>r.n);   // 充氣場不計入天梯，不比對超越名單
     if(n > DUO.pracCnt[1-v] && DUO.pracLead !== v){
       const flip = DUO.pracLead === 1-v; DUO.pracLead = v;
       duoMsg(v, flip ? '▲ 反超對手！' : '▲ 領先！', '#ffd75a', 1.8);
       if(flip) duoMsg(1-v, '▼ 被超車了', '#ff8a8a', 1.8);
     }else if(passed.length) duoMsg(v, '▲ 超越 ' + passed[0], '#ffd75a', 1.8);
-    else duoMsg(v, '✓ 第 ' + n + ' 次　退回黃線後再穿', '#7dffa9', 1.2);
+    else duoMsg(v, arena ? '✓ 第 ' + n + ' 球　退回半場再穿' : '✓ 第 ' + n + ' 次　退回黃線後再穿', '#7dffa9', 1.2);
     duoNextTxt(v);
     sfx.goal();
     ringPulse = {ring, t:0};
@@ -6135,8 +6149,10 @@ function duoRender(){
     if(camMode===CAM_PILOT && DUO.kind==='match') PILOT.list.forEach(P=>{ if(P.root.visible && P.d.team === DUO.sides[v].d.team){ P.root.visible = false; hid.push(P); } });
     // 雙人圓環練習：每一邊都跟單人畫面一樣的角度（2026-12-04 業主：「雙人天梯的角度也要調整」）→
     //   起飛坪移到自己這條線的正下方（場地不歪、自己的環在正中央），對方的環和球只在對方畫面出現。只影響這一次繪製。
+    // 2026-12-05 現場：「充氣場穿越可以像圓環練習左右分割，但是同一個球場」→ 充氣場雙人不做這個鏡像搬移／互相隱藏，
+    //   兩邊畫面共用同一塊地板、同一個球門，彼此都看得到對方（像真的站在同一個球場裡）。
     const prac = DUO.kind === 'practice';
-    if(prac && PRAC_KIND !== 'nine'){      // 九宮格是兩人共用一面板子、看得到對手
+    if(prac && PRAC_KIND !== 'nine' && PRAC_KIND !== 'arena'){      // 九宮格／充氣場：兩人共用同一個場地、看得到對手
       floor.position.z = PRAC_DUO_Z[v];
       const od = DUO.sides[1-v].d;
       [pracRings[1-v] && pracRings[1-v].grp, od.mesh.grp, od.mesh.ribbon].forEach(o=>{ if(o && o.visible){ o.visible = false; hid.push(o); } });
@@ -6833,7 +6849,8 @@ document.querySelectorAll('#menuFlow [data-exp]').forEach(b=>b.addEventListener(
   const k = b.dataset.exp;
   MF.mode = null; MF.from = null; MF.stage = '1';        // 按 M 回到體驗專區（三分類併入主選單第 1 步）
   if(k !== 'arena' && curScene !== 'sky') setScene('sky');
-  if(k !== 'arena' && DUO.pracDuo) duoStartPractice(true, k); else startPractice(k);
+  // 2026-12-05 現場：「充氣場穿越其實可以像圓環練習左右分割畫面，但是同一個球場」→ 充氣場也開放雙人（原本整個排除）
+  if(DUO.pracDuo) duoStartPractice(true, k); else startPractice(k);
 }));
 document.getElementById('mfGo').addEventListener('click', e=>{
   e.stopPropagation();
