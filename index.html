@@ -3787,19 +3787,22 @@ function nineReset(){
 }
 // ---------- 九宮格打擊魔鬼（單人；2026-12-04 14:07 業主：「像夜市那種，九格打擊魔鬼，碰到就擊倒；明天體驗人數很多，不要讓每位太久」） ----------
 //   14:10「單人版可以一分鐘挑戰碰倒幾個」→ 一位固定 60 秒、算擊倒總數；九隻全倒就全部復活繼續打；推動飛機才開始倒數（換人時不會白扣）；碰到就倒（不用穿越、不用退回黃線），撞到後自動彈回方便再瞄準
-const DEVIL = { time:60, step:0, rounds:0, idle:0, startX:-2.5, reach:DRONE_R + 0.055, started:false, home:V3(), endT:-1, overAt:0, last:0 };
+// 2026-12-05 現場：「對小朋友來說九宮格比較難」「九宮格不應該限時間」→ 拿掉 60 秒倒數，改成不限時（跟圓環練習的
+//   「不限時」同一套概念：往上累計已玩時間，不會自動結束，玩多久都可以，自己按「再來一次」重新開始）
+const DEVIL = { step:0, rounds:0, idle:0, startX:-2.5, reach:DRONE_R + 0.055, started:false, home:V3(), endT:-1, overAt:0, last:0 };
 const devilMode = ()=> mode === 'practice' && PRAC_KIND === 'nine';
-function devilStart(){          // restartPractice 時呼叫：起點拉近一點，等飛機動了才倒數
+function devilStart(){          // restartPractice 時呼叫：起點拉近一點，等飛機動了才開始算時間
   player.pos.x = DEVIL.startX; player.prevX = player.pos.x;
   DEVIL.started = false; DEVIL.endT = -1; DEVIL.last = 0; DEVIL.home.copy(player.pos);
   DEVIL.step = 0; DEVIL.rounds = 0; DEVIL.idle = 0;
-  pracTimeLeft = DEVIL.time; devilHUD(); nineOrderShow();
+  pracElapsed = 0; devilHUD(); nineOrderShow();
 }
 function devilHUD(){
   updatePracticeHUD();
   const t = document.getElementById('pracTimeEl'); if(!t) return;
-  t.textContent = Math.ceil(pracTimeLeft) + ' 秒'; t.style.color = pracTimeLeft <= 10 ? '#ff6a6a' : '#ffd75a';
-  const l = document.getElementById('pracTimeLbl'); if(l) l.textContent = DEVIL.started ? '剩餘' : '推搖桿開始';
+  t.textContent = DEVIL.started ? pracFmt(pracElapsed) : '尚未開始';
+  t.style.color = '#ffd75a';
+  const l = document.getElementById('pracTimeLbl'); if(l) l.textContent = DEVIL.started ? '已玩' : '推搖桿開始';
 }
 function devilBegin(){
   if(DEVIL.started) return;
@@ -3813,8 +3816,7 @@ function devilTick(dt){
     const i = player.input || {};
     if(player.pos.distanceTo(DEVIL.home) > 0.3 || Math.abs(i.pitch||0) > 0.25 || Math.abs(i.roll||0) > 0.25) devilBegin();
   }else{
-    pracTimeLeft -= dt;
-    if(pracTimeLeft <= 0){ pracTimeLeft = 0; devilHUD(); devilFinish(); return; }
+    pracElapsed += dt;
     DEVIL.idle += dt;
   }
   const hint = DEVIL.endT < 0 && DEVIL.idle > 6;      // 6 秒找不到 → 該打的那一格輕輕放大提示（不讓小朋友卡住）
@@ -4142,6 +4144,8 @@ function startPractice(kind){
   campExitCleanup();                        // 若剛才在闖關模式，清掉關卡道具與闖關 HUD
   EXP.on = fromExp; PRAC_KIND = fromExp ? kind : 'ring';
   expTime(fromExp);
+  // 2026-12-05 現場：「對小朋友來說九宮格比較難」「九宮格不應該限時間」→ 九宮格不倒數，打完九格或連成一線才結束，不會被時間追著跑
+  if(PRAC_KIND === 'nine') PRAC_TIME = 0;
   if(PRAC_KIND === 'nine') nineBuild();
   if(PRAC_KIND === 'arena'){ EXP.prevField = fieldStyle; setFieldStyle('inflatable'); }
   else pracOpen();                          // 靶場：藏起比賽場、排圓環
@@ -5981,6 +5985,7 @@ function duoStartPractice(fromExp, kind){
   startPractice(kind === 'nine' || kind === 'arena' ? kind : undefined);       // 共用單人練習的進場流程（藏計分板、清闖關、開音效…）
   EXP.on = fromExp; EXP.counted = false; EXP.t = 0; expShow();
   expTime(fromExp);
+  if(PRAC_KIND === 'nine') PRAC_TIME = 0;   // expTime() 剛剛又把 PRAC_TIME 設回 60 秒，雙人九宮格一樣要不限時
   mode = 'duo'; DUO.kind = 'practice'; DUO.on = true;
   document.getElementById('practiceHUD').style.display = 'none';   // 計數改在左右兩邊各自的面板
   document.body.classList.add('duo', 'duoPrac');
