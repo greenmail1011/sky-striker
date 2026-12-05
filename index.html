@@ -436,12 +436,16 @@
   body.tutL.tutLR #joyL .tutFinger,body.tutR.tutLR #joyR .tutFinger,
   body.tutL.tutLR #stickViz .svPad:first-child .tutFinger,body.tutR.tutLR #stickViz .svPad:last-child .tutFinger{animation:tutKnobLR .6s ease-in-out infinite}
   /* 2026-12-06 現場：「下方的搖桿要有遙控器的輪廓，然後3D手指快速來回撥動」→ 幫真正要操作的那顆搖桿疊一個
-     簡化遙控器外殼（握把，往下延伸像從手把上長出來的搖桿座）＋一個立體手（跟彈出卡片同一套畫風），
-     手跟著搖桿鈕做一樣的來回撥動動畫，沒在用的那一邊不顯示 */
+     簡化遙控器外殼（握把，往下延伸像從手把上長出來的搖桿座）＋一個立體手指（跟彈出卡片同一套畫風），
+     手指跟著搖桿鈕做一樣的來回撥動動畫，沒在用的那一邊不顯示
+     2026-12-06 現場（再調整）：「立體手指用拇指就好，下方的遙控輪廓用PS4，搖桿不變」→ 手指改成單一顆
+     拇指（拿掉其他手指），外殼改成 PS4 手把握把的深灰消光配色與握把弧度，搖桿本身（joyBase/joyKnob、
+     svPad/b）完全不動 */
   .tutShell{display:none;position:absolute;left:-20%;right:-20%;top:-10%;bottom:-60%;z-index:-1;
-    background:linear-gradient(180deg,#1f2c54,#0c1226);border:2px solid #46568c;
-    border-radius:50% 50% 30% 30%/58% 58% 24% 24%;box-shadow:0 10px 22px rgba(0,0,0,.5)}
-  .tutFinger{display:none;position:absolute;left:50%;top:50%;width:56%;height:56%;margin:-32% 0 0 -28%;
+    background:linear-gradient(155deg,#43464c,#1b1c20 55%,#0a0a0b);border:2px solid #5b5f68;
+    border-radius:50% 50% 28% 28%/60% 60% 22% 22%;
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.1),inset 0 -8px 14px rgba(0,0,0,.5),0 10px 22px rgba(0,0,0,.55)}
+  .tutFinger{display:none;position:absolute;left:50%;top:50%;width:48%;height:48%;margin:-30% 0 0 -24%;
     z-index:3;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
   .tutFinger svg{width:100%;height:100%;display:block;overflow:visible}
   body.tutL #joyL .tutShell,body.tutR #joyR .tutShell,
@@ -1008,7 +1012,8 @@
 <div class="hud" id="raceOff" style="display:none;top:24%;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:14px;background:rgba(40,8,0,.88);border:2px solid #ff6a3a;color:#ffd0bd;font-size:clamp(18px,2.8vw,28px);font-weight:900;letter-spacing:1px;pointer-events:none;text-align:center">偏離航線</div>
 <div id="expTut"><div class="etNo" id="etNo"></div><div class="etDiagram" id="etDiagram">
   <svg viewBox="0 0 200 112" width="188" height="105" xmlns="http://www.w3.org/2000/svg">
-    <path d="M30 18 Q8 18 8 44 L8 66 Q8 92 34 92 Q56 92 66 70 L134 70 Q144 92 166 92 Q192 92 192 66 L192 44 Q192 18 170 18 Z" fill="#141c38" stroke="#46568c" stroke-width="3"/>
+    <!-- 2026-12-06 現場：「上方的起飛就不用再有搖桿輪廓了」→ 拿掉遙控器殼體外框，下方真正的搖桿已經有
+         PS4 握把外觀提示，這裡只留搖桿孔＋手，卡片本身不用再畫一次殼體 -->
     <circle id="wellL" cx="58" cy="48" r="25" fill="#0a0f20" stroke="#3a4a78" stroke-width="2"/>
     <circle id="wellR" cx="142" cy="48" r="25" fill="#0a0f20" stroke="#3a4a78" stroke-width="2"/>
     <g id="gripL">
@@ -1084,10 +1089,10 @@
     <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#eef1fb"/><stop offset="100%" stop-color="#b9c3e0"/>
   </radialGradient>
 </defs></svg>
-<div class="hud" id="stickViz"><div class="svPad"><div class="tutShell"></div><i></i><b id="svL"></b><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="20" rx="29" ry="20" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="35" y="30" width="12" height="36" rx="6" transform="rotate(-9 41 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="46" y="33" width="13" height="42" rx="6.5" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="60" y="30" width="12" height="36" rx="6" transform="rotate(9 65 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/></svg></div><span>油門／旋轉</span></div><div class="svPad"><div class="tutShell"></div><i></i><b id="svR"></b><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="20" rx="29" ry="20" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="35" y="30" width="12" height="36" rx="6" transform="rotate(-9 41 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="46" y="33" width="13" height="42" rx="6.5" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="60" y="30" width="12" height="36" rx="6" transform="rotate(9 65 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/></svg></div><span>前後／側飛</span></div></div>
+<div class="hud" id="stickViz"><div class="svPad"><div class="tutShell"></div><i></i><b id="svL"></b><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="42" rx="21" ry="30" transform="rotate(-6 50 42)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><ellipse cx="49" cy="17" rx="12" ry="9.5" transform="rotate(-6 49 17)" fill="#f6f3ee" stroke="#bdb196" stroke-width="1.4"/></svg></div><span>油門／旋轉</span></div><div class="svPad"><div class="tutShell"></div><i></i><b id="svR"></b><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="42" rx="21" ry="30" transform="rotate(-6 50 42)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><ellipse cx="49" cy="17" rx="12" ry="9.5" transform="rotate(-6 49 17)" fill="#f6f3ee" stroke="#bdb196" stroke-width="1.4"/></svg></div><span>前後／側飛</span></div></div>
 <div id="touchUI">
-  <div class="joy" id="joyL"><span class="joyLbl">油門／旋轉</span><div class="tutShell"></div><div class="joyBase"></div><div class="joyKnob"></div><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="20" rx="29" ry="20" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="35" y="30" width="12" height="36" rx="6" transform="rotate(-9 41 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="46" y="33" width="13" height="42" rx="6.5" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="60" y="30" width="12" height="36" rx="6" transform="rotate(9 65 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/></svg></div></div>
-  <div class="joy" id="joyR"><span class="joyLbl">前後／側飛</span><div class="tutShell"></div><div class="joyBase"></div><div class="joyKnob"></div><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="20" rx="29" ry="20" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="35" y="30" width="12" height="36" rx="6" transform="rotate(-9 41 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="46" y="33" width="13" height="42" rx="6.5" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><rect x="60" y="30" width="12" height="36" rx="6" transform="rotate(9 65 36)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/></svg></div></div>
+  <div class="joy" id="joyL"><span class="joyLbl">油門／旋轉</span><div class="tutShell"></div><div class="joyBase"></div><div class="joyKnob"></div><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="42" rx="21" ry="30" transform="rotate(-6 50 42)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><ellipse cx="49" cy="17" rx="12" ry="9.5" transform="rotate(-6 49 17)" fill="#f6f3ee" stroke="#bdb196" stroke-width="1.4"/></svg></div></div>
+  <div class="joy" id="joyR"><span class="joyLbl">前後／側飛</span><div class="tutShell"></div><div class="joyBase"></div><div class="joyKnob"></div><div class="tutFinger"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="42" rx="21" ry="30" transform="rotate(-6 50 42)" fill="url(#tutFingerGrad)" stroke="#6f7fab" stroke-width="2.5"/><ellipse cx="49" cy="17" rx="12" ry="9.5" transform="rotate(-6 49 17)" fill="#f6f3ee" stroke="#bdb196" stroke-width="1.4"/></svg></div></div>
   <div id="touchBtns">
     <button data-k="KeyC" title="切換視角">視角</button>
     <button data-k="KeyP" title="暫停">❚❚</button>
@@ -8402,7 +8407,8 @@ function pladBuildRows(list){
 //   只記這台裝置今天的成績（每個項目分開），不用輸入暱稱、不上傳；名字就是「第 N 位」。「歸零」一起清掉。
 const EXPR_KEY = 'hsinchuDroneExpRankV1';
 function exprLoad(){ try{ const o = JSON.parse(localStorage.getItem(EXPR_KEY)); if(o && o.d === expToday()) return o; }catch(e){} return {d:expToday()}; }
-const exprRows = () => (exprLoad()[PRAC_KIND] || []).filter(r=>r.n > 0).map(r=>({id:'p:' + r.no, n:'第 ' + r.no + ' 位', c:r.n, kind:'player'})).sort((a,b)=>b.c - a.c);
+// 2026-12-06 現場：「排行榜用勇者序號1號、2號...」→ 體驗專區排行榜不顯示個人名字／輸入過的暱稱，一律用今天的挑戰序號命名
+const exprRows = () => (exprLoad()[PRAC_KIND] || []).filter(r=>r.n > 0).map(r=>({id:'p:' + r.no, n:'勇者' + r.no + '號', c:r.n, kind:'player'})).sort((a,b)=>b.c - a.c);
 const exprUnit = () => PRAC_KIND === 'nine' ? '格' : '顆';
 function expNumber(people){          // 這一場是今天第幾位（還沒算進人次的先補算）
   if(!EXP.counted){ EXP.counted = true; expAdd(people, 0); }
@@ -8450,7 +8456,10 @@ function pladReset(){
 function pladRender(passedIds){
   const box = document.getElementById('plList'), cnt = PLAD.count;
   const above = PLAD.rows.filter(r=>r.c >= cnt && r.c > 0), below = PLAD.rows.filter(r=>!(r.c >= cnt && r.c > 0));
-  const list = above.concat([{id:'me', n:(ladderName || '你'), c:cnt, kind:'me'}], below);
+  // 2026-12-06 現場：「排行榜用勇者序號1號、2號...」→ 體驗專區（EXP.on）自己這一列也不要顯示先前輸入過的暱稱，
+  //   改用今天的挑戰序號（跟 exprRows() 其他列同一套命名）；非體驗專區（即時天梯，有專門的「飛手名字」輸入框）維持原樣
+  const meName = EXP.on ? ('勇者' + (EXP.counted ? expStat().people : expStat().people + 1) + '號') : (ladderName || '你');
+  const list = above.concat([{id:'me', n:meName, c:cnt, kind:'me'}], below);
   const me = above.length, compact = innerHeight < 560 || document.body.classList.contains('phone');
   const size = compact ? 4 : 7, H = compact ? 27 : 34;
   const start = EXP.on ? 0 : clamp(me - (compact ? 2 : 4), 0, Math.max(0, list.length - size));
