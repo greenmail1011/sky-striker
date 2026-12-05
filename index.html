@@ -513,6 +513,7 @@
   body.duo #scoreboard{transform:translateX(-50%) scale(.78);transform-origin:top center}
   body.inMenu #duoHUD{display:none!important}
   #duoDiv{position:fixed;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:linear-gradient(180deg,#60a5fa,#e5e7eb 50%,#f87171);box-shadow:0 0 10px rgba(0,0,0,.85);z-index:9;pointer-events:none}
+  body.duoArenaShared #duoDiv{display:none}   /* 2026-12-05 現場：充氣場雙人改成同一個畫面、不分割，中間那條分隔線也要拿掉 */
   .duoP{position:fixed;bottom:12px;z-index:10;pointer-events:none;width:calc(50% - 34px);box-sizing:border-box;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;
     background:rgba(7,7,26,.8);border-radius:12px;padding:8px 14px;font-size:13px;color:#cdd8ee;text-shadow:none;backdrop-filter:blur(4px)}
   #duoP0{left:16px;border:1px solid rgba(96,165,250,.6)} #duoP1{right:16px;border:1px solid rgba(248,113,113,.6)}
@@ -5975,7 +5976,7 @@ document.getElementById('btnDuo').addEventListener('click', duoStart);
 function duoCleanup(){
   trainCleanup();
   if(!document.body.classList.contains('duo')) return;
-  document.body.classList.remove('duo', 'duoPrac', 'duoRace');
+  document.body.classList.remove('duo', 'duoPrac', 'duoRace', 'duoArenaShared');
   DUO.kind = 'match'; DUO.on = false;
   if(!NET.connected) drones.forEach(d=>{ if(d.benched){ d.benched = false; d.reset(); } setDroneVisible(d, true); });
   [0,1].forEach(v=>{ const m = document.getElementById('duoM'+v); if(m) m.style.opacity = 0; });
@@ -5991,6 +5992,7 @@ function duoStartPractice(fromExp, kind){
   mode = 'duo'; DUO.kind = 'practice'; DUO.on = true;
   document.getElementById('practiceHUD').style.display = 'none';   // 計數改在左右兩邊各自的面板
   document.body.classList.add('duo', 'duoPrac');
+  document.body.classList.toggle('duoArenaShared', PRAC_KIND === 'arena');   // 充氣場雙人共用一個畫面，拿掉中間分隔線
   document.querySelector('#telemetry b').textContent = '雙人練習';
   duoPracReset();
   DUO.snap = true; DUO.msgT = [0,0];
@@ -6101,7 +6103,11 @@ function duoFrame(dt){
     // 2026-12-05 現場（修正）：「無人機應該要靠近自己的位置，這相反了」→ 充氣場起飛線在 +x（player.spawn.x）、球門在 −x，
     //   跟圓環練習（起點 −x、球門在 +x 方向）座標相反；原本沿用圓環練習的鏡頭公式會站到球門後面看回來，機身反而離鏡頭很遠，
     //   改成鏡頭站在起飛線後方（+x 更遠處）看向球門（−x），機身才會靠近鏡頭、跟單人充氣場的方向一致
-    const dp = V3(5.0, 3.0, 0), dl = V3(-0.6, 0.9, 0);
+    // 2026-12-05 現場（再修正）：「雙人的要像單人的視角（居中，而不是由高處往低處看），然後不用畫分左右兩邊」
+    //   → 單人充氣場用的是「選手視角」：人站在 VIEW_EYE.y（眼睛高度 1.5m）、x＝VIEW_EYE.matchX（選手站位），
+    //     幾乎平視、沒有從高處往下看的俯角；雙人這裡沿用同樣的站位高度與站法，只是鏡頭固定、兩人共用，
+    //     不用每台機各自的選手視角（不然又要切回左右兩套）。
+    const dp = V3(VIEW_EYE.matchX, VIEW_EYE.y, 0), dl = V3(-1.5, 0.9, 0);
     const k = DUO.snap ? 1 : Math.min(1, dt*5.5);
     camPos.lerp(dp, k); camLook.lerp(dl, k);
     camFov(camera, 62, Math.min(1, dt*4));
