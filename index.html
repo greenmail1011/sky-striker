@@ -3585,6 +3585,7 @@ let pracRings = [];
 //   ring＝原本的靶場圓環；arena＝充氣球場裡穿紅隊球門（−x 方向，回己方半場後可再穿）；nine＝靶場九宮格（穿過的格子點亮，九格全亮完成）
 let PRAC_KIND = 'ring';
 const EXP = { on:false, counted:false, t:0, prevField:null };
+let expAutoT = null;   // 2026-12-05 現場：「圓環練習人多，跳出結果自動 3 秒換下一位，關主不用每次按」
 const EXP_KEY = 'hsinchuDroneExpDayV1';
 const expToday = () => new Date().toLocaleDateString('sv-SE');
 function expStat(){ try{ const o = JSON.parse(localStorage.getItem(EXP_KEY)); if(o && o.d === expToday()) return o; }catch(e){} return {d:expToday(), people:0, goals:0}; }
@@ -3612,9 +3613,19 @@ const nineTexCache = {};
 const nineLogo = new Image();
 nineLogo.onload = ()=> Object.keys(nineTexCache).forEach(k=>{ const t = nineTexCache[k]; if(t.userData.i === 4){ nineDraw(t.image, 4, t.userData.st); t.needsUpdate = true; } });
 nineLogo.src = 'assets/fzt-logo.png';
-function nineDraw(cv, i, st){          // st：'off' 站著、'down' 擊倒、0／1 雙人佔領（藍 ○／紅 ✕）
+function nineDraw(cv, i, st, duo){      // st：'off' 站著、'down' 擊倒、0／1 雙人佔領（藍 ○／紅 ✕）；duo＝雙人搶連線用素面空格，不印字（2026-12-05 現場：「要像真的 Tic-Tac-Toe，格子看起來要是空格」）
   const g = cv.getContext('2d'), own = st === 0 || st === 1;
   g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,256,256);
+  if(duo){
+    g.fillStyle = own ? '#f3f6ff' : '#0d1730'; g.fillRect(0,0,256,256);
+    g.lineWidth = 10; g.strokeStyle = 'rgba(160,190,255,.5)'; g.strokeRect(5,5,246,246);
+    if(own){
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = st ? '#e0283a' : '#1b66ee'; g.lineWidth = 26;
+      if(st){ g.beginPath(); g.moveTo(64,64); g.lineTo(192,192); g.moveTo(192,64); g.lineTo(64,192); g.stroke(); }
+      else{ g.beginPath(); g.arc(128,128,74,0,Math.PI*2); g.stroke(); }
+    }
+    return;
+  }
   const bg = own ? (st ? '#e0283a' : '#1b66ee') : st === 'down' ? '#ffd21a' : i === 4 ? '#ffffff' : ['#c0262e','#1d4fb8','#0f7d4a','#c2610c','#fff','#6a2fb0','#0d7b83','#b52573','#2b3a8c'][i];
   g.fillStyle = bg; g.fillRect(0,0,256,256);
   if(i === 4){
@@ -3634,10 +3645,10 @@ function nineDraw(cv, i, st){          // st：'off' 站著、'down' 擊倒、0�
     g.stroke();
   }
 }
-function nineTex(i, st){
-  const key = i + ':' + st; if(nineTexCache[key]) return nineTexCache[key];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 256; nineDraw(cv, i, st);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.userData = {i, st}; return nineTexCache[key] = t;
+function nineTex(i, st, duo){
+  const key = i + ':' + st + ':' + (duo?1:0); if(nineTexCache[key]) return nineTexCache[key];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; nineDraw(cv, i, st, duo);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.userData = {i, st, duo}; return nineTexCache[key] = t;
 }
 function nineBuild(){
   if(nineGrp) return;
@@ -3668,7 +3679,7 @@ function nineShuffle(){
 function nineReset(){
   const lay = devilMode() ? nineShuffle() : null;
   nineCells.forEach((c,i)=>{
-    c.ch = lay ? lay[i] : i; c.off = nineTex(c.ch,'off'); c.on = nineTex(c.ch,'down'); c.m.scale.setScalar(1);
+    c.ch = lay ? lay[i] : i; c.off = nineTex(c.ch,'off', nineDuo()); c.on = nineTex(c.ch,'down', nineDuo()); c.m.scale.setScalar(1);
     c.lit = false; c.own = -1; c.fall = -1;
     c.m.position.set(NINE.x, NINE.y0 + (2-c.r+.5)*NINE.c, (c.k-1)*NINE.c); c.m.rotation.set(0, -Math.PI/2, 0);
     c.m.visible = true; c.m.material.opacity = 1; c.m.material.map = c.off;
@@ -3778,7 +3789,7 @@ function duoNineCheck(){
     DUO.pracNeed[v] = true;
     const c = nineCells[i];
     if(c.own >= 0){ duoMsg(v, (NINE_CHARS[i] || '中間') + ' 已經被佔了', '#ffb454', 1.1); return; }
-    c.own = v; c.lit = true; c.m.material.map = nineTex(i, v); DUO.pracCnt[v]++; if(EXP.on) expAdd(0, 1);
+    c.own = v; c.lit = true; c.m.material.map = nineTex(i, v, true); DUO.pracCnt[v]++; if(EXP.on) expAdd(0, 1);
     sfx.goal(); duoPracHUD();
     if(NINE_LINES.some(L=>L.every(j=>nineCells[j].own === v))){ DUO.nineWin = v; duoPracFinish(); return; }
     if(nineCells.every(x=>x.own >= 0)){ duoPracFinish(); return; }
@@ -3995,6 +4006,7 @@ function checkPracticePass(dt){
   });
 }
 function restartPractice(){
+  clearTimeout(expAutoT); expAutoT = null;
   ringSwingReset();
   drones.forEach((d,i)=>{ d.reset(); setDroneVisible(d, i===0); });   // 只留玩家機，其餘 5 台隱藏、不參與模擬
   if(PRAC_KIND === 'arena'){ player.pos.z = 0; player.prevX = player.pos.x; }      // 充氣場：從自己半場的起飛位置出發
@@ -4794,6 +4806,7 @@ addEventListener('keydown', e=>{
     if(mode==='race'){ raceBackToPanel(); return; }          // 飛行賽道 → 賽道選單（玩法×場景）
     if(mode==='campaign' && campLevel){ campBackToList(); return; }   // 闖關 → 該場景的關卡列表
     MF.resume = {stage:MF.stage, mode:MF.mode, from:MF.from};   // 其他模式 → 回到進來前的選單步驟（例如「選場地」）
+    clearTimeout(expAutoT); expAutoT = null;
     setState('menu');
     duoCleanup();                                    // 若剛才在左右雙人對戰，恢復單一畫面與退場的機
     campExitCleanup();                               // 若剛才在闖關模式，清掉關卡道具與闖關 HUD
@@ -8199,6 +8212,8 @@ function expFinish(){                // 單人體驗的結束畫面：分數＋�
   DEVIL.overAt = performance.now();
   document.getElementById('pracResult').style.display = 'flex'; document.getElementById('pracReturn').style.display = 'none';
   sfx.goal();
+  clearTimeout(expAutoT); expAutoT = null;
+  if(PRAC_KIND === 'ring') expAutoT = setTimeout(()=>{ expAutoT = null; if(state === 'over') restartPractice(); }, 3000);
 }
 function pladReset(){
   const my = ++PLAD.seq, T = PRAC_TIME;
