@@ -404,7 +404,22 @@
   #expTut .etNo{font-size:14px;font-weight:900;color:#ffd75a;letter-spacing:2px}
   #expTut .etTxt{font-size:26px;font-weight:900;margin-top:2px}
   #expTut .etSub{font-size:13px;color:#9fb0d8;margin-top:4px}
-  /* 2026-12-05 現場：「其實可以用下方搖桿的波動狀態大力提示」→ 不另外畫示意圖，直接把該推的那支搖桿做得很顯眼：
+  /* 2026-12-05 現場：「搖桿提示不明顯，我希望有隻手和遙控器的搬動搖桿示意圖，當操作才消失恢復到本來的簡單控制狀態」
+     → 卡片正中央畫一支簡化的遙控器（左右各一個搖桿孔），一隻手疊在該推的那個搖桿上反覆搬動；
+       沒在用的那一邊整個變暗，不會搶注意力。畫面下方真正的搖桿仍保留原本的發光波動當作第二層提示。
+       每過一小關（真的操作了）就自動換下一關圖、三關都做完整張卡片就消失，恢復成平常單純的操作畫面。 */
+  #etDiagram{margin:2px auto 0}
+  #etDiagram svg{display:block;margin:0 auto}
+  #gripL,#gripR{transform-origin:center}
+  #wellL,#wellR,#knobL,#knobR,#handL,#handR{transition:opacity .25s}
+  body.tutL #handR, body.tutR #handL{opacity:0}
+  body.tutL #wellR,body.tutL #knobR, body.tutR #wellL,body.tutR #knobL{opacity:.3}
+  body.tutL #wellL,body.tutR #wellR{stroke:#ffd75a;filter:drop-shadow(0 0 7px rgba(255,215,90,.85))}
+  @keyframes tutHandUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+  @keyframes tutHandLR{0%,50%,100%{transform:translateX(0)}22%{transform:translateX(-15px)}72%{transform:translateX(15px)}}
+  body.tutL.tutUp #gripL,body.tutR.tutUp #gripR{animation:tutHandUp 1s ease-in-out infinite}
+  body.tutL.tutLR #gripL,body.tutR.tutLR #gripR{animation:tutHandLR 1.6s ease-in-out infinite}
+  /* 2026-12-05 現場：「其實可以用下方搖桿的波動狀態大力提示」→ 畫面下方真正的搖桿也一起做同樣的大力提示（第二層加強）：
      外圈大範圍發光波動＋整支搖桿放大縮小，並在搖桿正中央疊一個方向箭頭（往上／往左右），不用任何術語文字 */
   @keyframes tutPulseRing{0%{box-shadow:0 0 0 0 rgba(255,215,90,.95)}70%{box-shadow:0 0 0 30px rgba(255,215,90,0)}100%{box-shadow:0 0 0 0 rgba(255,215,90,0)}}
   @keyframes tutPulseScale{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
@@ -978,7 +993,21 @@
 <div class="hud" id="plPass"><div class="ppTop"></div><div class="ppName"></div><div class="ppSub"></div></div>
 <div class="hud" id="pracReturn" style="display:none;top:30%;left:50%;transform:translateX(-50%);padding:10px 28px;border-radius:14px;background:rgba(20,14,0,.85);border:2px solid #ffb800;color:#ffe066;font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:2px;pointer-events:none">回半場！退到黃線後方才能再穿環</div>
 <div class="hud" id="raceOff" style="display:none;top:24%;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:14px;background:rgba(40,8,0,.88);border:2px solid #ff6a3a;color:#ffd0bd;font-size:clamp(18px,2.8vw,28px);font-weight:900;letter-spacing:1px;pointer-events:none;text-align:center">偏離航線</div>
-<div id="expTut"><div class="etNo" id="etNo"></div><div class="etTxt" id="etTxt"></div><div class="etSub">完成才會開始計時</div></div>
+<div id="expTut"><div class="etNo" id="etNo"></div><div class="etDiagram" id="etDiagram">
+  <svg viewBox="0 0 200 112" width="188" height="105" xmlns="http://www.w3.org/2000/svg">
+    <path d="M30 18 Q8 18 8 44 L8 66 Q8 92 34 92 Q56 92 66 70 L134 70 Q144 92 166 92 Q192 92 192 66 L192 44 Q192 18 170 18 Z" fill="#141c38" stroke="#46568c" stroke-width="3"/>
+    <circle id="wellL" cx="58" cy="48" r="25" fill="#0a0f20" stroke="#3a4a78" stroke-width="2"/>
+    <circle id="wellR" cx="142" cy="48" r="25" fill="#0a0f20" stroke="#3a4a78" stroke-width="2"/>
+    <g id="gripL">
+      <g id="handL"><ellipse cx="58" cy="38" rx="19" ry="22" fill="#eef1fb" stroke="#8291c6" stroke-width="2"/><ellipse cx="76" cy="48" rx="7" ry="10" fill="#eef1fb" stroke="#8291c6" stroke-width="2" transform="rotate(28 76 48)"/></g>
+      <circle id="knobL" cx="58" cy="48" r="14" fill="#ffd75a" stroke="#caa233" stroke-width="2"/>
+    </g>
+    <g id="gripR">
+      <g id="handR"><ellipse cx="142" cy="38" rx="19" ry="22" fill="#eef1fb" stroke="#8291c6" stroke-width="2"/><ellipse cx="124" cy="48" rx="7" ry="10" fill="#eef1fb" stroke="#8291c6" stroke-width="2" transform="rotate(-28 124 48)"/></g>
+      <circle id="knobR" cx="142" cy="48" r="14" fill="#ffd75a" stroke="#caa233" stroke-width="2"/>
+    </g>
+  </svg>
+</div><div class="etTxt" id="etTxt"></div><div class="etSub">完成才會開始計時</div></div>
 <div id="pracResult"><div class="prBox"><h3>時間到！</h3><div id="prBig"></div><div id="prSub"></div><div id="prPassed" style="font-size:13px;color:#7dffa9;margin-top:4px;max-width:420px"></div><div id="prLadder" style="margin:6px 0 10px;font-size:14px;color:#ffd75a;min-height:1.2em"></div>
   <div class="prRow"><button class="modeBtn" id="prAgain">再來一次</button><button class="modeBtn" id="prLadderBtn">天梯排行</button><button class="modeBtn" id="prMenu">回選單</button></div></div></div>
 <div class="hud" id="campGoal" style="display:none"></div>
@@ -1086,8 +1115,13 @@
       <div class="mfQ">今天想做什麼？</div>
       <div class="mfGroups">
         <div class="mfGroup g1 open"><button class="mfHead" aria-expanded="false"><b>體驗</b><small>體驗專區</small><i></i></button><div class="mfCards">
-          <button class="mfCard c-exp" data-go="exp"><div class="ic"></div><b>體驗專區</b><span>按下去直接玩<br>圓環・穿環・九宮格</span></button>
-        </div></div>
+          <button class="mfCard c-train" data-exp="ring"><div class="ic"></div><b>圓環</b><span>穿越圓環</span></button>
+          <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>穿越球門</span></button>
+          <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>打擊・連線</span></button>
+        </div>
+        <div class="expOpt expPpl"><button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
+        <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
+        </div>
         <div class="mfGroup g3"><button class="mfHead" aria-expanded="false"><b>訓練</b><small>基礎訓練・選手訓練・裁判訓練</small><i></i></button><div class="mfCards">
           <button class="mfCard c-train rec" data-go="train"><div class="ic"></div><b>基礎訓練</b><span>從零開始學操控<br>練習・闖關・賽道</span></button>
           <button class="mfCard c-trainp" data-mode="train"><div class="ic"></div><b>選手訓練</b><span>選攻擊手或防守手<br>對 AI 專項練習</span></button>
@@ -1098,16 +1132,6 @@
           <button class="mfCard c-watch" data-go="watch"><div class="ic"></div><b>觀看示範</b><span>看 AI 怎麼踢<br>學走位與戰術</span></button>
         </div></div>
       </div>
-    </div>
-    <div class="mfStage" id="mfS2exp">
-      <div class="mfQ">體驗專區</div>
-      <div class="expOpt expPpl"><button data-ep="0">單人</button><button data-ep="1">雙人</button></div>
-      <div class="mfCards">
-        <button class="mfCard c-train" data-exp="ring"><div class="ic"></div><b>圓環</b><span>穿越圓環</span></button>
-        <button class="mfCard c-match" data-exp="arena"><div class="ic"></div><b>充氣場穿環</b><span>穿越球門</span></button>
-        <button class="mfCard c-camp" data-exp="nine"><div class="ic"></div><b>九宮格</b><span>打擊・連線</span></button>
-      </div>
-      <div class="expStat">今日體驗 <b id="expPeople">0</b> 人次　進球 <b id="expGoals">0</b> 顆　<button id="expReset">歸零</button></div>
     </div>
     <div class="mfStage" id="mfS2train">
       <div class="mfQ">基礎訓練：照順序一步一步來</div>
@@ -6709,8 +6733,9 @@ function mfShow(stage){
   document.querySelectorAll('#menuFlow .mfStage').forEach(s=>s.classList.toggle('on', s.id === 'mfS' + stage));
   const n = stage[0];                                   // '1' | '2' | '3'
   const steps = document.getElementById('mfSteps');
-  steps.style.display = stage === '2exp' ? 'none' : '';   // 2026-12-04 14:32 業主：體驗專區不用步驟列
+  steps.style.display = '';
   steps.classList.toggle('noS2', MF.mode === 'demo' || MF.mode === 'train');   // 觀看示範、選手訓練（主選單直接進）沒有第 2 步
+  if(n === '1') expOptSync();   // 2026-12-05 現場：體驗專區三個分類直接併入主選單第 1 步，回到這一步就刷新單人/雙人與今日統計
   steps.querySelectorAll('span').forEach(sp=>{
     sp.classList.toggle('on', sp.dataset.s === n);
     sp.classList.toggle('done', sp.dataset.s < n);
@@ -6768,7 +6793,7 @@ document.querySelectorAll('#menuFlow [data-go]').forEach(b=>b.addEventListener('
   if(g === 'referee'){ mfSoon('裁判訓練建置中，尚未開放'); return; }   // 裁判訓練先不開放（情境題程式 refOpen 保留，之後把這行改回 refOpen() 即可）
   MF.from = g;
   if(g === 'watch'){ MF.mode = 'demo'; mfShow('3'); }
-  else { MF.mode = null; mfShow('2' + g); if(g === 'exp') expOptSync(); }
+  else { MF.mode = null; mfShow('2' + g); }
 }));
 document.querySelectorAll('#menuFlow [data-mode]').forEach(b=>b.addEventListener('click', e=>{
   e.stopPropagation();
@@ -6794,7 +6819,7 @@ document.getElementById('expReset').addEventListener('click', e=>{
 document.querySelectorAll('#menuFlow [data-exp]').forEach(b=>b.addEventListener('click', e=>{
   e.stopPropagation();
   const k = b.dataset.exp;
-  MF.mode = null; MF.from = null; MF.stage = '2exp';       // 按 M 回到體驗專區
+  MF.mode = null; MF.from = null; MF.stage = '1';        // 按 M 回到體驗專區（三分類併入主選單第 1 步）
   if(k !== 'arena' && curScene !== 'sky') setScene('sky');
   if(k !== 'arena' && DUO.pracDuo) duoStartPractice(true, k); else startPractice(k);
 }));
@@ -6820,7 +6845,7 @@ document.getElementById('mfBack').addEventListener('click', e=>{
     mf.style.display = mr.style.display === 'none' ? 'none' : '';
     if(shown && wasShown !== true){                       // 回到選單：按 M 回來的還原到原本那一步，其他情況從第 1 步開始
       const rs = MF.resume; MF.resume = null;
-      if(rs){ MF.mode = rs.mode; MF.from = rs.from; mfShow(rs.stage); if(rs.stage === '2exp') expOptSync(); } else mfShow('1');
+      if(rs){ MF.mode = rs.mode; MF.from = rs.from; mfShow(rs.stage); } else mfShow('1');
     }
     wasShown = shown;
   };
