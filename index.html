@@ -3701,8 +3701,10 @@ function expTime(on){
 }
 function expTick(dt, n){ if(EXP.on && !EXP.counted && !devilMode()){ EXP.t += dt; if(EXP.t > 5){ EXP.counted = true; expAdd(n, 0); } } }   // 飛超過 5 秒才算一位（連按重來不灌水）
 const ARENA_LINE_X = 0;
-const ARENA_DUO_Z = [-0.6, 0.6];   // 2026-12-05 現場：「充氣場穿越可以像圓環練習左右分割，但是同一個球場」→ 兩人共用同一個球門、同一塊場地，
+const ARENA_DUO_Z = [0.6, -0.6];    // 2026-12-05 現場：「充氣場穿越可以像圓環練習左右分割，但是同一個球場」→ 兩人共用同一個球門、同一塊場地，
                                     // 只用很小的起飛點間距避免疊在一起，不像圓環練習那樣各自一條分開的跑道
+                                    // 2026-12-05 現場（修正鏡頭方向後）：鏡頭改成面向 −x（起飛線在後方），左右跟著鏡像翻轉過來，
+                                    //   所以 P1（藍隊，sides[0]）要分配 +z 才會落在畫面左邊、對齊左邊的藍隊面板
 const NINE = { c:0.55, y0:0.75, x:0, bar:0.022 };
 const NINE_AIM = { x:NINE.x, y:NINE.y0 + NINE.c*3 - RING.Ro };    // 選手視角要把整面板子的頂端留在畫面內
 let nineGrp = null, nineCells = [];
@@ -6095,8 +6097,11 @@ function duoFrame(dt){
   const arenaShared = DUO.kind === 'practice' && PRAC_KIND === 'arena';
   if(arenaShared){
     // 2026-12-05 現場：「充氣球場雙人可以從同一條線起飛，但不用分左右畫面，兩台都在同個充氣場」
-    //   → 固定站在球門後方看出去的「全場」鏡頭，兩台機都在同一個畫面裡，不切割、不用選手視角切換
-    const dp = V3(-5.0, 3.0, 0), dl = V3(0.6, 0.9, 0);
+    //   → 固定站在「起飛線後方」看出去的「全場」鏡頭，兩台機都在同一個畫面裡，不切割、不用選手視角切換
+    // 2026-12-05 現場（修正）：「無人機應該要靠近自己的位置，這相反了」→ 充氣場起飛線在 +x（player.spawn.x）、球門在 −x，
+    //   跟圓環練習（起點 −x、球門在 +x 方向）座標相反；原本沿用圓環練習的鏡頭公式會站到球門後面看回來，機身反而離鏡頭很遠，
+    //   改成鏡頭站在起飛線後方（+x 更遠處）看向球門（−x），機身才會靠近鏡頭、跟單人充氣場的方向一致
+    const dp = V3(5.0, 3.0, 0), dl = V3(-0.6, 0.9, 0);
     const k = DUO.snap ? 1 : Math.min(1, dt*5.5);
     camPos.lerp(dp, k); camLook.lerp(dl, k);
     camFov(camera, 62, Math.min(1, dt*4));
