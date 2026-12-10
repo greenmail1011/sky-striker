@@ -887,6 +887,76 @@
   .campMapCard .bar b{display:block;height:100%;background:#ffd75a;border-radius:3px}
   #campSceneName{font-size:13px;color:#9fc1ff;font-weight:900;letter-spacing:1px}
 </style>
+<style id="trnCss">
+/* ===== 賽事模式（2026-12-10 香山高中三對三：現場報名・晉級表・三戰兩勝）===== */
+#trnMe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:0 0 12px;padding:10px;border-radius:10px;background:rgba(125,255,169,.06);border:1px solid rgba(125,255,169,.25)}
+#trnMe b{color:#7dffa9;font-size:13px;letter-spacing:1px}
+.trIn{padding:9px 10px;border-radius:8px;border:1px solid #3a3f5c;background:#0e1220;color:#fff;font-family:inherit;font-size:16px;min-width:0}
+.trIn.nm{width:104px} .trIn.tm{width:150px} select.trIn{width:auto}
+#trMeSt{flex-basis:100%;text-align:center;font-size:13px;color:#aab8d8;min-height:16px}
+#trnLobbyBtns{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+#trHud{position:fixed;left:8px;top:54px;z-index:46;display:none;align-items:flex-start;gap:6px;font-family:inherit}
+#trHud .trChip{padding:7px 12px;border-radius:999px;border:1px solid rgba(125,255,169,.6);background:rgba(8,12,24,.78);color:#7dffa9;font-size:13px;font-weight:800;letter-spacing:2px;cursor:pointer;font-family:inherit}
+#trHud .trInfo{padding:4px 9px;border-radius:8px;background:rgba(8,12,24,.7);color:#e6ecff;font-size:12px;line-height:1.35;max-width:36vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#trHud .trInfo b{color:#ffd75a}
+#trBar{position:fixed;left:50%;bottom:20%;transform:translateX(-50%);z-index:47;display:none;flex-direction:column;align-items:center;gap:8px;padding:12px 18px;border-radius:14px;background:rgba(6,10,22,.92);border:1px solid rgba(125,255,169,.5);color:#fff;text-align:center;max-width:92vw;font-family:inherit}
+#trBar .tbMsg{font-size:17px;font-weight:800}
+#trBar .tbSub{font-size:13px;color:#aab8d8}
+#trBar .tbRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.trBtn{padding:11px 18px;border-radius:10px;border:1px solid #3a4a7a;background:#18213d;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;min-height:44px}
+.trBtn.go{background:linear-gradient(90deg,#34d399,#7dffa9);color:#06210f;border-color:#7dffa9}
+.trBtn.red{background:#7f1d1d;border-color:#f87171} .trBtn.blue{background:#1e3a8a;border-color:#60a5fa}
+.trBtn.sm{padding:6px 10px;font-size:12px;min-height:30px;font-weight:600}
+.trBtn.dim{opacity:.55}
+#trnCon{position:fixed;inset:0;z-index:2500;background:#040710;display:none;flex-direction:column;color:#e6ecff;font-family:inherit}
+#trnCon .tcHead{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #1f2a4d;flex:none}
+#trnCon .tcTtl{font-weight:900;font-size:16px;letter-spacing:2px;color:#ffd75a;white-space:nowrap}
+#trnCon .tcRoom{font-size:12px;color:#8fa0c8;white-space:nowrap}
+#trnCon .tcTabs{display:flex;gap:6px;margin-left:auto;margin-right:6px}
+.tcTab{padding:8px 14px;border-radius:999px;border:1px solid #2a3558;background:#0e1426;color:#aab8d8;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;min-height:38px}
+.tcTab.on{background:#ffd75a;color:#2a1c00;border-color:#ffd75a}
+#trnCon .tcBody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;overscroll-behavior:contain}
+.tcNow{margin-bottom:12px;padding:12px;border-radius:12px;background:rgba(125,255,169,.07);border:1px solid rgba(125,255,169,.35);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tcNow .nm{font-size:18px;font-weight:900;flex:1;min-width:200px}
+.tcNow .sb{font-size:13px;color:#aab8d8}
+.tbWrap{display:flex;gap:16px;align-items:stretch;min-width:max-content;padding-bottom:6px}
+.tbCol{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:190px}
+.tbR{font-size:13px;color:#ffd75a;text-align:center;letter-spacing:3px;font-weight:800}
+.tbM{background:#0e1426;border:1px solid #2a3558;border-radius:10px;padding:6px 8px}
+.tbM.live{border-color:#7dffa9;box-shadow:0 0 16px rgba(125,255,169,.4)}
+.tbM.ready{border-color:#ffd75a}
+.tbT{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 7px;border-radius:6px;font-size:16px;font-weight:700}
+.tbT.win{background:rgba(125,255,169,.15);color:#7dffa9}
+.tbT.lose{color:#6b7290;text-decoration:line-through}
+.tbT.empty{color:#55608a;font-weight:400;font-size:14px}
+.tbT.me{outline:2px solid #ffd75a}
+.pip{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #5b6a9c;margin-left:4px;vertical-align:middle}
+.pip.on{background:#ffd75a;border-color:#ffd75a}
+.tbAct{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tbSc{font-size:11px;color:#8fa0c8;margin-top:3px}
+.tcChamp{margin:10px 0;padding:12px;text-align:center;font-size:22px;font-weight:900;color:#ffd75a;border:2px solid #ffd75a;border-radius:12px;background:rgba(255,215,90,.08)}
+.tcSec{margin-bottom:14px}
+.tcSec h4{margin:0 0 8px;font-size:14px;color:#7dffa9;letter-spacing:2px}
+.tcTeam{padding:8px 10px;border-radius:10px;background:#0e1426;border:1px solid #2a3558;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tcTeam b{font-size:16px}
+.tcTeam .mem{flex:1;font-size:13px;color:#b9c6e8;min-width:120px}
+.tcTeam .mem i{font-style:normal;color:#ffd75a}
+.tcRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tcQR{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tcQR .u{font-size:12px;color:#8fa0c8;word-break:break-all;max-width:360px}
+.tcNote{font-size:12px;color:#8fa0c8;margin-top:4px}
+@media (max-height:480px){
+  #trnCon .tcHead{padding:4px 8px} .tcTab{padding:5px 12px;min-height:34px;font-size:13px} #trnCon .tcTtl{font-size:14px}
+  #trnCon .tcBody{padding:8px} .tbT{padding:5px 6px;font-size:15px} .tbCol{min-width:170px}
+  #trBar{bottom:12%;padding:8px 14px} #trBar .tbMsg{font-size:15px}
+}
+
+body.touch.netMode #watchShare{display:none!important}
+
+.tcTab,.trBtn,#trnCon .tcTtl,#trnCon .tcRoom{white-space:nowrap}
+#trnCon .tcHead{flex-wrap:wrap}
+@media (orientation:portrait){ #tcFull{display:none} #trnCon .tcTabs{margin-left:0;order:5;flex-basis:100%} .tcTab{flex:1} }
+</style>
 </head>
 <body>
 <div id="bootCover"><div class="techBg" aria-hidden="true"><i class="grid"></i><i class="ring r1"></i><i class="ring r2"></i><i class="scan"></i></div><div class="bc"><div class="bcT">無人機足球模擬培訓系統</div><div class="bcS">DRONE SOCCER TRAINING SIMULATOR</div>
@@ -1246,12 +1316,23 @@
     <div id="netMsg" style="text-align:center;color:#fbbf24;font-size:13px;margin-top:8px;min-height:16px"></div>
     <div id="netLobby" style="display:none">
       <div id="netLobbyHead">房號 <b id="netRoomCodeShow"></b>　<span id="netStatus"></span></div>
+      <div id="trnMe">
+        <b>我的資料</b>
+        <input class="trIn nm trMeIn" id="trName" maxlength="8" placeholder="名字" autocomplete="off">
+        <input class="trIn tm trMeIn" id="trTeam" maxlength="10" placeholder="隊名（同隊要一樣）" list="trTeamList" autocomplete="off">
+        <select class="trIn trMeIn" id="trRole"><option value="-1">位置：自動</option><option value="0">Striker</option><option value="1">Defender</option><option value="2">Harasser</option></select>
+        <datalist id="trTeamList"></datalist>
+        <div id="trMeSt"></div>
+      </div>
+      <div id="trnLobbyBtns"><button class="modeBtn netBtn" id="btnTrnOpen">賽事面板（隊伍・賽程）</button></div>
+      <details id="netManual"><summary style="cursor:pointer;color:#8fa0c8;font-size:13px;margin-bottom:8px;text-align:center">手動入座（自由練習用）</summary>
       <div id="netCfgRow">空位：
         <button class="netBtnSmall" id="btnFillAI" data-v="1">AI 代打</button>
         <button class="netBtnSmall" id="btnFillNone" data-v="0">不上場（只有真人）</button>
       </div>
       <div id="netSlots"></div>
       <div id="netFormat"></div>
+      </details>
       <div style="text-align:center;margin-top:14px;display:flex;gap:10px;justify-content:center">
         <button class="modeBtn netBtn" id="btnNetStart" style="display:none">開始比賽</button>
         <button class="netBtnSmall leave" id="btnNetLeave">離開房間</button>
@@ -1343,6 +1424,17 @@
 </div>
 
 <!-- 2026-11-05 離線版：函式庫改放 lib/（跟 index.html 一起上傳）；lib/ 沒上傳時自動退回 CDN。 -->
+<div id="trHud"><button class="trChip" id="trChip">賽程</button><div class="trInfo" id="trInfo"></div></div>
+<div id="trBar"></div>
+<div id="trnCon">
+  <div class="tcHead">
+    <div class="tcTtl">賽事</div><div class="tcRoom" id="tcRoom"></div>
+    <div class="tcTabs"><button class="tcTab on" data-tab="br">賽程</button><button class="tcTab" data-tab="tm">隊伍</button><button class="tcTab" data-tab="pr" id="tcTabPr">練習賽</button></div>
+    <button class="trBtn sm" id="tcFull">全螢幕</button>
+    <button class="trBtn sm" id="tcClose">關閉</button>
+  </div>
+  <div class="tcBody" id="tcBody"></div>
+</div>
 <script src="lib/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
 <script type="module">
@@ -3541,7 +3633,7 @@ function playFx(data){
     const res = rF>bF ? '紅隊獲勝！' : bF>rF ? '藍隊獲勝！' : '平手！';
     const neg = (rawScore('red') < 0 || rawScore('blue') < 0) ? '（負分記為 0）' : '';
     if(mode==='train'){ flashMsg(trainEndText(), '#ffe680', 9999); return; }
-    flashMsg('最終 ' + bF + ' : ' + rF + neg + '　' + res + '（按 R 重賽）',
+    flashMsg('最終 ' + bF + ' : ' + rF + neg + '　' + res + (mode==='net' && TR.cur ? '' : '（按 R 重賽）'),
       rF>bF ? '#f87171' : bF>rF ? '#60a5fa' : '#ffe680', 9999);
   }
 }
@@ -4850,6 +4942,7 @@ document.querySelectorAll('#touchBtns button[data-k]').forEach(b=>{
   b.addEventListener('click', e=>{
     e.preventDefault();
     const code = b.dataset.k;
+    if(code==='KeyM' && mode==='net' && !WATCH.viewer && !confirm('要離開比賽房間嗎？（雨天手滑很容易誤按）')) return;   // 手機誤觸防呆
     dispatchEvent(new KeyboardEvent('keydown', {code}));     // 走既有的鍵盤流程（含網路對戰的房主限制）
     dispatchEvent(new KeyboardEvent('keyup', {code}));
   });
@@ -4934,7 +5027,7 @@ addEventListener('keydown', e=>{
     if(NET.isHost){
       if(e.code==='KeyP' && state==='play') setState('pause');
       else if(e.code==='KeyP' && state==='pause') setState('play');
-      if(e.code==='KeyR' && state!=='menu') restart();
+      if(e.code==='KeyR' && state!=='menu' && !trGuardRestart()) restart();
     }else if((e.code==='KeyP'||e.code==='KeyR') && state!=='menu'){
       flashMsg(WATCH.viewer ? '觀賽中只能看，不能暫停／重賽' : '只有房主可以操作暫停／重賽', '#fbbf24', 1.2);
     }
@@ -5046,6 +5139,7 @@ function pollPadButtons(){   // 每幀輪詢（含暫停中），邊緣觸發
     if(mode==='practice') restartPractice();
     else if(mode==='campaign') campRestart();
     else if(mode==='race') raceRestart();
+    else if(mode==='net' && trGuardRestart()){}
     else restart();
   }
 }
@@ -5685,6 +5779,7 @@ function endMatch(){
   updateScore();                                // 終場結算：負分記為 0
   fireFx({type:'end'});
   DEMO_LOOP.nextT = 6;                          // 示範賽連續對戰：結果停 6 秒再開下一場
+  trOnGameEnd();                                // 賽事模式：記錄這局勝負、推進晉級表（只有房主會做事）
 }
 // ---------- 示範賽「連續對戰」（2026-10-30，業主：「AI 對戰一場結束就停止，希望有可以持續對戰的按鈕可以開啟，也可以自己決定關閉」）
 //   右上角按鈕切換，記在 localStorage。打開時每場結束停 6 秒（看比分、可按回放），然後自動重賽；回放開著時會等看完。
@@ -6330,6 +6425,7 @@ async function netJoin(code, asHost){
   const matchAct = NET.room.makeAction('match');
   const cfgAct   = NET.room.makeAction('cfg');     // 房間設定（目前只有「空位 AI 代打／不上場」）
   NET.actions = {inputAct, snapAct, slotAct, claimAct, helloAct, fxAct, matchAct, cfgAct};
+  trNetHook(NET.room);                 // 賽事模式（報名／晉級表）
 
   NET.room.onPeerJoin = peerId=>{
     NET.peers.add(peerId);
@@ -6338,12 +6434,14 @@ async function netJoin(code, asHost){
       helloAct.send({isHost:true}, {target:peerId});
       cfgAct.send({fillAI:NET.fillAI}, {target:peerId});
       slotAct.send(NET.slotOwners, {target:peerId});
+      trNetPeerJoin(peerId);
     }
     refreshLobbyUI();
   };
   NET.room.onPeerLeave = peerId=>{
     NET.peers.delete(peerId);
     delete NET.remoteInputs[peerId];
+    trNetPeerLeave(peerId);
     if(NET.isHost){
       let changed = false;
       NET.slotOwners = NET.slotOwners.map(o=> o===peerId ? (changed=true, null) : o);
@@ -6356,7 +6454,7 @@ async function netJoin(code, asHost){
     }
     refreshLobbyUI();
   };
-  helloAct.onMessage = (data,{peerId})=>{ if(data.isHost){ NET.hostId = peerId; refreshLobbyUI(); } };
+  helloAct.onMessage = (data,{peerId})=>{ if(data.isHost){ NET.hostId = peerId; trSendMe(); refreshLobbyUI(); } };
   slotAct.onMessage = data=>{
     NET.slotOwners = data;
     NET.mySlot = NET.slotOwners.indexOf(selfId);
@@ -6417,6 +6515,7 @@ function netSetFillAI(v){
 
 function netLeave(){
   netTeardown();
+  trNetReset();
   mode = 'player';
   setState('menu');
   document.getElementById('overlay').style.display = 'flex';
@@ -6562,8 +6661,11 @@ function localNetStart(){
   camMode = NET.mySlot>=0 ? camHome() : 2;
   document.querySelector('#telemetry b').textContent =
     NET.mySlot>=0 ? '你的機（' + SLOT_LABELS[NET.mySlot] + '）' : '觀戰模式';
+  TR.ot = false; trCloseCon();
   restart();
   netApplyBench();
+  if(NET.mySlot>=0) flashMsg('你是 ' + SLOT_LABELS[NET.mySlot], NET.mySlot<3 ? '#f87171' : '#60a5fa', 2.2);
+  wakeLockOn(); trRender();
 }
 // 中途加入：比賽已在進行中才會走這條路（見 maybeEnterLiveMatch）。
 // 跟 localNetStart() 幾乎一樣，差別是不呼叫 restart()——比分/時間/所有機的位置
@@ -6576,6 +6678,7 @@ function localNetEnterLive(){
   document.querySelector('#telemetry b').textContent =
     NET.mySlot>=0 ? '你的機（' + SLOT_LABELS[NET.mySlot] + '）' : '觀戰模式';
   flashMsg('已加入比賽中場！', '#7dffa9', 1.6);
+  wakeLockOn(); trRender();
   netApplyBench();
   applyNetSnapshotInterp();
 }
@@ -6584,7 +6687,7 @@ function localNetEnterLive(){
 function sendMyInputToHost(){
   if(NET.mySlot<0 || !NET.hostId) return;
   const now = performance.now();
-  if(now - NET.lastInputSend < 33) return;
+  if(now - NET.lastInputSend < 20) return;
   NET.lastInputSend = now;
   const i = drones[NET.mySlot].input;
   NET.actions.inputAct.send({pitch:i.pitch, roll:i.roll, yawRate:i.yawRate, throttle:i.throttle}, {target: NET.hostId});
@@ -6592,13 +6695,13 @@ function sendMyInputToHost(){
 // ---- 每幀：房主節流廣播世界快照（~24Hz），含分數／時間／狀態 ----
 function netMaybeBroadcastSnapshot(){
   const now = performance.now();
-  if(now - NET.lastSnapSend < 42) return;
+  if(now - NET.lastSnapSend < 33) return;
   NET.lastSnapSend = now;
   NET.actions.snapAct.send(netSnapPayload());
 }
 function netSnapPayload(){
   return {
-    state, timeLeft,
+    state, timeLeft, ot:TR.ot ? 1 : 0,
     score: {red:{...score.red}, blue:{...score.blue}},
     drones: drones.map(d=>({
       x:d.pos.x, y:d.pos.y, z:d.pos.z,
@@ -6614,6 +6717,7 @@ function applyNetSnapshotInterp(){
   const cur = NET.snapCur;
   if(!cur) return;
   state = cur.state; timeLeft = cur.timeLeft;
+  if(!NET.isHost && !!cur.ot !== TR.ot){ TR.ot = !!cur.ot; if(TR.ot) flashMsg('平手！金球加賽：先得分者勝', '#ffd75a', 2.4); }
   score.red = cur.score.red; score.blue = cur.score.blue;
   updateScore();
   const prev = NET.snapPrev;
@@ -10322,6 +10426,7 @@ function autoQInit(){
   let t = 0;
   const m = /[?&]q=(\d)/.exec(location.search);
   if(m){ t = +m[1]; AUTOQ.manual = true; }
+  if(ENV_LOW && !m) t = 2;      // 手機（2026-12-10 香山高中比賽）：一開始就用省電畫質，不等掉幀才降級；仍會視幀率繼續降
   AUTOQ.tier = clamp(t,0,AUTOQ.MAXT); AUTOQ.warm = 8;
   if(AUTOQ.tier>0) autoQApply();
 }
@@ -10359,8 +10464,8 @@ function loop(){
     applyNetSnapshotInterp();
     const tEl = document.getElementById('timer');
     const mm = Math.floor(Math.max(0,timeLeft)/60), ss = Math.floor(Math.max(0,timeLeft)%60);
-    tEl.textContent = mm+':'+String(ss).padStart(2,'0');
-    tEl.className = timeLeft<=10 ? 'danger' : timeLeft<=30 ? 'warn' : '';
+    tEl.textContent = TR.ot ? '金球' : mm+':'+String(ss).padStart(2,'0');
+    tEl.className = TR.ot ? 'danger' : timeLeft<=10 ? 'danger' : timeLeft<=30 ? 'warn' : '';
   }else if(mode==='duo' && DUO.kind==='practice' && state==='play'){
     // ---- 雙人圓環練習：兩台機各自飛、各自計數（兩機不互撞，專心練穿框）----
     practiceTick(dt); homeTick(dt);
@@ -10411,11 +10516,11 @@ function loop(){
   }else if(state==='play'){
     // ---- 單機／示範賽／網路對戰房主：完整權威物理 ----
     timeLeft -= dt;
-    if(timeLeft<=0){ timeLeft=0; endMatch(); }
+    if(timeLeft<=0){ timeLeft=0; if(!trHoldOT()) endMatch(); }     // 賽事模式：平手 → 金球加賽
     const mm = Math.floor(timeLeft/60), ss = Math.floor(timeLeft%60);
     const tEl = document.getElementById('timer');
-    tEl.textContent = mm+':'+String(ss).padStart(2,'0');
-    tEl.className = timeLeft<=10 ? 'danger' : timeLeft<=30 ? 'warn' : '';
+    tEl.textContent = TR.ot ? '金球' : mm+':'+String(ss).padStart(2,'0');
+    tEl.className = TR.ot ? 'danger' : timeLeft<=10 ? 'danger' : timeLeft<=30 ? 'warn' : '';
     if(timeLeft<=30 && timeLeft>0 && !warned30){ warned30=true; fireFx({type:'warn30'}); }
 
     // 控制
@@ -10464,6 +10569,7 @@ function loop(){
   rpTick(dt, t);                                // 進球回放：錄影；回放中把模型擺到回放畫面
   pilotsTick(dt, t);                            // 場邊虛擬選手（看自己的機、搖桿跟輸入動）
   demoLoopTick(dt);                             // 示範賽連續對戰
+  trTick(dt);                                   // 賽事模式：賽後操作列
   envAnimate(dt);
   { const si = (mode==='net' && NET.mySlot>=0) ? drones[NET.mySlot].input : (mode==='train' ? trainHuman().input : player.input);   // 搖桿視覺圖：顯示目前操作輸入
     if(si && state==='play'){
@@ -10542,6 +10648,525 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 if(!/[?&]watch=/.test(location.search) && /[?&]go=ai(&|$)/.test(location.search)){
   try{ document.querySelector('#mfS1 .mfCard[data-go="match"]').click(); document.querySelector('#mfS2match .mfCard[data-mode="player"]').click(); }catch(e){}
 }
+// 手機比賽中螢幕不要自動變暗／鎖定（2026-12-10：雨天全部用手機）
+let _wl = null;
+async function wakeLockOn(){ try{ if(navigator.wakeLock && !_wl && !document.hidden){ _wl = await navigator.wakeLock.request('screen'); _wl.addEventListener('release', ()=>{ _wl = null; }); } }catch(e){} }
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && (NET.connected || mode==='net')) wakeLockOn(); });
+window.addEventListener('beforeunload', e=>{ if(NET.connected && mode==='net' && !TRM.viewer){ e.preventDefault(); e.returnValue = ''; } });
+// ============================================================
+// 賽事模式（2026-12-10 香山高中三對三，業主：「即時賽程晉級表，三戰兩勝」「同學可能請假，很難先分好組別」「也可以有練習模式」）
+//   流程：房主開房（QR Code 給手機掃）→ 每支手機填「名字＋隊名」（同隊填一樣）現場報名 → 房主按「產生賽程」（可抽籤）
+//        → 單淘汰晉級表（隊數不是 2 的次方就自動輪空）→ 每場三戰兩勝，第 1、3 局 A 隊紅、第 2 局換邊
+//        → 輪到的兩隊由系統自動入座（缺人由 AI 代打）→ 3 分鐘打完，平手進入「金球加賽」（先得分／對手先犯規者勝）
+//   房主是唯一裁決者（host authoritative），賽程狀態用 'trn' 廣播給所有人；房主關頁面後可從 localStorage 還原。
+//   「練習賽」：房主選兩隊自動入座開打，不計入晉級表、平手直接結束。
+//   ?room=房號 直接進房（掃 QR 用）；?room=房號&view=1 只看賽程（投影用，不入座、不報名）。
+// ============================================================
+const TRN_KEY = 'hsinchuTrnV1', TRN_ME_KEY = 'hsinchuTrnMeV1';
+const TR = {phase:'reg', bo:3, teams:[], matches:[], manual:[], cur:null, ot:false, champ:null};
+// phase: reg 報名中 | run 賽程進行 | done 全部打完。cur：{mid,g,red,blue,st,practice,sr,sb,win}，st：live 進行 | gameDone 一局結束 | matchDone 一場結束 | tie 需裁定 | over 練習賽結束
+const TRM = {roster:{}, members:[], tab:'br', open:false, viewer:false, shuffle:true, pa:'', pb:'', me:{name:'', team:'', role:-1}, force:null, dirty:false, hudKey:'', acc:0, prevSt:''};
+try{ Object.assign(TRM.me, JSON.parse(localStorage.getItem(TRN_ME_KEY) || '{}')); }catch(e){}
+const trEl = id => document.getElementById(id);
+const trEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const trById = id => TR.matches.find(m => m.id === id);
+const trClean = s => String(s || '').replace(/[\u0000-\u001f<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+const trNeed = () => Math.ceil(TR.bo / 2);
+const trRoundCount = () => TR.matches.reduce((a, x) => Math.max(a, x.r + 1), 0);
+
+function trMembers(){ return NET.isHost ? Object.entries(TRM.roster).map(([id, m]) => ({id, ...m})) : TRM.members; }
+function trTeamNames(){
+  if(TR.phase !== 'reg') return TR.teams.slice();
+  const out = [], seen = new Set();
+  [...TR.manual, ...trMembers().slice().sort((a, b) => a.t - b.t).map(m => m.team)].forEach(t => {
+    if(t && !seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); out.push(t); }
+  });
+  return out;
+}
+function trAllTeams(){
+  const out = trTeamNames(), seen = new Set(out.map(x => x.toLowerCase()));
+  trMembers().forEach(m => { if(m.team && !seen.has(m.team.toLowerCase())){ seen.add(m.team.toLowerCase()); out.push(m.team); } });
+  return out;
+}
+function trMyTeam(){
+  const me = trMembers().find(m => m.id === selfId);
+  return me ? me.team : (TRM.me.team ? trClean(TRM.me.team) : '');
+}
+function trLabel(t){ return t == null ? '待定' : t; }
+function trRoundName(r){
+  const R = trRoundCount(), left = R - r;
+  return left === 1 ? '決賽' : left === 2 ? '準決賽' : left === 3 ? '八強' : left === 4 ? '十六強' : '第 ' + (r + 1) + ' 輪';
+}
+
+// ---------- 同步／儲存 ----------
+function trPublic(){
+  return {phase:TR.phase, bo:TR.bo, teams:TR.teams, matches:TR.matches, manual:TR.manual, cur:TR.cur, ot:TR.ot, champ:TR.champ,
+          members:trMembers().map(m => ({id:m.id, name:m.name, team:m.team, role:m.role, t:m.t}))};
+}
+function trSave(){
+  try{ localStorage.setItem(TRN_KEY, JSON.stringify({phase:TR.phase, bo:TR.bo, teams:TR.teams, matches:TR.matches, manual:TR.manual, champ:TR.champ, at:Date.now()})); }catch(e){}
+}
+function trSaved(){ try{ const s = JSON.parse(localStorage.getItem(TRN_KEY) || 'null'); return s && s.phase && s.phase !== 'reg' && s.matches && s.matches.length ? s : null; }catch(e){ return null; } }
+function trSync(){
+  if(NET.isHost){ trSave(); if(NET.actions.trnAct) NET.actions.trnAct.send(trPublic()); }
+  trRender();
+}
+function trApply(d){
+  if(NET.isHost || !d) return;
+  TR.phase = d.phase; TR.bo = d.bo; TR.teams = d.teams || []; TR.matches = d.matches || []; TR.manual = d.manual || [];
+  TR.cur = d.cur || null; TR.ot = !!d.ot; TR.champ = d.champ || null; TRM.members = d.members || [];
+  if(TRM.viewer && !TRM.open) trOpenCon('br');
+  trRender();
+}
+// 網路連線建立後由 netJoin 呼叫（建立 'trn'／'who' 兩個通道）
+function trNetHook(room){
+  const trnAct = room.makeAction('trn'), whoAct = room.makeAction('who');
+  NET.actions.trnAct = trnAct; NET.actions.whoAct = whoAct;
+  trnAct.onMessage = (d, {peerId}) => { if(peerId === NET.hostId) trApply(d); };
+  whoAct.onMessage = (d, {peerId}) => { if(NET.isHost) trHostWho(peerId, d || {}); };
+  TRM.roster = {};
+  if(NET.isHost){ trSendMe(); }
+}
+function trNetPeerJoin(peerId){ if(NET.isHost && NET.actions.trnAct) NET.actions.trnAct.send(trPublic(), {target:peerId}); }
+function trNetPeerLeave(peerId){ if(NET.isHost && TRM.roster[peerId]){ delete TRM.roster[peerId]; trSync(); } }
+function trNetReset(){
+  TRM.roster = {}; TRM.members = []; TRM.open = false; TRM.viewer = false;
+  Object.assign(TR, {phase:'reg', teams:[], matches:[], manual:[], cur:null, ot:false, champ:null});
+  trEl('trnCon').style.display = 'none'; trRender();
+}
+function trSendMe(){
+  if(TRM.viewer || !NET.connected) return;
+  const d = {name:trClean(TRM.me.name), team:trClean(TRM.me.team), role:+TRM.me.role};
+  if(NET.isHost) trHostWho(selfId, d);
+  else if(NET.hostId && NET.actions.whoAct) NET.actions.whoAct.send(d, {target:NET.hostId});
+}
+function trHostWho(peerId, d){
+  if(!NET.isHost) return;
+  const name = trClean(d.name), team0 = trClean(d.team);
+  if(!name && !team0){ if(TRM.roster[peerId]){ delete TRM.roster[peerId]; trSync(); } return; }
+  const prev = TRM.roster[peerId];
+  const team = team0 ? (trAllTeams().find(x => x.toLowerCase() === team0.toLowerCase()) || team0) : '';
+  const role = (d.role | 0) >= 0 && (d.role | 0) < 3 ? (d.role | 0) : -1;
+  TRM.roster[peerId] = {name:name || shortId(peerId), team, role, t:prev ? prev.t : Date.now()};
+  trAutoSeatLate(peerId);
+  trSync();
+}
+function trAssign(id, team){ if(NET.isHost && TRM.roster[id]){ TRM.roster[id].team = team; trSync(); } }
+
+// ---------- 賽程產生與推進 ----------
+function trSeedOrder(size){ let o = [0]; while(o.length < size){ const m = o.length * 2; o = o.flatMap(x => [x, m - 1 - x]); } return o; }
+function trGenerate(){
+  if(!NET.isHost || TR.phase !== 'reg') return;
+  const names = trTeamNames();
+  if(names.length < 2){ flashMsg('至少要 2 隊才能排賽程', '#fbbf24', 1.8); return; }
+  if(names.length > 16){ flashMsg('最多 16 隊', '#fbbf24', 1.8); return; }
+  const arr = names.slice();
+  if(TRM.shuffle) for(let i = arr.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  const n = arr.length, size = 2 ** Math.ceil(Math.log2(n)), R = Math.log2(size);
+  const slots = trSeedOrder(size).map(s => s < n ? arr[s] : null);
+  const ms = [];
+  for(let r = 0; r < R; r++) for(let i = 0; i < (size >> (r + 1)); i++) ms.push({id:r + '-' + i, r, i, a:null, b:null, wa:0, wb:0, win:null, bye:false, ff:false, games:[]});
+  TR.phase = 'run'; TR.teams = arr; TR.matches = ms; TR.cur = null; TR.champ = null; TR.ot = false; TRM.tab = 'br'; TRM.dirty = false;
+  ms.filter(m => m.r === 0).forEach(m => { m.a = slots[2 * m.i]; m.b = slots[2 * m.i + 1]; });
+  ms.filter(m => m.r === 0 && (!m.a || !m.b)).forEach(m => { m.win = m.a || m.b; m.bye = true; trAdvance(m); });
+  trSync();
+}
+function trBackToReg(){
+  if(!NET.isHost) return;
+  if(state === 'play' || state === 'pause'){ flashMsg('比賽進行中，請等這局結束', '#fbbf24', 1.6); return; }
+  if(!confirm('回到報名階段會清掉目前的賽程與所有比賽結果，確定嗎？')) return;
+  Object.assign(TR, {phase:'reg', teams:[], matches:[], cur:null, champ:null, ot:false}); trSync();
+}
+function trRestore(){
+  const s = trSaved(); if(!NET.isHost || !s) return;
+  Object.assign(TR, {phase:s.phase, bo:s.bo || 3, teams:s.teams || [], matches:s.matches || [], manual:s.manual || [], champ:s.champ || null, cur:null, ot:false}); trSync();
+}
+function trAdvance(m){
+  if(m.r >= trRoundCount() - 1){ TR.champ = m.win; TR.phase = 'done'; return; }
+  const nm = trById((m.r + 1) + '-' + (m.i >> 1)); if(!nm) return;
+  if(m.i % 2 === 0) nm.a = m.win; else nm.b = m.win;
+}
+function trNextReady(){ return TR.matches.find(m => m.a && m.b && !m.win) || null; }
+function trLive(){ return NET.connected && (state === 'play' || state === 'pause'); }
+
+// ---------- 自動入座與開打 ----------
+function trSeat(redT, blueT){
+  const owners = [null, null, null, null, null, null];
+  [[redT, 0], [blueT, 3]].forEach(([t, base]) => {
+    const ms = trMembers().filter(x => x.team === t).sort((a, b) => a.t - b.t);
+    const used = [false, false, false], rest = [];
+    ms.forEach(x => { if(x.role >= 0 && x.role < 3 && !used[x.role]){ used[x.role] = true; owners[base + x.role] = x.id; } else rest.push(x); });
+    rest.forEach(x => { const k = used.indexOf(false); if(k >= 0){ used[k] = true; owners[base + k] = x.id; } });
+  });
+  NET.slotOwners = owners; NET.mySlot = owners.indexOf(selfId);
+  if(NET.actions.slotAct) NET.actions.slotAct.send(owners);
+  refreshLobbyUI();
+}
+function trLaunch(){
+  NET.fillAI = true;
+  if(NET.actions.cfgAct) NET.actions.cfgAct.send({fillAI:true});
+  netStartMatch();
+}
+function trAutoSeatLate(peerId){      // 比賽中才上線／重新整理回來的人：補進自己隊還空著（AI 代打）的位置
+  if(!NET.isHost || !TR.cur || TR.cur.st !== 'live' || !(state === 'play' || state === 'pause')) return;
+  const m = TRM.roster[peerId]; if(!m || !m.team) return;
+  const base = m.team === TR.cur.red ? 0 : m.team === TR.cur.blue ? 3 : -1; if(base < 0) return;
+  if(NET.slotOwners.slice(base, base + 3).includes(peerId)) return;
+  let k = (m.role >= 0 && NET.slotOwners[base + m.role] === null) ? m.role : [0, 1, 2].find(x => NET.slotOwners[base + x] === null);
+  if(k != null) processClaim(peerId, base + k, true);
+}
+function trStartGame(mid){
+  if(!NET.isHost) return;
+  if(trLive()){ flashMsg('比賽進行中', '#fbbf24', 1.2); return; }
+  const m = trById(mid); if(!m || m.win || !m.a || !m.b) return;
+  const g = m.games.length, aRed = g % 2 === 0;
+  TR.cur = {mid, g, red:aRed ? m.a : m.b, blue:aRed ? m.b : m.a, st:'live', practice:false};
+  TR.ot = false; trSeat(TR.cur.red, TR.cur.blue); trSync(); trLaunch();
+}
+function trStartPractice(a, b){
+  if(!NET.isHost) return;
+  if(trLive()){ flashMsg('比賽進行中', '#fbbf24', 1.2); return; }
+  if(!a || !b || a === b){ flashMsg('請選兩支不同的隊伍', '#fbbf24', 1.6); return; }
+  TR.cur = {mid:null, g:0, red:a, blue:b, st:'live', practice:true};
+  TR.ot = false; trSeat(a, b); trSync(); trLaunch();
+}
+function trNextAction(){      // 房主「下一步」：依目前狀態決定開哪一局
+  const c = TR.cur;
+  if(c && c.practice){ return trStartPractice(c.red, c.blue); }
+  if(c && c.st === 'gameDone') return trStartGame(c.mid);
+  const nx = trNextReady(); if(nx) trStartGame(nx.id);
+}
+function trGuardRestart(){    // 正式賽中擋掉 R／↻（誤按會讓這局沒記到成績）；回傳 true＝已擋下
+  const c = TR.cur;
+  if(mode === 'net' && c && !c.practice && TR.phase !== 'reg'){ flashMsg('正式賽進行中，不能直接重賽（要重打請用賽程面板的「本局重打」）', '#fbbf24', 2); return true; }
+  return false;
+}
+function trRedoGame(){
+  const c = TR.cur; if(!NET.isHost || !c || c.practice) return;
+  if(!confirm('這局重新開始（比分歸零）？')) return;
+  c.st = 'live'; TR.ot = false; restart(); trSync();
+}
+function trEndPractice(){ if(!NET.isHost) return; TR.cur = null; trSync(); }
+
+// ---------- 局結束・金球・裁定 ----------
+function trHoldOT(){          // 房主：時間到時平手 → 金球加賽（正式賽才有）；回傳 true 代表繼續打
+  const c = TR.cur;
+  if(mode !== 'net' || !NET.isHost || !c || c.practice || c.st !== 'live'){ if(TR.ot){ TR.ot = false; } return false; }
+  const f = t => Math.max(0, rawScore(t));
+  if(f('red') === f('blue')){
+    if(!TR.ot){ TR.ot = true; flashMsg('平手！金球加賽：先得分者勝', '#ffd75a', 2.4); trSync(); }
+    return true;
+  }
+  return false;
+}
+function trOnGameEnd(){       // endMatch() 尾端（房主）
+  const c = TR.cur;
+  if(!NET.isHost || mode !== 'net' || !c || c.st !== 'live') return;
+  c.sr = finalScore('red'); c.sb = finalScore('blue');
+  if(c.practice){ c.st = 'over'; c.win = c.sr > c.sb ? c.red : c.sb > c.sr ? c.blue : null; trSync(); return; }
+  const w = TRM.force || (c.sr > c.sb ? c.red : c.sb > c.sr ? c.blue : null);
+  if(!w){ c.st = 'tie'; trSync(); return; }
+  trRecord(w);
+}
+function trRecord(winTeam){
+  const c = TR.cur, m = c && trById(c.mid); if(!m) return;
+  m.games.push({red:c.red, blue:c.blue, sr:c.sr || 0, sb:c.sb || 0, win:winTeam, ot:!!TR.ot});
+  if(winTeam === m.a) m.wa++; else m.wb++;
+  c.win = winTeam;
+  if(m.wa >= trNeed() || m.wb >= trNeed()){ m.win = winTeam; trAdvance(m); c.st = 'matchDone'; } else c.st = 'gameDone';
+  TR.ot = false; trSync();
+}
+function trJudge(side){       // 房主手動判定本局勝負（金球太久、斷線、平手）
+  const c = TR.cur; if(!NET.isHost || !c || c.practice) return;
+  const team = side === 'red' ? c.red : c.blue;
+  if(!confirm('判定 ' + team + '（' + (side === 'red' ? '紅' : '藍') + '隊）獲勝本局？')) return;
+  if(c.st === 'live' && (state === 'play' || state === 'pause')){ TRM.force = team; endMatch(); TRM.force = null; }
+  else if(c.st === 'tie' || c.st === 'live'){ c.sr = c.sr || finalScore('red'); c.sb = c.sb || finalScore('blue'); trRecord(team); }
+}
+function trForfeit(mid, side){
+  const m = trById(mid); if(!NET.isHost || !m || m.win || !m.a || !m.b) return;
+  if(TR.cur && TR.cur.mid === mid && TR.cur.st === 'live'){ flashMsg('這場正在進行，請先結束本局', '#fbbf24', 1.6); return; }
+  const loser = side === 'a' ? m.a : m.b, winner = side === 'a' ? m.b : m.a;
+  if(!confirm(loser + ' 棄權，' + winner + ' 直接晉級？')) return;
+  m.win = winner; m.ff = true; if(winner === m.a) m.wa = trNeed(); else m.wb = trNeed();
+  if(TR.cur && TR.cur.mid === mid) TR.cur = null;
+  trAdvance(m); trSync();
+}
+function trResetMatch(mid){
+  const m = trById(mid); if(!NET.isHost || !m || m.bye) return;
+  if(TR.cur && TR.cur.mid === mid && TR.cur.st === 'live'){ flashMsg('這場正在進行', '#fbbf24', 1.4); return; }
+  if(!confirm('清掉這場的比賽結果、重打？')) return;
+  if(m.r < trRoundCount() - 1){
+    const nm = trById((m.r + 1) + '-' + (m.i >> 1));
+    if(nm && (nm.win || nm.games.length)){ flashMsg('下一輪已經開打，無法重置', '#fbbf24', 2); return; }
+    if(nm){ if(m.i % 2 === 0) nm.a = null; else nm.b = null; }
+  }else TR.champ = null;
+  m.wa = m.wb = 0; m.win = null; m.ff = false; m.games = [];
+  if(TR.phase === 'done') TR.phase = 'run';
+  if(TR.cur && TR.cur.mid === mid) TR.cur = null;
+  trSync();
+}
+
+// ---------- 畫面：右上／左上小標、賽後操作列 ----------
+function trCurLine(){
+  const c = TR.cur; if(!c) return '';
+  const m = c.mid ? trById(c.mid) : null;
+  const l1 = '<b style="color:#f87171">紅</b> ' + trEsc(c.red) + '　<b style="color:#60a5fa">藍</b> ' + trEsc(c.blue);
+  const l2 = c.practice ? '練習賽（不計入賽程）' : (m ? trEsc(trRoundName(m.r)) + ' 第 ' + (c.g + 1) + ' 局　局分 ' + m.wa + ':' + m.wb + (TR.ot ? '　金球加賽' : '') : '');
+  return l1 + '<br>' + l2;
+}
+function trRenderHud(){
+  const hud = trEl('trHud'), bar = trEl('trBar');
+  const inMatch = mode === 'net' && NET.connected && !WATCH.viewer && !TRM.viewer;
+  const live = netLiveState();
+  const info = TR.cur && inMatch ? trCurLine() : '';
+  // 賽後操作列
+  let barHtml = '', c = TR.cur;
+  if(inMatch && c && live === 'over'){
+    const host = NET.isHost, m = c.mid ? trById(c.mid) : null;
+    const sc = (c.sr != null ? '　紅 ' + c.sr + ' : ' + c.sb + ' 藍' : '');
+    if(c.st === 'over'){
+      barHtml = '<div class="tbMsg">練習賽結束' + (c.win ? '：' + trEsc(c.win) + ' 勝' : '：平手') + '</div><div class="tbSub">' + trEsc(c.red) + '（紅）' + c.sr + ' : ' + c.sb + '（藍）' + trEsc(c.blue) + '</div>'
+        + (host ? '<div class="tbRow"><button class="trBtn go" data-tr="next">再來一場</button><button class="trBtn" data-tr="endprac">結束練習</button><button class="trBtn" data-tr="open">賽程</button></div>' : '<div class="tbSub">等待房主…</div>');
+    }else if(c.st === 'gameDone' && m){
+      barHtml = '<div class="tbMsg">第 ' + (c.g + 1) + ' 局：' + trEsc(c.win) + ' 勝' + sc + '</div><div class="tbSub">' + trEsc(m.a) + '　' + m.wa + ' : ' + m.wb + '　' + trEsc(m.b) + '（三戰兩勝）</div>'
+        + (host ? '<div class="tbRow"><button class="trBtn go" data-tr="next">開始第 ' + (c.g + 2) + ' 局（換邊）</button><button class="trBtn" data-tr="open">賽程</button></div>' : '<div class="tbSub">等待房主開始下一局…</div>');
+    }else if(c.st === 'matchDone' && m){
+      const nx = trNextReady();
+      barHtml = '<div class="tbMsg">' + (TR.champ ? '冠軍：' + trEsc(TR.champ) : trEsc(c.win) + ' 晉級！') + '</div><div class="tbSub">' + trEsc(m.a) + '　' + m.wa + ' : ' + m.wb + '　' + trEsc(m.b) + '</div>'
+        + (host ? '<div class="tbRow">' + (nx ? '<button class="trBtn go" data-tr="next">下一場：' + trEsc(nx.a) + ' vs ' + trEsc(nx.b) + '</button>' : '') + '<button class="trBtn" data-tr="open">看晉級表</button></div>' : '<div class="tbRow"><button class="trBtn" data-tr="open">看晉級表</button></div>');
+    }else if(c.st === 'tie'){
+      barHtml = '<div class="tbMsg">平手，請房主裁定</div>' + (host ? '<div class="tbRow"><button class="trBtn red" data-tr="jr">判紅隊勝</button><button class="trBtn blue" data-tr="jb">判藍隊勝</button></div>' : '');
+    }
+  }
+  const key = (inMatch ? '1' : '0') + '|' + info + '|' + barHtml + '|' + live;
+  if(key === TRM.hudKey) return; TRM.hudKey = key;
+  hud.style.display = inMatch ? 'flex' : 'none';
+  trEl('trInfo').innerHTML = info; trEl('trInfo').style.display = info ? '' : 'none';
+  bar.innerHTML = barHtml; bar.style.display = barHtml ? 'flex' : 'none';
+}
+function trTick(dt){
+  TRM.acc += dt; if(TRM.acc < 0.25) return; TRM.acc = 0;
+  trRenderHud();
+}
+
+// ---------- 賽事面板（全螢幕）----------
+const TR_ROLE = ['Striker', 'Defender', 'Harasser'];
+function trPips(w){ let s = ''; for(let k = 0; k < trNeed(); k++) s += '<span class="pip' + (k < w ? ' on' : '') + '"></span>'; return s; }
+function trMatchHtml(m){
+  const host = NET.isHost, me = trMyTeam();
+  const c = TR.cur, live = c && !c.practice && c.mid === m.id && c.st !== 'matchDone';
+  const cls = 'tbM' + (live ? ' live' : (m.a && m.b && !m.win ? ' ready' : ''));
+  const row = (t, w, isA) => {
+    if(!t) return '<div class="tbT empty">' + (m.bye ? '輪空' : '待定') + '</div>';
+    const st = m.win ? (m.win === t ? ' win' : ' lose') : '';
+    return '<div class="tbT' + st + (me && t === me ? ' me' : '') + '"><span>' + trEsc(t) + '</span><span>' + (m.bye ? '' : trPips(w)) + '</span></div>';
+  };
+  let h = '<div class="' + cls + '">' + row(m.a, m.wa, true) + row(m.b, m.wb, false);
+  if(m.games.length) h += '<div class="tbSc">' + m.games.map((g, i) => '第' + (i + 1) + '局 ' + trEsc(g.win) + ' 勝 ' + g.sr + ':' + g.sb + (g.ot ? '（金球）' : '')).join('<br>') + (m.ff ? '<br>棄權' : '') + '</div>';
+  else if(m.ff) h += '<div class="tbSc">棄權</div>';
+  if(host && m.a && m.b && !live){
+    h += '<div class="tbAct">';
+    if(!m.win) h += '<button class="trBtn sm go" data-tr="start" data-mid="' + m.id + '">開打</button><button class="trBtn sm" data-tr="ffa" data-mid="' + m.id + '">' + trEsc(m.a) + ' 棄權</button><button class="trBtn sm" data-tr="ffb" data-mid="' + m.id + '">' + trEsc(m.b) + ' 棄權</button>';
+    else if(!m.bye) h += '<button class="trBtn sm" data-tr="reset" data-mid="' + m.id + '">重置此場</button>';
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function trNowHtml(){
+  const host = NET.isHost, c = TR.cur;
+  if(TR.phase === 'reg') return '<div class="tcNow"><div class="nm">尚未產生賽程</div><div class="sb">請到「隊伍」頁確認報名，由房主按「產生賽程」。</div></div>';
+  if(TR.phase === 'done' && TR.champ) return '<div class="tcChamp">冠軍：' + trEsc(TR.champ) + '</div>';
+  let nm = '', sb = '', btn = '';
+  if(c && !c.practice && (c.st === 'live' || c.st === 'tie')){
+    const m = trById(c.mid);
+    nm = '進行中：' + trEsc(m.a) + ' vs ' + trEsc(m.b); sb = trEsc(trRoundName(m.r)) + ' 第 ' + (c.g + 1) + ' 局　局分 ' + m.wa + ':' + m.wb + (TR.ot ? '　金球加賽中' : '') + '　紅 ' + trEsc(c.red) + '／藍 ' + trEsc(c.blue);
+    if(host) btn = '<button class="trBtn red" data-tr="jr">判紅隊勝</button><button class="trBtn blue" data-tr="jb">判藍隊勝</button><button class="trBtn" data-tr="redo">本局重打</button>';
+  }else if(c && !c.practice && c.st === 'gameDone'){
+    const m = trById(c.mid);
+    nm = trEsc(m.a) + ' ' + m.wa + ' : ' + m.wb + ' ' + trEsc(m.b); sb = '第 ' + (c.g + 1) + ' 局：' + trEsc(c.win) + ' 勝，等待下一局';
+    if(host) btn = '<button class="trBtn go" data-tr="next">開始第 ' + (c.g + 2) + ' 局（換邊）</button>';
+  }else{
+    const nx = trNextReady();
+    if(nx){ nm = '下一場：' + trEsc(nx.a) + ' vs ' + trEsc(nx.b); sb = trEsc(trRoundName(nx.r)) + '　三戰兩勝'; if(host) btn = '<button class="trBtn go" data-tr="next">開始這場</button>'; }
+    else { nm = '目前沒有可開打的場次'; sb = ''; }
+  }
+  return '<div class="tcNow"><div><div class="nm">' + nm + '</div><div class="sb">' + sb + '</div></div><div class="tbRow" style="display:flex;gap:8px;flex-wrap:wrap">' + btn + '</div></div>';
+}
+function trTabBracket(){
+  let h = trNowHtml();
+  if(TR.phase === 'reg') return h;
+  if(TR.phase === 'done' && TR.champ) h += '';
+  const R = trRoundCount(); let cols = '';
+  for(let r = 0; r < R; r++){
+    cols += '<div class="tbCol"><div class="tbR">' + trRoundName(r) + '</div>' + TR.matches.filter(m => m.r === r).map(trMatchHtml).join('') + '</div>';
+  }
+  h += '<div class="tbWrap">' + cols + '</div>';
+  if(NET.isHost) h += '<div class="tcRow"><button class="trBtn sm" data-tr="back">回到報名階段（清掉賽程）</button></div>';
+  return h;
+}
+function trMeFormHtml(){
+  const m = TRM.me;
+  return '<div class="tcSec"><h4>我的資料</h4><div class="tcRow">'
+    + '<input class="trIn nm trMeIn" data-f="name" maxlength="8" placeholder="名字" autocomplete="off" value="' + trEsc(m.name) + '">'
+    + '<input class="trIn tm trMeIn" data-f="team" maxlength="10" placeholder="隊名" list="trTeamList" autocomplete="off" value="' + trEsc(m.team) + '">'
+    + '<select class="trIn trMeIn" data-f="role"><option value="-1">位置：自動</option>' + TR_ROLE.map((r, i) => '<option value="' + i + '"' + (+m.role === i ? ' selected' : '') + '>' + r + '</option>').join('') + '</select>'
+    + '</div></div>';
+}
+function trJoinUrl(view){ return location.href.split('#')[0].split('?')[0] + '?room=' + NET.roomId + (view ? '&view=1' : ''); }
+function trTabTeams(){
+  const host = NET.isHost, ms = trMembers();
+  let h = '';
+  if(host){
+    h += '<div class="tcSec"><h4>手機掃描加入</h4><div class="tcQR"><div id="tcQR" data-url=""></div><div><div class="u">' + trEsc(trJoinUrl(false)) + '</div>'
+      + '<div class="tcRow"><button class="trBtn sm" data-tr="copy" data-u="p">複製加入網址</button><button class="trBtn sm" data-tr="copy" data-u="v">複製投影用賽程網址</button></div>'
+      + '<div class="tcNote">同學掃 QR 或輸入房號 ' + trEsc(NET.roomId || '') + '，填名字與隊名就報名完成。投影用網址：另一台電腦／平板打開只看賽程，不佔位。</div></div></div></div>';
+  }
+  if(!TRM.viewer) h += trMeFormHtml();
+  const names = TR.phase === 'reg' ? trTeamNames() : TR.teams;
+  h += '<div class="tcSec"><h4>' + (TR.phase === 'reg' ? '報名隊伍（' + names.length + ' 隊）' : '參賽隊伍（' + names.length + ' 隊）') + '</h4>';
+  if(!names.length) h += '<div class="tcNote">還沒有人報名。同學進房後填隊名，這裡會即時出現。</div>';
+  names.forEach(t => {
+    const mem = ms.filter(x => x.team === t).sort((a, b) => a.t - b.t);
+    const empty = !mem.length && TR.manual.includes(t);
+    h += '<div class="tcTeam"><b>' + trEsc(t) + '</b><span class="mem">' + (mem.length ? mem.map(x => trEsc(x.name) + (x.role >= 0 ? '<i>（' + TR_ROLE[x.role] + '）</i>' : '')).join('、') : '目前沒有人在線（比賽時由 AI 代打）') + '</span>'
+      + (host && TR.phase === 'reg' && empty ? '<button class="trBtn sm" data-tr="delteam" data-t="' + trEsc(t) + '">刪除</button>' : '') + '</div>';
+  });
+  h += '</div>';
+  const out = ms.filter(x => !x.team || !names.some(n => n === x.team));
+  if(out.length){
+    h += '<div class="tcSec"><h4>' + (TR.phase === 'reg' ? '尚未分隊' : '未編入賽程') + '</h4>';
+    out.forEach(x => {
+      h += '<div class="tcTeam"><b>' + trEsc(x.name) + '</b><span class="mem">' + (x.team ? '隊名「' + trEsc(x.team) + '」' + (TR.phase === 'reg' ? '' : '不在賽程中') : '還沒填隊名') + '</span>'
+        + (host ? '<select class="trIn" data-tr="assign" data-id="' + trEsc(x.id) + '"><option value="">編入隊伍…</option>' + names.map(n => '<option value="' + trEsc(n) + '">' + trEsc(n) + '</option>').join('') + '</select>' : '') + '</div>';
+    });
+    h += '</div>';
+  }
+  if(host){
+    if(TR.phase === 'reg'){
+      const sv = trSaved();
+      h += '<div class="tcSec"><h4>房主操作</h4><div class="tcRow"><input class="trIn tm" id="tcAddT" maxlength="10" placeholder="手動新增隊伍（人還沒到也可以）"><button class="trBtn sm" data-tr="addteam">新增隊伍</button></div>'
+        + '<div class="tcRow"><label style="font-size:14px"><input type="checkbox" id="tcShuffle"' + (TRM.shuffle ? ' checked' : '') + '> 抽籤排序（不勾就依報名順序）</label></div>'
+        + '<div class="tcRow"><button class="trBtn go" data-tr="gen">產生賽程（' + names.length + ' 隊）</button>'
+        + (sv ? '<button class="trBtn" data-tr="restore">還原上次賽程（' + sv.teams.length + ' 隊）</button>' : '') + '</div>'
+        + '<div class="tcNote">賽程產生後仍可：判棄權、重置某場。隊伍數不是 2、4、8、16 時，部分隊伍第一輪輪空直接晉級。</div></div>';
+    }
+  }
+  return h;
+}
+function trTabPractice(){
+  if(!NET.isHost) return '<div class="tcNote">練習賽由房主開始。你可以先填好名字與隊名，房主選到你們隊就會自動入座。</div>';
+  const names = trAllTeams();
+  if(names.length < 2) return '<div class="tcNote">至少要有 2 支隊伍（可以在「隊伍」頁手動新增）才能開練習賽。</div>';
+  if(!names.includes(TRM.pa)) TRM.pa = names[0];
+  if(!names.includes(TRM.pb) || TRM.pb === TRM.pa) TRM.pb = names.find(n => n !== TRM.pa);
+  const opt = sel => names.map(n => '<option value="' + trEsc(n) + '"' + (n === sel ? ' selected' : '') + '>' + trEsc(n) + '</option>').join('');
+  return '<div class="tcSec"><h4>練習賽（不計入賽程・平手直接結束）</h4>'
+    + '<div class="tcRow"><span style="color:#f87171;font-weight:800">紅隊</span><select class="trIn" id="tcPa">' + opt(TRM.pa) + '</select><span style="color:#60a5fa;font-weight:800">藍隊</span><select class="trIn" id="tcPb">' + opt(TRM.pb) + '</select></div>'
+    + '<div class="tcRow"><button class="trBtn go" data-tr="prac">開始練習賽</button></div>'
+    + '<div class="tcNote">練習賽會把兩隊自動入座，沒到的位置由 AI 代打。正式賽程進行中也可以穿插練習賽，結束後回到「賽程」頁繼續。</div></div>';
+}
+function trRenderCon(){
+  if(!TRM.open) return;
+  const body = trEl('tcBody'), act = document.activeElement;
+  if(act && body.contains(act) && /^(INPUT|SELECT)$/.test(act.tagName) && act.type !== 'checkbox'){ TRM.dirty = true; return; }   // 正在輸入：先不重畫，免得打到一半被洗掉
+  TRM.dirty = false;
+  const sx = body.scrollLeft, sy = body.scrollTop;
+  body.innerHTML = TRM.tab === 'br' ? trTabBracket() : TRM.tab === 'tm' ? trTabTeams() : trTabPractice();
+  body.scrollLeft = sx; body.scrollTop = sy;
+  document.querySelectorAll('#trnCon .tcTab').forEach(b => b.classList.toggle('on', b.dataset.tab === TRM.tab));
+  trEl('tcTabPr').style.display = NET.isHost ? '' : 'none';
+  trEl('tcRoom').textContent = NET.roomId ? '房號 ' + NET.roomId : '';
+  trEl('tcClose').style.display = TRM.viewer ? 'none' : '';
+  document.querySelectorAll('#trnCon .tcTab').forEach(b => { if(TRM.viewer && b.dataset.tab !== 'br') b.style.display = 'none'; });
+  const q = trEl('tcQR');
+  if(q){
+    const url = trJoinUrl(false), draw = () => { q.innerHTML = ''; q.dataset.url = url; try{ new QRCode(q, {text:url, width:132, height:132, correctLevel:QRCode.CorrectLevel.M}); }catch(e){ q.innerHTML = ''; } };
+    if(window.QRCode) draw();
+    else { if(!WATCH.qrLib) WATCH.qrLib = libLoadScript('lib/qrcode.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); WATCH.qrLib.then(draw).catch(()=>{}); }
+  }
+}
+function trOpenCon(tab){ if(tab) TRM.tab = tab; TRM.open = true; trEl('trnCon').style.display = 'flex'; trRenderCon(); }
+function trCloseCon(){ if(TRM.viewer) return; TRM.open = false; trEl('trnCon').style.display = 'none'; }
+
+// 大廳的「我的資料」狀態列、隊名建議清單
+function trRenderLobby(){
+  const st = trEl('trMeSt'); if(!st) return;
+  const me = TRM.me, team = trMyTeam();
+  const mates = trMembers().filter(x => team && x.team === team);
+  let t = '';
+  if(!me.name && !me.team) t = '填名字與隊名後，輪到你們隊時會自動入座，不用搶位置';
+  else if(!team) t = '還沒填隊名';
+  else {
+    t = '已登記：' + trEsc(me.name || '?') + '（' + trEsc(team) + '）　同隊在線 ' + mates.length + ' 人';
+    const nx = TR.matches.find(m => m.a && m.b && !m.win && (m.a === team || m.b === team));
+    if(nx) t += '　你們的下一場：' + trEsc(nx.a === team ? nx.b : nx.a);
+  }
+  st.innerHTML = t;
+  const dl = trEl('trTeamList'); if(dl){ const k = trAllTeams().join('|'); if(dl.dataset.k !== k){ dl.dataset.k = k; dl.innerHTML = trAllTeams().map(n => '<option value="' + trEsc(n) + '">').join(''); } }
+  const ob = trEl('btnTrnOpen'); if(ob) ob.style.display = '';
+  document.querySelectorAll('.trMeIn').forEach(el => { if(el === document.activeElement) return; const v = TRM.me[el.dataset.f || (el.id === 'trName' ? 'name' : el.id === 'trTeam' ? 'team' : 'role')]; if(el.value != v) el.value = v; });
+}
+function trRender(){ trRenderLobby(); trRenderHud(); if(TRM.open) trRenderCon();
+  // 一場打完（有人晉級）：所有人自動彈出晉級表
+  const st = TR.cur ? TR.cur.st + ':' + TR.cur.mid + ':' + TR.cur.g : '';
+  if(st !== TRM.prevSt){ TRM.prevSt = st; if(TR.cur && TR.cur.st === 'matchDone' && mode === 'net' && !TRM.viewer && !NET.isHost) setTimeout(()=>{ if(netLiveState() === 'over') trOpenCon('br'); }, 2500); } }
+
+// ---------- 事件 ----------
+function trOnMeInput(e){
+  const el = e.target.closest ? e.target.closest('.trMeIn') : null; if(!el) return;
+  const f = el.dataset.f || (el.id === 'trName' ? 'name' : el.id === 'trTeam' ? 'team' : 'role');
+  TRM.me[f] = f === 'role' ? +el.value : el.value;
+  try{ localStorage.setItem(TRN_ME_KEY, JSON.stringify(TRM.me)); }catch(err){}
+  clearTimeout(trOnMeInput.tm); trOnMeInput.tm = setTimeout(()=>{ trSendMe(); trRenderLobby(); }, 350);
+}
+document.addEventListener('input', trOnMeInput); document.addEventListener('change', trOnMeInput);
+document.addEventListener('focusout', ()=>{ if(TRM.dirty) setTimeout(()=>{ if(TRM.dirty) trRenderCon(); }, 120); });
+document.addEventListener('click', e=>{
+  const b = e.target.closest ? e.target.closest('[data-tr]') : null; if(!b) return;
+  const a = b.dataset.tr;
+  if(a === 'assign') return;
+  e.stopPropagation();
+  switch(a){
+    case 'start': trStartGame(b.dataset.mid); break;
+    case 'next': trNextAction(); break;
+    case 'open': trOpenCon('br'); break;
+    case 'endprac': trEndPractice(); break;
+    case 'redo': trRedoGame(); break;
+    case 'jr': trJudge('red'); break;
+    case 'jb': trJudge('blue'); break;
+    case 'ffa': trForfeit(b.dataset.mid, 'a'); break;
+    case 'ffb': trForfeit(b.dataset.mid, 'b'); break;
+    case 'reset': trResetMatch(b.dataset.mid); break;
+    case 'back': trBackToReg(); break;
+    case 'gen': { const sh = trEl('tcShuffle'); if(sh) TRM.shuffle = sh.checked; trGenerate(); break; }
+    case 'restore': trRestore(); break;
+    case 'addteam': { const el = trEl('tcAddT'), v = trClean(el && el.value); if(v && NET.isHost && !trAllTeams().some(x => x.toLowerCase() === v.toLowerCase())){ TR.manual.push(v); el.value = ''; trSync(); } break; }
+    case 'delteam': TR.manual = TR.manual.filter(x => x !== b.dataset.t); trSync(); break;
+    case 'prac': { const pa = trEl('tcPa'), pb = trEl('tcPb'); if(pa && pb) trStartPractice(pa.value, pb.value); break; }
+    case 'copy': { const u = trJoinUrl(b.dataset.u === 'v'); try{ navigator.clipboard.writeText(u); }catch(err){} b.textContent = '已複製'; setTimeout(()=>{ b.textContent = b.dataset.u === 'v' ? '複製投影用賽程網址' : '複製加入網址'; }, 1500); break; }
+  }
+}, true);
+document.addEventListener('change', e=>{
+  const s = e.target;
+  if(s && s.dataset && s.dataset.tr === 'assign' && s.value){ trAssign(s.dataset.id, s.value); }
+  if(s && (s.id === 'tcPa' || s.id === 'tcPb')){ TRM.pa = trEl('tcPa').value; TRM.pb = trEl('tcPb').value; }
+  if(s && s.id === 'tcShuffle') TRM.shuffle = s.checked;
+});
+document.querySelectorAll('#trnCon .tcTab').forEach(b => b.addEventListener('click', ()=>{ TRM.tab = b.dataset.tab; TRM.dirty = false; trRenderCon(); }));
+trEl('tcClose').addEventListener('click', trCloseCon);
+trEl('tcFull').addEventListener('click', ()=>{ try{ const d = document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else if(d.requestFullscreen) d.requestFullscreen(); }catch(e){} });
+trEl('trChip').addEventListener('click', e=>{ e.stopPropagation(); trOpenCon('br'); });
+trEl('btnTrnOpen').addEventListener('click', e=>{ e.stopPropagation(); trOpenCon(TR.phase === 'reg' ? 'tm' : 'br'); });
+// 用網址進房：?room=房號（同學掃 QR）；&view=1 只看賽程（投影）
+{
+  let rc = '', vw = false;
+  try{ const q = new URLSearchParams(location.search); rc = (q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); vw = q.get('view') === '1'; }catch(e){}
+  if(rc && !/[?&]watch=/.test(location.search)) setTimeout(()=>{ TRM.viewer = vw; trEl('btnNet').click(); netJoin(rc, false); }, 300);
+}
+// 除錯／測試掛勾（唯讀查看狀態用；不影響正式功能）
+window.__trn = {TR, TRM, NET, st:()=>({state, mode, timeLeft, score}), setScore:(r, b, t)=>{ score.red.g = r; score.blue.g = b; if(t != null) timeLeft = t; }};
+
 loop();
 setInterval(pladFrame, 150);
 </script>
