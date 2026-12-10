@@ -961,6 +961,11 @@ body.touch.netMode #watchShare{display:none!important}
 .trChipB{padding:7px 12px;border-radius:999px;border:1px solid #3a4a7a;background:#18213d;color:#fff;font-size:14px;cursor:pointer;font-family:inherit;min-height:38px;white-space:nowrap}
 .trChipB.on{background:#7dffa9;color:#06210f;border-color:#7dffa9;font-weight:800}
 .trChipB.new{border-style:dashed}
+
+.tcPpl{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.tcPpl th,.tcPpl td{padding:6px 8px;text-align:center;border-bottom:1px solid #22305a}
+.tcPpl td:nth-child(2),.tcPpl td:nth-child(3){text-align:left}
+.tcPpl tr.top td{color:#ffe680;font-weight:700}
 </style>
 </head>
 <body>
@@ -1435,7 +1440,7 @@ body.touch.netMode #watchShare{display:none!important}
 <div id="trnCon">
   <div class="tcHead">
     <div class="tcTtl">賽事</div><div class="tcRoom" id="tcRoom"></div>
-    <div class="tcTabs"><button class="tcTab on" data-tab="br">賽程</button><button class="tcTab" data-tab="tm">隊伍</button><button class="tcTab" data-tab="pr" id="tcTabPr">練習賽</button></div>
+    <div class="tcTabs"><button class="tcTab on" data-tab="br">賽程</button><button class="tcTab" data-tab="tm">隊伍</button><button class="tcTab" data-tab="pp">個人榜</button><button class="tcTab" data-tab="pr" id="tcTabPr">練習賽</button></div>
     <button class="trBtn sm" id="tcFull">全螢幕</button>
     <button class="trBtn sm" id="tcClose">關閉</button>
   </div>
@@ -3667,6 +3672,7 @@ function checkGoals(){
     if(d.role==='striker'){
       if(!d.canScore) return;
       score[d.team].g++;
+      trGoal(i);                                    // 賽事模式：個人積分記進球
       msGoal(d.team);
       d.canScore = false;
       updateScore(true, d.team);
@@ -10669,7 +10675,7 @@ window.addEventListener('beforeunload', e=>{ if(NET.connected && mode==='net' &&
 //   ?room=房號 直接進房（掃 QR 用）；?room=房號&view=1 只看賽程（投影用，不入座、不報名）。
 // ============================================================
 const TRN_KEY = 'hsinchuTrnV1', TRN_ME_KEY = 'hsinchuTrnMeV1';
-const TR = {phase:'reg', bo:3, teams:[], matches:[], manual:[], cur:null, ot:false, champ:null};
+const TR = {phase:'reg', bo:3, teams:[], matches:[], manual:[], cur:null, ot:false, champ:null, ppl:{}};
 // phase: reg 報名中 | run 賽程進行 | done 全部打完。cur：{mid,g,red,blue,st,practice,sr,sb,win}，st：live 進行 | gameDone 一局結束 | matchDone 一場結束 | tie 需裁定 | over 練習賽結束
 const TRM = {roster:{}, members:[], tab:'br', open:false, viewer:false, shuffle:true, pa:'', pb:'', me:{name:'', team:'', role:-1}, force:null, dirty:false, hudKey:'', acc:0, prevSt:'', seq:0, editAt:-9999};
 try{ Object.assign(TRM.me, JSON.parse(localStorage.getItem(TRN_ME_KEY) || '{}')); }catch(e){}
@@ -10716,11 +10722,11 @@ function trRoundName(r){
 
 // ---------- 同步／儲存 ----------
 function trPublic(){
-  return {phase:TR.phase, bo:TR.bo, teams:TR.teams, matches:TR.matches, manual:TR.manual, cur:TR.cur, ot:TR.ot, champ:TR.champ,
+  return {phase:TR.phase, bo:TR.bo, teams:TR.teams, matches:TR.matches, manual:TR.manual, cur:TR.cur, ot:TR.ot, champ:TR.champ, ppl:TR.ppl, kicked:[...(TRM.banned || [])],
           members:trMembers().map(m => ({id:m.id, name:m.name, team:m.team, role:m.role, t:m.t}))};
 }
 function trSave(){
-  try{ localStorage.setItem(TRN_KEY, JSON.stringify({phase:TR.phase, bo:TR.bo, teams:TR.teams, matches:TR.matches, manual:TR.manual, champ:TR.champ, at:Date.now()})); }catch(e){}
+  try{ localStorage.setItem(TRN_KEY, JSON.stringify({phase:TR.phase, bo:TR.bo, teams:TR.teams, matches:TR.matches, manual:TR.manual, champ:TR.champ, ppl:TR.ppl, at:Date.now()})); }catch(e){}
 }
 function trSaved(){ try{ const s = JSON.parse(localStorage.getItem(TRN_KEY) || 'null'); return s && s.phase && s.phase !== 'reg' && s.matches && s.matches.length ? s : null; }catch(e){ return null; } }
 function trSync(){
@@ -10730,7 +10736,7 @@ function trSync(){
 function trApply(d){
   if(NET.isHost || !d) return;
   TR.phase = d.phase; TR.bo = d.bo; TR.teams = d.teams || []; TR.matches = d.matches || []; TR.manual = d.manual || [];
-  TR.cur = d.cur || null; TR.ot = !!d.ot; TR.champ = d.champ || null; TRM.members = d.members || [];
+  TR.cur = d.cur || null; TR.ot = !!d.ot; TR.champ = d.champ || null; TR.ppl = d.ppl || {}; TRM.kickedMe = (d.kicked || []).includes(selfId); TRM.members = d.members || [];
   const self = TRM.members.find(m => m.id === selfId);      // 房主幫我分隊／自動分隊：把結果記回我這支手機（下次重新整理還在同一隊）
   if(self && performance.now() - TRM.editAt > 2000){
     let ch = false;
@@ -10758,6 +10764,7 @@ function trNetReset(){
   trEl('trnCon').style.display = 'none'; trRender();
 }
 function trSendMe(){
+  if(TRM.kickedMe) return;
   if(TRM.viewer || !NET.connected) return;
   const d = {name:trClean(TRM.me.name), team:trClean(TRM.me.team), role:+TRM.me.role};
   if(NET.isHost) trHostWho(selfId, d);   // 房主沒填就不算選手
@@ -10766,6 +10773,7 @@ function trSendMe(){
 function trNewName(){ const used = new Set(Object.values(TRM.roster).map(x => x.name)); let i = 1; while(used.has('選手' + i)) i++; return '選手' + i; }
 function trHostWho(peerId, d){
   if(!NET.isHost) return;
+  if(TRM.banned && TRM.banned.has(peerId)) return;      // 被房主踢掉的人：不再登記
   if(d.rename){ trRenameMine(peerId, trClean(d.rename)); return; }
   const name0 = trClean(d.name), team0 = trClean(d.team);
   if(!name0 && !team0 && peerId === selfId){ if(TRM.roster[peerId]){ delete TRM.roster[peerId]; trSync(); } return; }   // 房主自己沒填＝導播，不下場
@@ -10785,6 +10793,22 @@ function trRenameTeam(from, to){      // 只在報名階段：同隊所有人一
   trSync(); return true;
 }
 function trRenameMine(peerId, to){ const m = TRM.roster[peerId]; if(m && m.team) trRenameTeam(m.team, to); }
+function trKick(id){
+  if(!NET.isHost || !TRM.roster[id]) return;
+  if(!confirm('把「' + TRM.roster[id].name + '」請出房間？（他重新整理後可再加入）')) return;
+  (TRM.banned = TRM.banned || new Set()).add(id);
+  delete TRM.roster[id];
+  const k = NET.slotOwners.indexOf(id); if(k >= 0){ NET.slotOwners[k] = null; if(NET.actions.slotAct) NET.actions.slotAct.send(NET.slotOwners); refreshLobbyUI(); }
+  trSync();
+}
+function trDelTeam(t){        // 報名階段：刪掉整隊，隊員變成「未分隊」（可用自動分隊或手動移動）
+  if(!NET.isHost || TR.phase !== 'reg') return;
+  const n = Object.values(TRM.roster).filter(x => x.team === t).length;
+  if(n && !confirm('刪除「' + t + '」？隊上 ' + n + ' 人會變成未分隊。')) return;
+  TR.manual = TR.manual.filter(x => x !== t);
+  Object.values(TRM.roster).forEach(x => { if(x.team === t) x.team = ''; });
+  trSync();
+}
 function trAssign(id, team){
   if(!NET.isHost || !TRM.roster[id]) return;
   if(team === '__new') team = trRandName(); else if(team === '__none') team = '';
@@ -10813,11 +10837,11 @@ function trBackToReg(){
   if(!NET.isHost) return;
   if(state === 'play' || state === 'pause'){ flashMsg('比賽進行中，請等這局結束', '#fbbf24', 1.6); return; }
   if(!confirm('回到報名階段會清掉目前的賽程與所有比賽結果，確定嗎？')) return;
-  Object.assign(TR, {phase:'reg', teams:[], matches:[], cur:null, champ:null, ot:false}); trSync();
+  Object.assign(TR, {phase:'reg', teams:[], matches:[], cur:null, champ:null, ot:false, ppl:{}}); trSync();
 }
 function trRestore(){
   const s = trSaved(); if(!NET.isHost || !s) return;
-  Object.assign(TR, {phase:s.phase, bo:s.bo || 3, teams:s.teams || [], matches:s.matches || [], manual:s.manual || [], champ:s.champ || null, cur:null, ot:false}); trSync();
+  Object.assign(TR, {phase:s.phase, bo:s.bo || 3, teams:s.teams || [], matches:s.matches || [], manual:s.manual || [], champ:s.champ || null, ppl:s.ppl || {}, cur:null, ot:false}); trSync();
 }
 function trAdvance(m){
   if(m.r >= trRoundCount() - 1){ TR.champ = m.win; TR.phase = 'done'; return; }
@@ -10906,11 +10930,28 @@ function trOnGameEnd(){       // endMatch() 尾端（房主）
   if(!w){ c.st = 'tie'; trSync(); return; }
   trRecord(w);
 }
+function trPerson(id){        // 以名字當個人積分 key（同一個人重新整理後換 peerId 也算同一人）
+  const m = TRM.roster[id]; if(!m) return null;
+  const k = m.name; return TR.ppl[k] || (TR.ppl[k] = {name:m.name, team:m.team, g:0, w:0, n:0});
+}
+function trGoal(slot){        // checkGoals() 進球時（房主）：記給該位置上的真人
+  if(!NET.isHost || mode !== 'net' || !TR.cur || TR.cur.practice || TR.cur.st !== 'live') return;
+  const p = trPerson(NET.slotOwners[slot]); if(p){ p.g++; }
+}
+function trWinPts(winTeam){   // 勝場 +2：這局贏的那一隊目前坐在位置上的真人；同時累計出賽局數
+  const c = TR.cur; if(!c) return;
+  [[c.red, 0], [c.blue, 3]].forEach(([t, base]) => {
+    for(let k = 0; k < 3; k++){ const p = trPerson(NET.slotOwners[base + k]); if(!p) continue; p.n++; if(t === winTeam) p.w++; }
+  });
+}
+function trPplRows(){
+  return Object.values(TR.ppl).map(x => ({...x, pts:x.g + 2 * x.w})).sort((a, b) => b.pts - a.pts || b.g - a.g || a.n - b.n);
+}
 function trRecord(winTeam){
   const c = TR.cur, m = c && trById(c.mid); if(!m) return;
   m.games.push({red:c.red, blue:c.blue, sr:c.sr || 0, sb:c.sb || 0, win:winTeam, ot:!!TR.ot});
   if(winTeam === m.a) m.wa++; else m.wb++;
-  c.win = winTeam;
+  c.win = winTeam; trWinPts(winTeam);
   if(m.wa >= trNeed() || m.wb >= trNeed()){ m.win = winTeam; trAdvance(m); c.st = 'matchDone'; } else c.st = 'gameDone';
   TR.ot = false; trSync();
 }
@@ -11071,6 +11112,24 @@ function trMeFormHtml(){
     + '</div>' + trChipsHtml() + (NET.isHost ? '<div class="tcNote">房主只有要下場比賽才需要填；不填就是導播，不佔位置。</div>' : '') + '</div>';
 }
 function trJoinUrl(view){ return location.href.split('#')[0].split('?')[0] + '?room=' + NET.roomId + (view ? '&view=1' : ''); }
+function trTabPeople(){
+  const rows = trPplRows();
+  let h = '<div class="tcSec"><h4>個人積分榜</h4><div class="tcNote">進球 1 分（只有前鋒進球算）＋ 贏一局 2 分（隊上所有出賽的人都算）。練習賽不計。</div>';
+  if(!rows.length) return h + '<div class="tcNote">還沒有正式比賽結果。</div></div>';
+  h += '<table class="tcPpl"><tr><th>#</th><th>選手</th><th>隊</th><th>進球</th><th>勝局</th><th>積分</th></tr>'
+    + rows.map((x, i) => '<tr' + (i < 3 ? ' class="top"' : '') + '><td>' + (i + 1) + '</td><td>' + trEsc(x.name) + '</td><td>' + trEsc(x.team || '') + '</td><td>' + x.g + '</td><td>' + x.w + '/' + x.n + '</td><td><b>' + x.pts + '</b></td></tr>').join('') + '</table></div>';
+  return h;
+}
+function trAutoSplit(){       // 房主一鍵自動分隊：所有已登記選手打散，每 3 人一隊，隊名隨機
+  if(!NET.isHost || TR.phase !== 'reg') return;
+  const ids = Object.keys(TRM.roster); if(!ids.length) return;
+  if(!confirm('把目前 ' + ids.length + ' 位選手隨機重新分隊（每隊 3 人）？目前的分隊會被打散。')) return;
+  for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  TR.manual = [];
+  ids.forEach(id => { TRM.roster[id].team = ''; TRM.roster[id].role = -1; });
+  ids.forEach((id, i) => { if(i % 3 === 0) TRM.__n = trRandName(); TRM.roster[id].team = TRM.__n; });
+  trSync();
+}
 function trTabTeams(){
   const host = NET.isHost, ms = trMembers();
   let h = '';
@@ -11089,18 +11148,19 @@ function trTabTeams(){
     h += '<div class="tcTeam"><b>' + trEsc(t) + '</b><span class="mem">' + (mem.length ? mem.map(x => trEsc(x.name) + (x.role >= 0 ? '<i>（' + TR_ROLE[x.role] + '）</i>' : '')).join('、') : '目前沒有人在線（比賽時由 AI 代打）') + '</span>'
       + (mem.length > 3 ? '<span style="color:#fbbf24;font-size:12px">超過 3 人，多的人只能觀戰</span>' : '')
       + (host && TR.phase === 'reg' ? '<button class="trBtn sm" data-tr="renameteam" data-t="' + trEsc(t) + '">改名</button>' : '')
-      + (host && TR.phase === 'reg' && empty ? '<button class="trBtn sm" data-tr="delteam" data-t="' + trEsc(t) + '">刪除</button>' : '') + '</div>';
+      + (host && TR.phase === 'reg' ? '<button class="trBtn sm" data-tr="delteam" data-t="' + trEsc(t) + '">刪除</button>' : '') + '</div>';
   });
   h += '</div>';
   if(host){
-    h += '<div class="tcSec"><h4>選手名單（' + ms.length + ' 人・可移到別隊）</h4>';
+    h += '<div class="tcSec"><h4>選手名單（' + ms.length + ' 人・可移到別隊）</h4>' + (TR.phase === 'reg' && ms.length ? '<div class="tcRow"><button class="trBtn sm" data-tr="autosplit">自動分隊（隨機，每隊 3 人）</button></div>' : '');
     if(!ms.length) h += '<div class="tcNote">還沒有人進房。</div>';
     ms.slice().sort((a, b) => a.t - b.t).forEach(x => {
       const inTeam = names.includes(x.team);
       h += '<div class="tcTeam"><b>' + trEsc(x.name) + '</b><span class="mem">' + (x.team ? (inTeam ? '' : '「' + trEsc(x.team) + '」不在賽程中') : '未分隊') + '</span>'
         + '<select class="trIn" data-tr="assign" data-id="' + trEsc(x.id) + '"><option value="">' + (x.team ? '目前：' + trEsc(x.team) : '分到隊伍…') + '</option>'
         + names.filter(n => n !== x.team).map(n => '<option value="' + trEsc(n) + '">' + trEsc(n) + '</option>').join('')
-        + (TR.phase === 'reg' ? '<option value="__new">新開一隊（隨機隊名）</option>' : '') + '<option value="__none">不編隊（只觀戰）</option></select></div>';
+        + (TR.phase === 'reg' ? '<option value="__new">新開一隊（隨機隊名）</option>' : '') + '<option value="__none">不編隊（只觀戰）</option></select>'
+        + (x.id !== selfId ? '<button class="trBtn sm" data-tr="kick" data-id="' + trEsc(x.id) + '">踢除</button>' : '') + '</div>';
     });
     h += '</div>';
   }else{
@@ -11141,7 +11201,7 @@ function trRenderCon(){
   if(act && body.contains(act) && /^(INPUT|SELECT)$/.test(act.tagName) && act.type !== 'checkbox'){ TRM.dirty = true; return; }   // 正在輸入：先不重畫，免得打到一半被洗掉
   TRM.dirty = false;
   const sx = body.scrollLeft, sy = body.scrollTop;
-  body.innerHTML = TRM.tab === 'br' ? trTabBracket() : TRM.tab === 'tm' ? trTabTeams() : trTabPractice();
+  body.innerHTML = TRM.tab === 'br' ? trTabBracket() : TRM.tab === 'tm' ? trTabTeams() : TRM.tab === 'pp' ? trTabPeople() : trTabPractice();
   body.scrollLeft = sx; body.scrollTop = sy;
   document.querySelectorAll('#trnCon .tcTab').forEach(b => b.classList.toggle('on', b.dataset.tab === TRM.tab));
   trEl('tcTabPr').style.display = NET.isHost ? '' : 'none';
@@ -11164,7 +11224,8 @@ function trRenderLobby(){
   const me = TRM.me, team = trMyTeam();
   const mates = trMembers().filter(x => team && x.team === team);
   let t = '';
-  if(!team) t = '連線中… 房主會自動幫你分隊，也可以自己改';
+  if(TRM.kickedMe) t = '房主已把你請出名單。要再加入請重新整理頁面。';
+  else if(!team) t = '連線中… 房主會自動幫你分隊，也可以自己改';
   else {
     t = '已加入：' + trEsc(me.name || '?') + '（' + trEsc(team) + '）　同隊 ' + mates.length + ' 人　想換隊就點下面的隊伍';
     const nx = TR.matches.find(m => m.a && m.b && !m.win && (m.a === team || m.b === team));
@@ -11211,11 +11272,13 @@ document.addEventListener('click', e=>{
     case 'gen': { const sh = trEl('tcShuffle'); if(sh) TRM.shuffle = sh.checked; trGenerate(); break; }
     case 'restore': trRestore(); break;
     case 'addteam': { const el = trEl('tcAddT'), v = trClean(el && el.value); if(v && NET.isHost && !trAllTeams().some(x => x.toLowerCase() === v.toLowerCase())){ TR.manual.push(v); el.value = ''; trSync(); } break; }
+    case 'autosplit': trAutoSplit(); break;
     case 'jointeam': trSetMyTeam(b.dataset.t); break;
     case 'newteam': trSetMyTeam(trRandName()); break;
     case 'renameme': trRenameMeClick(); break;
     case 'renameteam': { const to = trClean(prompt('新的隊名', b.dataset.t) || ''); if(to) trRenameTeam(b.dataset.t, to); break; }
-    case 'delteam': TR.manual = TR.manual.filter(x => x !== b.dataset.t); trSync(); break;
+    case 'delteam': trDelTeam(b.dataset.t); break;
+    case 'kick': trKick(b.dataset.id); break;
     case 'prac': { const pa = trEl('tcPa'), pb = trEl('tcPb'); if(pa && pb) trStartPractice(pa.value, pb.value); break; }
     case 'copy': { const u = trJoinUrl(b.dataset.u === 'v'); try{ navigator.clipboard.writeText(u); }catch(err){} b.textContent = '已複製'; setTimeout(()=>{ b.textContent = b.dataset.u === 'v' ? '複製投影用賽程網址' : '複製加入網址'; }, 1500); break; }
   }
@@ -11238,7 +11301,7 @@ trEl('btnTrnOpen').addEventListener('click', e=>{ e.stopPropagation(); trOpenCon
   if(rc && !/[?&]watch=/.test(location.search)) setTimeout(()=>{ TRM.viewer = vw; trEl('btnNet').click(); netJoin(rc, false); }, 300);
 }
 // 除錯／測試掛勾（唯讀查看狀態用；不影響正式功能）
-window.__trn = {TR, TRM, NET, st:()=>({state, mode, timeLeft, score}), setScore:(r, b, t)=>{ score.red.g = r; score.blue.g = b; if(t != null) timeLeft = t; }};
+window.__trn = {TR, TRM, NET, trGoal, trPplRows, st:()=>({state, mode, timeLeft, score}), setScore:(r, b, t)=>{ score.red.g = r; score.blue.g = b; if(t != null) timeLeft = t; }};
 
 loop();
 setInterval(pladFrame, 150);
